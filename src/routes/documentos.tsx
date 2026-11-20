@@ -71,7 +71,10 @@ import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/documentos")({ component: DocumentosPage });
+export const Route = createFileRoute("/documentos")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: DocumentosPage,
+});
 
 type TabId = "mal" | "pedir" | "subir" | "normas";
 

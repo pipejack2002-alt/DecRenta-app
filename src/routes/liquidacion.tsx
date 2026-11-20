@@ -19,7 +19,10 @@ import { uvtFromPesos } from "@/lib/tax/uvt";
 import { LiquidacionExplicacionModal, type ExplicacionTopic } from "@/components/layout/liquidacion-explicacion-modal";
 import { BarChart3, FileText, Info, Scale, Sparkles } from "lucide-react";
 
-export const Route = createFileRoute("/liquidacion")({ component: LiquidacionPage });
+export const Route = createFileRoute("/liquidacion")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: LiquidacionPage,
+});
 
 const BLOCKS: { title: string; ids: number[] }[] = [
   { title: "Patrimonio", ids: [29, 30, 31] },

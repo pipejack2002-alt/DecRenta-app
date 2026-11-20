@@ -11,7 +11,10 @@ import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
 import { FormattedMarkdown } from "@/components/ui/formatted-markdown";
 
-export const Route = createFileRoute("/asistente")({ component: AsistentePage });
+export const Route = createFileRoute("/asistente")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: AsistentePage,
+});
 
 const PROMPTS = [
   { emoji: "📝", label: "Explicar cálculo del impuesto y saldo", prompt: "¿Cómo se calculó mi impuesto neto y saldo final según la tabla del art. 241 E.T.?" },

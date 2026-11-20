@@ -41,6 +41,7 @@ import { InformeClienteModal } from "@/components/tax/informe-cliente-modal";
 import { ComparativoMultianualModal } from "@/components/tax/comparativo-multianual-modal";
 
 export const Route = createFileRoute("/clientes")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: ClientesRoute,
 });
 

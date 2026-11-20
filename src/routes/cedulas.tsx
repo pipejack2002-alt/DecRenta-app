@@ -20,7 +20,10 @@ import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { pesosFromUvt } from "@/lib/tax/uvt";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/cedulas")({ component: CedulasPage });
+export const Route = createFileRoute("/cedulas")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: CedulasPage,
+});
 
 const TABS: { id: "incr" | "exenta" | "deduccion" | "depuracion"; label: string }[] = [
   { id: "incr", label: "No Constitutivos de Renta (Salud/Pensión)" },

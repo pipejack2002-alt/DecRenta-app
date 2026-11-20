@@ -32,7 +32,10 @@ import {
   HelpCircle,
 } from "lucide-react";
 
-export const Route = createFileRoute("/biblioteca")({ component: BibliotecaPage });
+export const Route = createFileRoute("/biblioteca")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: BibliotecaPage,
+});
 
 const FILTERS: { id: LegalSource | "ALL"; label: string }[] = [
   { id: "ALL", label: "Todas" },

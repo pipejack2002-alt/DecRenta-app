@@ -17,7 +17,10 @@ import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
 import { type TipoCompensacion } from "@/lib/tax/types";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/declaracion")({ component: DeclaracionPage });
+export const Route = createFileRoute("/declaracion")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: DeclaracionPage,
+});
 
 const SECTIONS = [
   { id: "id", label: "Identificación" },

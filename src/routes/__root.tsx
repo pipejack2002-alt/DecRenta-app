@@ -1,4 +1,4 @@
-﻿import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppShell } from "@/components/layout/app-shell";
@@ -18,9 +18,17 @@ export const Route = createRootRoute({
           "Plataforma profesional para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN, Año Gravable 2025/2026).",
       },
       { name: "theme-color", content: "#064E3B" },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content:
+          "Plataforma profesional para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN, Año Gravable 2025/2026).",
+      },
+      { property: "og:site_name", content: "DeclaraPro · TributoApp" },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: "es_CO" },
     ],
     links: [
-      { rel: "canonical", href: "https://decrenta.tributoapp.me/" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: `${appCss}?v=20260829_v6_clean` },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },

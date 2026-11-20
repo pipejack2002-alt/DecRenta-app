@@ -24,7 +24,10 @@ import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { dianRoundThousands, pesosFromUvt, uvtFromPesos } from "@/lib/tax/uvt";
 
-export const Route = createFileRoute("/topes")({ component: TopesPage });
+export const Route = createFileRoute("/topes")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: TopesPage,
+});
 
 export function TopesPage() {
   const d = useAppStore((s) => s.declaration);

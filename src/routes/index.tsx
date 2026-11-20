@@ -38,7 +38,13 @@ import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
 import { uvtFromPesos } from "@/lib/tax/uvt";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [{ property: "og:url", content: "https://decrenta.tributoapp.me/" }],
+    links: [{ rel: "canonical", href: "https://decrenta.tributoapp.me/" }],
+  }),
+  component: Home,
+});
 
 function Home() {
   const [exogenaOpen, setExogenaOpen] = useState(false);

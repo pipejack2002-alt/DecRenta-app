@@ -14,7 +14,10 @@ import {
 import { cn } from "@/lib/utils";
 import { SECCIONALES } from "@/lib/catalogs";
 
-export const Route = createFileRoute("/calendario")({ component: CalendarioPage });
+export const Route = createFileRoute("/calendario")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: CalendarioPage,
+});
 
 function CalendarioPage() {
   const nit = useAppStore((s) => s.declaration.identity.nit);

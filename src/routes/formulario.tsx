@@ -16,7 +16,10 @@ import {
 import { downloadOfficialDian210Pdf } from "@/lib/tax/export-dian-pdf";
 import { formatCOP, formatNumber } from "@/lib/tax/format";
 
-export const Route = createFileRoute("/formulario")({ component: FormularioPage });
+export const Route = createFileRoute("/formulario")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: FormularioPage,
+});
 
 function FormularioPage() {
   const [informeOpen, setInformeOpen] = useState(false);

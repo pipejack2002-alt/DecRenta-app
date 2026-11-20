@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 
-export const Route = createFileRoute("/biblioteca/$id")({ component: ArticuloPage });
+export const Route = createFileRoute("/biblioteca/$id")({
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+  component: ArticuloPage,
+});
 
 function ArticuloPage() {
   const { id } = Route.useParams();
