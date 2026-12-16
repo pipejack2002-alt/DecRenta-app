@@ -291,3 +291,45 @@ test("anticipo Art. 807: sincronización entre Procedimiento 1 y 2 en Casilla 13
   assert.equal(c3.casillas[133], esperadoPrimerAno);
 });
 
+test("honorarios con costos y dependientes conserva deducciones en Casilla 51 sin NaN (Decreto 2231)", () => {
+  const d = emptyDeclaration(2025);
+  d.honorarios.usarCostos = true;
+  d.honorarios.ingresos = 120_000_000;
+  d.honorarios.costos = 20_000_000;
+  d.honorarios.medicinaPrepagada = 3_000_000;
+  d.honorarios.gmf = 1_000_000; // 50% = 500_000
+  d.honorarios.dependientes = 2;
+  const c = compute(d);
+
+  // Casilla 46 = 100_000_000; dependientes 10% = 12_000_000 (<= 384 UVT = 19_122_816)
+  // Casilla 51 = 3_000_000 + 500_000 + 12_000_000 = 15_500_000
+  assert.equal(c.casillas[46], 100_000_000);
+  assert.equal(c.casillas[51], 15_500_000);
+  // Decreto 2231: en honorarios sin relación laboral, 1 dependiente tomó el 10 %, el otro toma 72 UVT
+  assert.equal(c.casillas[138], 2);
+  assert.equal(c.casillas[139], 72 * 49799);
+});
+
+test("RAIS global recorta efectivamente el excedente por encima de 2.500 UVT entre cédulas", () => {
+  const d = emptyDeclaration(2025);
+  d.trabajo.salarios = 600_000_000;
+  d.trabajo.aportesVoluntariosRais = 100_000_000;
+  d.capital.intereses = 600_000_000;
+  d.capital.aportesRais = 100_000_000;
+  const c = compute(d);
+
+  const topeRais = pesosFromUvt(2500, 2025);
+  assert.equal((c.casillas[33] ?? 0) + (c.casillas[59] ?? 0), topeRais);
+  assert.ok(c.alerts.some((a) => a.id === "rais-global"));
+});
+
+test("casilla 980 suma saldo a pagar (136) y aporte voluntario (141)", () => {
+  const d = emptyDeclaration(2025);
+  d.trabajo.salarios = 200_000_000;
+  d.extra.aporteVoluntario = 500_000;
+  const c = compute(d);
+  assert.equal(c.casillas[141], 500_000);
+  assert.equal(c.casillas[980], (c.casillas[136] ?? 0) + 500_000);
+});
+
+

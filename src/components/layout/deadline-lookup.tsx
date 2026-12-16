@@ -12,15 +12,24 @@ import {
   isZonaSismo1226,
   SECCIONALES_DECRETO_1226_LABEL,
 } from "@/lib/tax/calendar";
+import { filingYearOf } from "@/lib/tax/uvt";
 import { cn } from "@/lib/utils";
 
-export function DeadlineLookup({ compact = false }: { compact?: boolean }) {
+export function DeadlineLookup({
+  compact = false,
+  filingYearOverride,
+}: {
+  compact?: boolean;
+  filingYearOverride?: number;
+}) {
+  const declYear = useAppStore((s) => s.declaration.year);
   const nit = useAppStore((s) => s.declaration.identity.nit);
   const seccional = useAppStore((s) => s.declaration.identity.dirSeccional);
   const zonaManual = useAppStore((s) => s.declaration.identity.zonaSismo1226);
   const patch = useAppStore((s) => s.patch);
-  const zona = isZonaSismo1226(seccional, zonaManual);
-  const hit = deadlineForNit(nit, { zonaSismo1226: zona, seccional });
+  const filingYear = filingYearOverride ?? (filingYearOf(declYear) >= 2027 ? 2027 : 2026);
+  const zona = filingYear === 2026 && isZonaSismo1226(seccional, zonaManual);
+  const hit = deadlineForNit(nit, { zonaSismo1226: zona, seccional, filingYear });
   const days = hit ? daysUntil(hit.iso) : null;
 
   return (
@@ -30,7 +39,9 @@ export function DeadlineLookup({ compact = false }: { compact?: boolean }) {
           <CalendarClock className="size-4" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-muted">Calendario oficial 2026</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-muted">
+            Calendario oficial {filingYear} (AG {filingYear - 1})
+          </p>
           <CardTitle className="text-lg sm:text-xl">¿Cuándo se le vence?</CardTitle>
           <CardHint>
             Escriba la cédula o el NIT del RUT, sin dígito de verificación. El plazo sale de los dos últimos dígitos.
@@ -82,7 +93,8 @@ export function DeadlineLookup({ compact = false }: { compact?: boolean }) {
         </div>
       ) : (
         <p className="mt-4 text-sm text-muted">
-          Con dos dígitos ya aparece la fecha. Los vencimientos generales corren del 12 de agosto al 26 de octubre de 2026.
+          Con dos dígitos ya aparece la fecha. Los vencimientos generales {filingYear} corren del{" "}
+          {filingYear >= 2027 ? "10 de agosto al 26 de octubre de 2027" : "12 de agosto al 26 de octubre de 2026"}.
         </p>
       )}
 

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseExogenaExcel } from "./exogena-parser.ts";
 
-test("exogena parser: lee archivo oficial de la DIAN y extrae metadatos del consultante", () => {
+test("exogena parser: lee archivo oficial de la DIAN y extrae metadatos del consultante", async () => {
   const filePath = path.resolve(process.cwd(), "reporteExogena2025 1.xlsx");
   if (!fs.existsSync(filePath)) {
     console.log("Archivo de prueba no disponible, omitiendo");
@@ -12,7 +12,7 @@ test("exogena parser: lee archivo oficial de la DIAN y extrae metadatos del cons
   }
 
   const buf = fs.readFileSync(filePath);
-  const result = parseExogenaExcel(buf);
+  const result = await parseExogenaExcel(buf);
 
   assert.equal(result.ok, true);
   assert.equal(result.year, 2025);
@@ -21,14 +21,14 @@ test("exogena parser: lee archivo oficial de la DIAN y extrae metadatos del cons
   assert.equal(result.tipoDocumento, "C. C.");
 });
 
-test("exogena parser: clasifica correctamente topes, salarios, honorarios, cuentas y deudas", () => {
+test("exogena parser: clasifica correctamente topes, salarios, honorarios, cuentas y deudas", async () => {
   const filePath = "Exogena Andres Bernal.xlsx";
   if (!fs.existsSync(filePath)) {
     return;
   }
 
   const buf = fs.readFileSync(filePath);
-  const result = parseExogenaExcel(buf);
+  const result = await parseExogenaExcel(buf);
 
   assert.equal(result.ok, true);
   assert.equal(result.nit, "1001880133");

@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/* Build revision: 2026.08.29.v3 */
+@import "tw-animate-css";
 
 @theme {
   --color-bg: #f3eee4;

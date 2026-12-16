@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createRequire } from "module";
 import { parseFormato220Text, parseCertificadoBancarioText } from "./pdf-extractor.ts";
+import { extractXlsxPlainText } from "./xlsx-reader.ts";
 
 export interface UniversalExtractionResult {
   ok: boolean;
@@ -122,21 +123,11 @@ export const extractUniversalDocServerFn = createServerFn({ method: "POST" })
         fileType = "text";
         rawText = buffer.toString("utf8").trim();
       }
-      // 6. Archivos Excel (.xlsx, .xls)
+      // 6. Archivos Excel (.xlsx)
       else if (["xlsx", "xls"].includes(ext) || data.mimeType.includes("spreadsheetml") || data.mimeType.includes("excel")) {
         fileType = "excel";
         try {
-          const XLSX = await import("xlsx");
-          const wb = XLSX.read(buffer, { type: "buffer" });
-          const sheetTexts: string[] = [];
-          for (const sName of wb.SheetNames) {
-            const sheet = wb.Sheets[sName];
-            if (sheet) {
-              const csv = XLSX.utils.sheet_to_csv(sheet);
-              if (csv) sheetTexts.push(csv);
-            }
-          }
-          rawText = sheetTexts.join("\n");
+          rawText = await extractXlsxPlainText(buffer);
         } catch {
           rawText = "";
         }
@@ -166,9 +157,9 @@ export const extractUniversalDocServerFn = createServerFn({ method: "POST" })
       } else if (detectedKind === "extractoBanco" || /extracto|cuenta|banco/i.test(data.fileName)) {
         parsedData = parseCertificadoBancarioText(rawText);
       } else if (detectedKind === "certRetencion" || /retenci[oó]n/i.test(data.fileName)) {
-        const retMatch = rawText.match(/(?:retenci[oó]n|valor\s*retenido|total\s*retenido)[\s\S]{1,50}?\$?\s*([0-9]{1,3}(?:[\.,][0-9]{3})+|[0-9]{4,12})/i);
+        const retMatch = rawText.match(/(?:retenci[oó]n|valor\s*retenido|total\s*retenido)[\s\S]{1,50}?\$?\s*([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,12})/i);
         if (retMatch) {
-          const val = parseInt(retMatch[1].replace(/[\$,\s]/g, "").replace(/\./g, ""), 10);
+          const val = parseInt(retMatch[1].replace(/[$,\s]/g, "").replace(/\./g, ""), 10);
           if (val > 0) {
             parsedData.amounts["extra.retenciones"] = val;
             parsedData.notes = `Retención en la fuente extraída: $${val.toLocaleString("es-CO")}`;

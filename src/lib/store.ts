@@ -15,7 +15,11 @@ import {
   DEFAULT_SECCIONALES,
   DEFAULT_CIIU_COMMON,
 } from "@/lib/catalogs";
-import { saveSnapshotToIdb, getSnapshotFromIdb } from "@/lib/idb-backup";
+import {
+  saveSnapshotToIdb,
+  scheduleSnapshotToIdb,
+  getSnapshotFromIdb,
+} from "@/lib/idb-backup";
 
 const memory: { current: string | null } = { current: null };
 
@@ -31,8 +35,45 @@ const safeStorage = createJSONStorage(() => {
       },
     };
   }
-  return localStorage;
+  return {
+    getItem: (key: string) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    setItem: (key: string, value: string) => {
+      try {
+        localStorage.setItem(key, value);
+      } catch (err) {
+        console.warn("[Storage] Cuota de localStorage excedida; los datos siguen protegidos en IndexedDB:", err);
+      }
+    },
+    removeItem: (key: string) => {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // ignore
+      }
+    },
+  };
 });
+
+const DEPRECATED_GEMINI_MODELS = new Set([
+  "gemini-pro",
+  "gemini-1.5-flash",
+  "gemini-1.5-flash-latest",
+  "gemini-1.5-pro",
+  "gemini-1.5-pro-latest",
+  "gemini-2.0-flash",
+]);
+
+function normalizeGeminiModel(model?: string | null): string {
+  const clean = (model || "").trim();
+  if (!clean || DEPRECATED_GEMINI_MODELS.has(clean)) return "gemini-3.8-flash";
+  return clean;
+}
 
 function hydrateDeclaration(raw: Declaration): Declaration {
   const base = emptyDeclaration(raw?.year || 2025);
@@ -129,6 +170,7 @@ type AppState = {
   exportAllProfilesJson: () => string;
   importProfilesJson: (jsonStr: string) => { ok: true; count: number } | { ok: false; error: string };
   restoreFromIdb: () => Promise<boolean>;
+  flushBackup: () => Promise<boolean>;
 
   // Catálogos personalizables
   customSeccionales: CatalogItem[];
@@ -193,8 +235,8 @@ export const useAppStore = create<AppState>()(
       docs: [],
       normas: [],
       aiSettings: {
-        geminiApiKey: typeof window !== "undefined" ? localStorage.getItem("tributoapp_gemini_api_key") || "" : "",
-        geminiModel: (typeof window !== "undefined" ? (localStorage.getItem("tributoapp_gemini_model") as any) : null) || "gemini-2.0-flash",
+        geminiApiKey: "",
+        geminiModel: "gemini-3.8-flash",
       },
       profiles: [],
       activeProfileId: DEFAULT_PROFILE_ID,
@@ -216,11 +258,19 @@ export const useAppStore = create<AppState>()(
         }),
       setAiSettings: (settings) => {
         if (typeof window !== "undefined") {
-          if (settings.geminiApiKey !== undefined) {
-            localStorage.setItem("tributoapp_gemini_api_key", settings.geminiApiKey);
-          }
-          if (settings.geminiModel !== undefined) {
-            localStorage.setItem("tributoapp_gemini_model", settings.geminiModel);
+          try {
+            if (settings.geminiApiKey !== undefined) {
+              if (settings.geminiApiKey) {
+                localStorage.setItem("tributoapp_gemini_api_key", settings.geminiApiKey);
+              } else {
+                localStorage.removeItem("tributoapp_gemini_api_key");
+              }
+            }
+            if (settings.geminiModel !== undefined) {
+              localStorage.setItem("tributoapp_gemini_model", settings.geminiModel);
+            }
+          } catch {
+            // ignore storage errors
           }
         }
         set((s) => ({ aiSettings: { ...s.aiSettings, ...settings } }));
@@ -688,6 +738,17 @@ export const useAppStore = create<AppState>()(
         }
       },
 
+      flushBackup: async () => {
+        const state = get();
+        return saveSnapshotToIdb("declarapro_backup_state", {
+          declaration: state.declaration,
+          profiles: state.profiles,
+          activeProfileId: state.activeProfileId,
+          docs: state.docs,
+          normas: state.normas,
+        });
+      },
+
       customSeccionales: DEFAULT_SECCIONALES,
       customCiiu: DEFAULT_CIIU_COMMON,
 
@@ -756,7 +817,8 @@ export const useAppStore = create<AppState>()(
         declaration: s.declaration,
         docs: s.docs.map(({ dataUrl: _d, ...rest }) => rest),
         normas: s.normas,
-        aiSettings: s.aiSettings,
+        // Solo guardamos el modelo preferido en el estado general; la API key vive únicamente en tributoapp_gemini_api_key
+        aiSettings: { geminiApiKey: "", geminiModel: s.aiSettings.geminiModel },
         profiles: s.profiles.map((p) => ({
           ...p,
           docs: (p.docs || []).map(({ dataUrl: _d, ...rest }) => rest),
@@ -770,11 +832,21 @@ export const useAppStore = create<AppState>()(
         const decl = hydrateDeclaration((p?.declaration ?? current.declaration) as Declaration);
         const docs = Array.isArray(p?.docs) ? p.docs : current.docs;
         const normas = hydrateNormas(p?.normas);
-        const localKey = typeof window !== "undefined" ? localStorage.getItem("tributoapp_gemini_api_key") : null;
-        const localModel = typeof window !== "undefined" ? localStorage.getItem("tributoapp_gemini_model") : null;
+        let localKey: string | null = null;
+        let localModel: string | null = null;
+        if (typeof window !== "undefined") {
+          try {
+            localKey = localStorage.getItem("tributoapp_gemini_api_key");
+            localModel = localStorage.getItem("tributoapp_gemini_model");
+          } catch {
+            // ignore
+          }
+        }
         const aiSettings = {
           geminiApiKey: localKey || p?.aiSettings?.geminiApiKey || current.aiSettings.geminiApiKey || "",
-          geminiModel: (localModel as any) || p?.aiSettings?.geminiModel || current.aiSettings.geminiModel || "gemini-2.0-flash",
+          geminiModel: normalizeGeminiModel(
+            localModel || p?.aiSettings?.geminiModel || current.aiSettings.geminiModel,
+          ),
         };
         const profiles = Array.isArray(p?.profiles)
           ? p.profiles.map((prof) => ({
@@ -811,30 +883,52 @@ export const useAppStore = create<AppState>()(
   ),
 );
 
-// Sincronización automática no volátil con IndexedDB (Base de Datos Local Permanente)
+// Sincronización automática no volátil con IndexedDB (con debounce para fluidez al escribir)
 if (typeof window !== "undefined") {
-  useAppStore.subscribe((state) => {
-    saveSnapshotToIdb("declarapro_backup_state", {
-      declaration: state.declaration,
-      profiles: state.profiles,
-      activeProfileId: state.activeProfileId,
-      docs: state.docs,
-      normas: state.normas,
-    });
+  useAppStore.subscribe(() => {
+    scheduleSnapshotToIdb(
+      "declarapro_backup_state",
+      () => {
+        const state = useAppStore.getState();
+        return {
+          declaration: state.declaration,
+          profiles: state.profiles,
+          activeProfileId: state.activeProfileId,
+          docs: state.docs,
+          normas: state.normas,
+        };
+      },
+      600,
+    );
+  });
+
+  window.addEventListener("pagehide", () => {
+    void useAppStore.getState().flushBackup();
   });
 
   // Si localStorage estaba vacío pero hay respaldo en IndexedDB, restaurar automáticamente
   setTimeout(() => {
     const s = useAppStore.getState();
     if (s.profiles.length === 0 && (!s.declaration.identity.nit || s.declaration.identity.nit === "Sin NIT")) {
-      useAppStore.getState().restoreFromIdb();
+      void useAppStore.getState().restoreFromIdb();
     }
   }, 100);
 }
 
+const computedDeclarationCache = new WeakMap<Declaration, ComputedDeclaration>();
+
+export function getComputedDeclaration(declaration: Declaration): ComputedDeclaration {
+  let cached = computedDeclarationCache.get(declaration);
+  if (!cached) {
+    cached = compute(hydrateDeclaration(declaration));
+    computedDeclarationCache.set(declaration, cached);
+  }
+  return cached;
+}
+
 export function useComputed(): ComputedDeclaration {
   const declaration = useAppStore((s) => s.declaration);
-  return compute(hydrateDeclaration(declaration));
+  return getComputedDeclaration(declaration);
 }
 
 export function applyPathAmounts(d: Declaration, amounts: Record<string, number>) {

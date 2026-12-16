@@ -44,13 +44,13 @@ export function ExogenaImportModal({
     setFileName(file.name);
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const buffer = e.target?.result as ArrayBuffer;
       if (!buffer) {
         setError("No se pudo leer el archivo seleccionado.");
         return;
       }
-      const result = parseExogenaExcel(buffer);
+      const result = await parseExogenaExcel(buffer);
       if (!result.ok) {
         setError(result.error || "El archivo no tiene el formato estándar de Exógena DIAN.");
       } else {

@@ -103,8 +103,8 @@ export function OfficialDian210({
     try {
       await downloadStyledFormulario210Xlsx(filename, d, c);
     } catch {
-      const wb = generateFormulario210Workbook(d, c);
-      downloadXlsxFile(filename, wb);
+      const wb = await generateFormulario210Workbook(d, c);
+      await downloadXlsxFile(filename, wb);
     }
   }
 

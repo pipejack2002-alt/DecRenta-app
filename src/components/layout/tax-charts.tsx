@@ -15,7 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { formatCOP } from "@/lib/tax/format";
 import type { ComputedDeclaration, Declaration } from "@/lib/tax/types";
-import { ART_241 } from "@/lib/tax/tarifas";
+import { ART_241, findBracket } from "@/lib/tax/tarifas";
 import { uvtFromPesos } from "@/lib/tax/uvt";
 
 const PALETTE = [
@@ -114,10 +114,8 @@ export function TaxCharts({
       ? Math.min(100, (retencionesAnticipos / ingresosBrutosTotal) * 100)
       : 0;
 
-  const rentaUvt = uvtFromPesos(c.rentaLiquidaGravable, c.year, d.uvtOverrides);
-  const marginalBracket =
-    ART_241.find((b) => rentaUvt >= b.from && (b.to == null || rentaUvt <= b.to)) ??
-    ART_241[0];
+  const baseArt241 = cas[111] ?? c.rentaLiquidaGravable;
+  const marginalBracket = findBracket(baseArt241, c.year, ART_241, d.uvtOverrides);
   const tasaMarginalNominal = Math.round(marginalBracket.rate * 100);
 
   if (!mounted) {

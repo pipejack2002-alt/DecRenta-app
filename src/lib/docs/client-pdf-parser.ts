@@ -1,4 +1,3 @@
-import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
   cleanCurrency,
   parseFormato220Text,
@@ -22,10 +21,15 @@ import {
   parseCertRetencionGeneralText,
 } from "./pdf-extractor";
 import type { DocKind } from "./types";
+import { extractXlsxPlainText } from "./xlsx-reader";
 
-// Configurar el worker de pdf.js para navegador
-if (typeof window !== "undefined" && !pdfjs.GlobalWorkerOptions.workerSrc) {
-  pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+async function loadPdfJs() {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  if (typeof window !== "undefined" && !pdfjs.GlobalWorkerOptions.workerSrc) {
+    const workerMod = await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url");
+    pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default;
+  }
+  return pdfjs;
 }
 
 export interface ClientParsedDocResult {
@@ -55,6 +59,7 @@ export async function parseDocumentInBrowser(
     // 1. Si es PDF
     if (ext === "pdf") {
       try {
+        const pdfjs = await loadPdfJs();
         const data = new Uint8Array(buffer);
         const loadingTask = pdfjs.getDocument({ data });
         const pdfDoc = await loadingTask.promise;
@@ -98,20 +103,12 @@ export async function parseDocumentInBrowser(
         fullText = "";
       }
     }
-    // 4. Si es Excel (.xlsx, .xls, .csv)
-    else if (["xlsx", "xls", "csv"].includes(ext)) {
+    // 4. Si es Excel (.xlsx) o CSV
+    else if (ext === "csv") {
+      fullText = new TextDecoder("utf-8").decode(buffer);
+    } else if (["xlsx", "xls"].includes(ext)) {
       try {
-        const XLSX = await import("xlsx");
-        const wb = XLSX.read(buffer, { type: "array" });
-        const sheetTexts: string[] = [];
-        for (const sName of wb.SheetNames) {
-          const sheet = wb.Sheets[sName];
-          if (sheet) {
-            const csv = XLSX.utils.sheet_to_csv(sheet);
-            if (csv) sheetTexts.push(csv);
-          }
-        }
-        fullText = sheetTexts.join("\n");
+        fullText = await extractXlsxPlainText(buffer);
       } catch {
         fullText = "";
       }

@@ -26,19 +26,25 @@ import {
   BarChart3,
   Printer,
 } from "lucide-react";
-import { useState, useMemo } from "react";
+import { lazy, Suspense, useState, useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAppStore, type ClientProfile, type ProfileStatus } from "@/lib/store";
+import { useAppStore, getComputedDeclaration, type ClientProfile, type ProfileStatus } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
-import { compute } from "@/lib/tax/engine";
 import { downloadFile } from "@/lib/tax/export-dian";
 import type { TaxYear } from "@/lib/tax/types";
-import { InformeClienteModal } from "@/components/tax/informe-cliente-modal";
-import { ComparativoMultianualModal } from "@/components/tax/comparativo-multianual-modal";
+
+const InformeClienteModal = lazy(() =>
+  import("@/components/tax/informe-cliente-modal").then((m) => ({ default: m.InformeClienteModal })),
+);
+const ComparativoMultianualModal = lazy(() =>
+  import("@/components/tax/comparativo-multianual-modal").then((m) => ({
+    default: m.ComparativoMultianualModal,
+  })),
+);
 
 export const Route = createFileRoute("/clientes")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -88,7 +94,7 @@ function ClientesRoute() {
   const enrichedProfiles = useMemo(() => {
     return profiles.map((p) => {
       const decl = p.id === activeProfileId ? declaration : p.declaration;
-      const c = compute(decl);
+      const c = getComputedDeclaration(decl);
       return {
         ...p,
         declaration: decl,
@@ -904,21 +910,24 @@ function ClientesRoute() {
         </div>
       )}
 
-      {/* Modal Informe Ejecutivo para el Cliente */}
-      {selectedForInforme && (
-        <InformeClienteModal
-          isOpen={!!selectedForInforme}
-          onClose={() => setSelectedForInforme(null)}
-          computed={selectedForInforme.computed}
-          declaration={selectedForInforme.decl}
-        />
-      )}
+      {/* Modales bajo demanda */}
+      <Suspense fallback={null}>
+        {selectedForInforme ? (
+          <InformeClienteModal
+            isOpen={!!selectedForInforme}
+            onClose={() => setSelectedForInforme(null)}
+            computed={selectedForInforme.computed}
+            declaration={selectedForInforme.decl}
+          />
+        ) : null}
 
-      {/* Modal Comparativo Multianual */}
-      <ComparativoMultianualModal
-        isOpen={showComparativoModal}
-        onClose={() => setShowComparativoModal(false)}
-      />
+        {showComparativoModal ? (
+          <ComparativoMultianualModal
+            isOpen={showComparativoModal}
+            onClose={() => setShowComparativoModal(false)}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }

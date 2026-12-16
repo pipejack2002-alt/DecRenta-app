@@ -1,14 +1,31 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Columns2, Eye, FileText, History, Maximize2, Settings2, Sparkles, Plus, Sliders, Minimize2, Users, UserCheck, ShieldCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { CatalogManagerModal } from "@/components/layout/catalog-manager-modal";
-import { CompensacionesDialog } from "@/components/layout/compensaciones-dialog";
-import { LiveFormPreview } from "@/components/layout/live-form-preview";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { MoneyField, TextField, ToggleField } from "@/components/layout/money-field";
-import { DependientesManagerModal } from "@/components/tax/dependientes-manager-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+
+const CatalogManagerModal = lazy(() =>
+  import("@/components/layout/catalog-manager-modal").then((m) => ({
+    default: m.CatalogManagerModal,
+  })),
+);
+const CompensacionesDialog = lazy(() =>
+  import("@/components/layout/compensaciones-dialog").then((m) => ({
+    default: m.CompensacionesDialog,
+  })),
+);
+const LiveFormPreview = lazy(() =>
+  import("@/components/layout/live-form-preview").then((m) => ({
+    default: m.LiveFormPreview,
+  })),
+);
+const DependientesManagerModal = lazy(() =>
+  import("@/components/tax/dependientes-manager-modal").then((m) => ({
+    default: m.DependientesManagerModal,
+  })),
+);
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
@@ -251,7 +268,12 @@ function DeclaracionPage() {
                     <TextField label="10. Otros nombres" value={d.identity.otrosNombres} onChange={(v) => patch((x) => (x.identity.otrosNombres = v))} />
                   </div>
 
-                  <DeadlineInline nit={d.identity.nit} seccional={d.identity.dirSeccional} zonaManual={d.identity.zonaSismo1226} />
+                  <DeadlineInline
+                    nit={d.identity.nit}
+                    seccional={d.identity.dirSeccional}
+                    zonaManual={d.identity.zonaSismo1226}
+                    filingYear={c.filingYear}
+                  />
 
                   {/* Seccional y Actividad CIIU */}
                   <div className={fieldGrid}>
@@ -2450,7 +2472,15 @@ function DeclaracionPage() {
               maxWidth: `calc(${100 - splitRatio}% - 1.5rem)`,
             }}
           >
-            <LiveFormPreview />
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center rounded-2xl border border-line bg-surface p-8 text-xs text-muted">
+                  Cargando Formulario 210 en vivo…
+                </div>
+              }
+            >
+              <LiveFormPreview />
+            </Suspense>
           </aside>
         ) : (
           <aside className="space-y-3 lg:sticky lg:top-24 h-[calc(100vh-7rem)] flex flex-col min-h-0 w-full lg:w-72 shrink-0">
@@ -2696,40 +2726,48 @@ function DeclaracionPage() {
         )}
       </div>
 
-      {previewModalOpen && (
-        <LiveFormPreview isModal onClose={() => setPreviewModalOpen(false)} />
-      )}
+      <Suspense fallback={null}>
+        {previewModalOpen ? (
+          <LiveFormPreview isModal onClose={() => setPreviewModalOpen(false)} />
+        ) : null}
 
-      <CompensacionesDialog
-        open={compensacionesOpen}
-        onClose={() => setCompensacionesOpen(false)}
-        initialTipo={initialCompTipo}
-      />
+        {compensacionesOpen ? (
+          <CompensacionesDialog
+            open={compensacionesOpen}
+            onClose={() => setCompensacionesOpen(false)}
+            initialTipo={initialCompTipo}
+          />
+        ) : null}
 
-      <CatalogManagerModal
-        isOpen={catalogModalOpen}
-        onClose={() => setCatalogModalOpen(false)}
-        defaultTab={catalogModalTab}
-        onSelectSeccional={(code) => patch((x) => (x.identity.dirSeccional = code))}
-        onSelectCiiu={(code) => patch((x) => (x.identity.actividadCiiu = code))}
-      />
+        {catalogModalOpen ? (
+          <CatalogManagerModal
+            isOpen={catalogModalOpen}
+            onClose={() => setCatalogModalOpen(false)}
+            defaultTab={catalogModalTab}
+            onSelectSeccional={(code) => patch((x) => (x.identity.dirSeccional = code))}
+            onSelectCiiu={(code) => patch((x) => (x.identity.actividadCiiu = code))}
+          />
+        ) : null}
 
-      <DependientesManagerModal
-        isOpen={dependientesModalOpen}
-        onClose={() => setDependientesModalOpen(false)}
-        dependientes={dependientesModalTarget === "trabajo" ? d.trabajo.dependientes : (d.honorarios.dependientes ?? 0)}
-        dependientesDetalle={dependientesModalTarget === "trabajo" ? d.trabajo.dependientesDetalle : d.honorarios.dependientesDetalle}
-        uvt={c.uvt || 0}
-        salarioBase={dependientesModalTarget === "trabajo" ? d.trabajo.salarios : d.honorarios.ingresos}
-        onSave={(count, detalle) => {
-          patch((x) => {
-            x.trabajo.dependientes = count;
-            x.trabajo.dependientesDetalle = detalle;
-            x.honorarios.dependientes = count;
-            x.honorarios.dependientesDetalle = detalle;
-          });
-        }}
-      />
+        {dependientesModalOpen ? (
+          <DependientesManagerModal
+            isOpen={dependientesModalOpen}
+            onClose={() => setDependientesModalOpen(false)}
+            dependientes={dependientesModalTarget === "trabajo" ? d.trabajo.dependientes : (d.honorarios.dependientes ?? 0)}
+            dependientesDetalle={dependientesModalTarget === "trabajo" ? d.trabajo.dependientesDetalle : d.honorarios.dependientesDetalle}
+            uvt={c.uvt || 0}
+            salarioBase={dependientesModalTarget === "trabajo" ? d.trabajo.salarios : d.honorarios.ingresos}
+            onSave={(count, detalle) => {
+              patch((x) => {
+                x.trabajo.dependientes = count;
+                x.trabajo.dependientesDetalle = detalle;
+                x.honorarios.dependientes = count;
+                x.honorarios.dependientesDetalle = detalle;
+              });
+            }}
+          />
+        ) : null}
+      </Suspense>
 
       {/* Navegación entre pasos */}
       <div className="flex items-center justify-between border-t border-line pt-6 mt-8">
@@ -2748,13 +2786,15 @@ function DeadlineInline({
   nit,
   seccional,
   zonaManual,
+  filingYear,
 }: {
   nit: string;
   seccional: string;
   zonaManual: boolean;
+  filingYear: number;
 }) {
   const zona = isZonaSismo1226(seccional, zonaManual);
-  const hit = deadlineForNit(nit, { zonaSismo1226: zona, seccional });
+  const hit = deadlineForNit(nit, { zonaSismo1226: zona, seccional, filingYear });
   if (!hit) return null;
   const days = daysUntil(hit.iso);
   return (

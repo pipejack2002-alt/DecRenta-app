@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Download, FileCode, FileSpreadsheet, FileText, Printer, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { OfficialDian210 } from "@/components/tax/official-dian-210";
-import { InformeClienteModal } from "@/components/tax/informe-cliente-modal";
 import { useAppStore, useComputed } from "@/lib/store";
+
+const InformeClienteModal = lazy(() =>
+  import("@/components/tax/informe-cliente-modal").then((m) => ({ default: m.InformeClienteModal })),
+);
 import {
   downloadFile,
   downloadStyledFormulario210Xlsx,
@@ -32,8 +35,8 @@ function FormularioPage() {
     try {
       await downloadStyledFormulario210Xlsx(filename, d, c);
     } catch {
-      const wb = generateFormulario210Workbook(d, c);
-      downloadXlsxFile(filename, wb);
+      const wb = await generateFormulario210Workbook(d, c);
+      await downloadXlsxFile(filename, wb);
     }
   }
 
@@ -148,12 +151,16 @@ function FormularioPage() {
       </header>
 
       {/* Modal del Informe Ejecutivo para el Cliente */}
-      <InformeClienteModal
-        isOpen={informeOpen}
-        onClose={() => setInformeOpen(false)}
-        computed={c}
-        declaration={d}
-      />
+      <Suspense fallback={null}>
+        {informeOpen ? (
+          <InformeClienteModal
+            isOpen={informeOpen}
+            onClose={() => setInformeOpen(false)}
+            computed={c}
+            declaration={d}
+          />
+        ) : null}
+      </Suspense>
 
       {/* Resumen Superior Rápido */}
       <div

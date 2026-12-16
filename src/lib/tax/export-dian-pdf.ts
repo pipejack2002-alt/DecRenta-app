@@ -1,4 +1,3 @@
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import type { ComputedDeclaration, Declaration } from "./types";
 
 /**
@@ -184,8 +183,11 @@ export async function downloadOfficialDian210Pdf(
   c: ComputedDeclaration
 ): Promise<void> {
   try {
-    // 1. Cargar la plantilla oficial del Formulario 210
-    const res = await fetch("/templates/formulario-210-template.pdf");
+    // 1. Cargar pdf-lib bajo demanda y la plantilla oficial del Formulario 210
+    const [{ PDFDocument, rgb, StandardFonts }, res] = await Promise.all([
+      import("pdf-lib"),
+      fetch("/templates/formulario-210-template.pdf"),
+    ]);
     if (!res.ok) throw new Error("No se pudo cargar la plantilla oficial del Formulario 210");
     const templateBytes = await res.arrayBuffer();
 
@@ -284,8 +286,9 @@ export async function downloadOfficialDian210Pdf(
       }
     }
 
-    // 4. Casilla 980 Pago Total $
-    const pagoTotalVal = c.saldoPagar > 0 ? formatThousandsCOP(c.saldoPagar) : "0";
+    // 4. Casilla 980 Pago Total $ (Saldo a pagar + aporte voluntario Art. 244-1)
+    const rawPagoTotal = c.casillas[980] ?? c.saldoPagar;
+    const pagoTotalVal = rawPagoTotal > 0 ? formatThousandsCOP(rawPagoTotal) : "0";
     drawRight(pagoTotalVal, DIAN_210_COORDS[980].xAnchor ?? 580, DIAN_210_COORDS[980].y, 9, true);
 
     // 5. Nombre en bloque de firma

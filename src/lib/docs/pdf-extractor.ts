@@ -13,7 +13,7 @@ export interface PdfExtractionResult {
 
 export function cleanCurrency(valStr: string): number {
   if (!valStr) return 0;
-  let s = valStr.replace(/[\$\s\+]/g, "").trim();
+  let s = valStr.replace(/[$\s+]/g, "").trim();
   // Formatos con decimales tipo 43.130,68 o 3.954.661,92
   if (/^\d{1,3}(?:\.\d{3})*,\d{2}$/.test(s)) {
     s = s.replace(/\./g, "").replace(",", ".");
@@ -139,15 +139,15 @@ export function parseCertificadoBancarioText(text: string): { amounts: Record<st
   }
 
   // 1. Saldo Nu / Bancolombia / Nequi / Davivienda / BBVA / Occidente / Otros Bancos
-  const banSaldo = extractPattern(/Saldo\s*cuenta\s*(?:de\s*)?ahorros[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*cuenta\s*corriente[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
+  const banSaldo = extractPattern(/Saldo\s*cuenta\s*(?:de\s*)?ahorros[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*cuenta\s*corriente[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
     extractPattern(/Dinero\s*en\s*tus\s*cajitas[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?)/i) ||
-    extractPattern(/Saldo\s*al\s*cierre[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*Dep[oó]sito\s*de\s*bajo\s*monto[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*al\s*corte[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*a(?:l)?\s*31\s*de\s*diciembre[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*Final[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Saldo[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+    extractPattern(/Saldo\s*al\s*cierre[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*Dep[oó]sito\s*de\s*bajo\s*monto[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*al\s*corte[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*a(?:l)?\s*31\s*de\s*diciembre[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*Final[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Saldo[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (banSaldo > 0) {
     amounts["patrimonio.cuentas"] = (amounts["patrimonio.cuentas"] || 0) + banSaldo;
     notesLines.push(`Saldo Bancario: $${banSaldo.toLocaleString("es-CO")}`);
@@ -155,8 +155,8 @@ export function parseCertificadoBancarioText(text: string): { amounts: Record<st
 
   // 1b. Nequi extracto — "Total cargos Saldo actual $X,XXX.XX $Y,YYY.YY"
   if (!amounts["patrimonio.cuentas"]) {
-    const nequiSaldoMatch = text.match(/Total\s+cargos\s+Saldo\s+actual\s+\$[0-9,\.]+\s+\$([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) ||
-      text.match(/Saldo\s+actual\s+\$[0-9,\.]+\s+\$([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
+    const nequiSaldoMatch = text.match(/Total\s+cargos\s+Saldo\s+actual\s+\$[0-9,.]+\s+\$([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) ||
+      text.match(/Saldo\s+actual\s+\$[0-9,.]+\s+\$([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i);
     if (nequiSaldoMatch && nequiSaldoMatch[1]) {
       const nequiSaldo = cleanCurrency(nequiSaldoMatch[1]);
       if (nequiSaldo > 0) {
@@ -175,12 +175,12 @@ export function parseCertificadoBancarioText(text: string): { amounts: Record<st
 
   // 2. GMF (4x1.000) Nu / Nequi / Bancolombia / Bogotá / Otros
   // Priorizar "Vr Gravamen" / "Valor Gravamen" para nunca capturar la "Base gravable"
-  const gmf = extractPattern(/Base\s*gravable[\s\S]{1,60}?Vr\s*(?:del\s*)?Gravamen[\s\S]{1,40}?\$\s*[0-9,\.]+\s+\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?)/i) ||
+  const gmf = extractPattern(/Base\s*gravable[\s\S]{1,60}?Vr\s*(?:del\s*)?Gravamen[\s\S]{1,40}?\$\s*[0-9,.]+\s+\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?)/i) ||
     extractPattern(/Vr\s*(?:del\s*)?Gravamen[\s\S]{1,40}?\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?)/i) ||
     extractPattern(/Valor\s*(?:del\s*)?Gravamen[\s\S]{1,40}?\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?)/i) ||
-    extractPattern(/Grav[aá]men(?:es)?\s*a\s*los\s*movimientos\s*financieros[\s\S]{0,60}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*GMF[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/GMF\s*(?:o\s*4x1000)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+    extractPattern(/Grav[aá]men(?:es)?\s*a\s*los\s*movimientos\s*financieros[\s\S]{0,60}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*GMF[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/GMF\s*(?:o\s*4x1000)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (gmf > 0) {
     amounts["trabajo.gmf"] = (amounts["trabajo.gmf"] || 0) + gmf;
     notesLines.push(`GMF (4x1000): $${gmf.toLocaleString("es-CO")}`);
@@ -194,12 +194,12 @@ export function parseCertificadoBancarioText(text: string): { amounts: Record<st
   }
 
   // 3. Rendimientos / Intereses (Rentas de Capital) Nu / Nequi / Bancolombia / Davivienda / BBVA
-  const rend = extractPattern(/Rendimientos\s*(?:totales|financieros|causados|abonados|brutos|pagados)?(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
+  const rend = extractPattern(/Rendimientos\s*(?:totales|financieros|causados|abonados|brutos|pagados)?(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
     extractPattern(/Rendimientos\s*\|\s*[\d,]+%\s*Efectivo[\s\S]{0,30}?\+\$?\s*([0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{2})?)/i) ||
     extractPattern(/Valor\s+de\s+intereses\s+pagados\s+\$([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/i) ||
     extractPattern(/Intereses\s*pagados[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?|[0-9]{1,3}(?:\.[0-9]{3})*(?:,[0-9]{1,2})?)/i) ||
-    extractPattern(/Intereses\s*(?:totales|financieros|causados|abonados|pagados)?(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Rendimientos[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+    extractPattern(/Intereses\s*(?:totales|financieros|causados|abonados|pagados)?(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Rendimientos[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (rend > 0) {
     amounts["capital.intereses"] = (amounts["capital.intereses"] || 0) + rend;
     notesLines.push(`Rendimientos/Intereses: $${rend.toLocaleString("es-CO")}`);
@@ -213,7 +213,7 @@ export function parseCertificadoBancarioText(text: string): { amounts: Record<st
   }
 
   // 4. Retenciones bancarias practicadas (debe venir con signo $ o explícito, descartando 2024/2025/2026)
-  const retBan = extractPattern(/Retenci[oó]n\s*en\s*la\s*fuente(?:\s*(?:practicada|asumida|del\s*a[ñn]o))?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const retBan = extractPattern(/Retenci[oó]n\s*en\s*la\s*fuente(?:\s*(?:practicada|asumida|del\s*a[ñn]o))?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (retBan > 0 && retBan !== 2024 && retBan !== 2025 && retBan !== 2026) {
     amounts["extra.retenciones"] = (amounts["extra.retenciones"] || 0) + retBan;
     notesLines.push(`Retención bancaria: $${retBan.toLocaleString("es-CO")}`);
@@ -264,21 +264,21 @@ export function parseCertCesantiasText(text: string): { amounts: Record<string, 
     return 0;
   }
 
-  const retiros = extractPattern(/(?:retiros?|pagos?|desembolsos?)(?:\s*de\s*cesant[ií]as?)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Retiros?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const retiros = extractPattern(/(?:retiros?|pagos?|desembolsos?)(?:\s*de\s*cesant[ií]as?)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Retiros?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (retiros > 0) {
     amounts["trabajo.cesantiasPagadas"] = retiros;
     notesLines.push(`Cesantías pagadas/retiradas: $${retiros.toLocaleString("es-CO")}`);
   }
 
-  const consig = extractPattern(/(?:consignaciones?|aportes?)(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Aportes?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const consig = extractPattern(/(?:consignaciones?|aportes?)(?:\s*del\s*a[ñn]o)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Aportes?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (consig > 0 && consig !== retiros) {
     amounts["trabajo.cesantiasFondo"] = consig;
     notesLines.push(`Cesantías consignadas al fondo: $${consig.toLocaleString("es-CO")}`);
   }
 
-  const saldo2016 = extractPattern(/(?:saldo|acumulado)\s*(?:a|al)?\s*31\s*de\s*diciembre\s*(?:de\s*)?2016[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const saldo2016 = extractPattern(/(?:saldo|acumulado)\s*(?:a|al)?\s*31\s*de\s*diciembre\s*(?:de\s*)?2016[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (saldo2016 > 0) {
     amounts["trabajo.cesantiasAcumuladas2016"] = saldo2016;
     notesLines.push(`Saldo cesantías a 31/12/2016: $${saldo2016.toLocaleString("es-CO")}`);
@@ -303,9 +303,9 @@ export function parseCertAfcFvpText(text: string): { amounts: Record<string, num
     return 0;
   }
 
-  const aportes = extractPattern(/(?:aportes?|dep[oó]sitos?)(?:\s*(?:del\s*a[ñn]o|voluntarios?))?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Aportes?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Valor\s*(?:del\s*)?Aporte[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const aportes = extractPattern(/(?:aportes?|dep[oó]sitos?)(?:\s*(?:del\s*a[ñn]o|voluntarios?))?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Aportes?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Valor\s*(?:del\s*)?Aporte[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (aportes > 0) {
     amounts["trabajo.aportesAfcFvpAvc"] = aportes;
     notesLines.push(`Aportes AFC/FVP (Renta Exenta): $${aportes.toLocaleString("es-CO")}`);
@@ -330,9 +330,9 @@ export function parseInteresesViviendaText(text: string): { amounts: Record<stri
     return 0;
   }
 
-  const intViv = extractPattern(/(?:intereses|correcci[oó]n\s*monetaria)(?:\s*pagados?)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Intereses\s*Pagados[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Valor\s*Deducible[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const intViv = extractPattern(/(?:intereses|correcci[oó]n\s*monetaria)(?:\s*pagados?)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Intereses\s*Pagados[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Valor\s*Deducible[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (intViv > 0) {
     amounts["trabajo.interesesVivienda"] = intViv;
     notesLines.push(`Intereses de vivienda: $${intViv.toLocaleString("es-CO")}`);
@@ -357,8 +357,8 @@ export function parseMedicinaPrepagadaText(text: string): { amounts: Record<stri
     return 0;
   }
 
-  const prepagada = extractPattern(/(?:total\s*pagado|valor\s*pagado|pagos\s*realizados)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*(?:Aportes|Cuotas)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const prepagada = extractPattern(/(?:total\s*pagado|valor\s*pagado|pagos\s*realizados)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*(?:Aportes|Cuotas)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (prepagada > 0) {
     amounts["trabajo.medicinaPrepagada"] = prepagada;
     notesLines.push(`Medicina prepagada / salud: $${prepagada.toLocaleString("es-CO")}`);
@@ -383,15 +383,15 @@ export function parsePilaText(text: string): { amounts: Record<string, number>; 
     return 0;
   }
 
-  const salud = extractPattern(/(?:salud|eps)[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Aporte\s*Salud[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const salud = extractPattern(/(?:salud|eps)[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Aporte\s*Salud[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (salud > 0) {
     amounts["trabajo.aportesSaludObligatorios"] = salud;
     notesLines.push(`PILA Salud: $${salud.toLocaleString("es-CO")}`);
   }
 
-  const pen = extractPattern(/(?:pensi[oó]n|afp)[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Aporte\s*Pensi[oó]n[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const pen = extractPattern(/(?:pensi[oó]n|afp)[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Aporte\s*Pensi[oó]n[\s\S]{0,30}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (pen > 0) {
     amounts["trabajo.aportesPensionObligatorios"] = pen;
     notesLines.push(`PILA Pensión: $${pen.toLocaleString("es-CO")}`);
@@ -416,9 +416,9 @@ export function parseCertDeudasText(text: string): { amounts: Record<string, num
     return 0;
   }
 
-  const deuda = extractPattern(/(?:saldo|deuda|capital|saldo\s*pendiente|obligaci[oó]n)(?:\s*(?:a|al)?\s*31\s*de\s*diciembre)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Saldo\s*Capital[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Obligaciones[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const deuda = extractPattern(/(?:saldo|deuda|capital|saldo\s*pendiente|obligaci[oó]n)(?:\s*(?:a|al)?\s*31\s*de\s*diciembre)?[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Saldo\s*Capital[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Obligaciones[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (deuda > 0) {
     amounts["patrimonio.obligacionesFinancieras"] = deuda;
     notesLines.push(`Deudas / Obligaciones financieras: $${deuda.toLocaleString("es-CO")}`);
@@ -443,19 +443,19 @@ export function parseCertDividendosText(text: string): { amounts: Record<string,
     return 0;
   }
 
-  const divNoGrav = extractPattern(/(?:no\s*gravados?|subc[eé]dula\s*1|art[ií]culo\s*49\s*num\s*3)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const divNoGrav = extractPattern(/(?:no\s*gravados?|subc[eé]dula\s*1|art[ií]culo\s*49\s*num\s*3)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (divNoGrav > 0) {
     amounts["dividendos.subcedula1"] = divNoGrav;
     notesLines.push(`Dividendos No Gravados (Subcédula 1): $${divNoGrav.toLocaleString("es-CO")}`);
   }
 
-  const divGrav = extractPattern(/(?:gravados?|subc[eé]dula\s*2|par[aá]grafo\s*2\s*art[ií]culo\s*49)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const divGrav = extractPattern(/(?:gravados?|subc[eé]dula\s*2|par[aá]grafo\s*2\s*art[ií]culo\s*49)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (divGrav > 0) {
     amounts["dividendos.subcedula2"] = divGrav;
     notesLines.push(`Dividendos Gravados (Subcédula 2): $${divGrav.toLocaleString("es-CO")}`);
   }
 
-  const totalDiv = extractPattern(/Total\s*Dividendos[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const totalDiv = extractPattern(/Total\s*Dividendos[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (totalDiv > 0 && !divNoGrav && !divGrav) {
     amounts["dividendos.subcedula1"] = totalDiv;
     notesLines.push(`Total Dividendos: $${totalDiv.toLocaleString("es-CO")}`);
@@ -480,14 +480,14 @@ export function parseCertHonorariosText(text: string): { amounts: Record<string,
     return 0;
   }
 
-  const honorarios = extractPattern(/(?:total\s*pagado|valor\s*bruto|honorarios|servicios)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Valor\s*Total\s*del\s*Contrato[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const honorarios = extractPattern(/(?:total\s*pagado|valor\s*bruto|honorarios|servicios)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Valor\s*Total\s*del\s*Contrato[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (honorarios > 0) {
     amounts["honorarios.ingresos"] = honorarios;
     notesLines.push(`Honorarios brutos: $${honorarios.toLocaleString("es-CO")}`);
   }
 
-  const ret = extractPattern(/(?:retenci[oó]n|valor\s*retenido)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const ret = extractPattern(/(?:retenci[oó]n|valor\s*retenido)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (ret > 0) {
     amounts["extra.retenciones"] = ret;
     notesLines.push(`Retención practicada: $${ret.toLocaleString("es-CO")}`);
@@ -512,8 +512,8 @@ export function parseAvaluoPredialText(text: string): { amounts: Record<string, 
     return 0;
   }
 
-  const avaluo = extractPattern(/(?:aval[uú]o\s*catastral|base\s*gravable|autoaval[uú]o)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Valor\s*Aval[uú]o[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const avaluo = extractPattern(/(?:aval[uú]o\s*catastral|base\s*gravable|autoaval[uú]o)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Valor\s*Aval[uú]o[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (avaluo > 0) {
     amounts["patrimonio.inmuebles"] = avaluo;
     notesLines.push(`Avalúo fiscal inmueble: $${avaluo.toLocaleString("es-CO")}`);
@@ -538,8 +538,8 @@ export function parseIcetexText(text: string): { amounts: Record<string, number>
     return 0;
   }
 
-  const icetex = extractPattern(/(?:intereses|valor\s*intereses|intereses\s*pagados)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Intereses[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const icetex = extractPattern(/(?:intereses|valor\s*intereses|intereses\s*pagados)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Intereses[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (icetex > 0) {
     amounts["trabajo.icetex"] = icetex;
     notesLines.push(`Intereses ICETEX (deducción): $${icetex.toLocaleString("es-CO")}`);
@@ -564,7 +564,7 @@ export function parseDonacionesText(text: string): { amounts: Record<string, num
     return 0;
   }
 
-  const donacion = extractPattern(/(?:donaci[oó]n|valor\s*donado|monto\s*donaci[oó]n)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const donacion = extractPattern(/(?:donaci[oó]n|valor\s*donado|monto\s*donaci[oó]n)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (donacion > 0) {
     amounts["descuentos.donaciones"] = donacion;
     notesLines.push(`Donaciones ESAL (Descuento 25%): $${donacion.toLocaleString("es-CO")}`);
@@ -589,13 +589,13 @@ export function parsePensionJubilacionText(text: string): { amounts: Record<stri
     return 0;
   }
 
-  const mesadas = extractPattern(/(?:total\s*mesadas|mesadas\s*pensionales|ingresos\s*por\s*pensi[oó]n|total\s*pagado)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const mesadas = extractPattern(/(?:total\s*mesadas|mesadas\s*pensionales|ingresos\s*por\s*pensi[oó]n|total\s*pagado)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (mesadas > 0) {
     amounts["pensiones.ingresos"] = mesadas;
     notesLines.push(`Ingresos por pensión: $${mesadas.toLocaleString("es-CO")}`);
   }
 
-  const salud = extractPattern(/(?:descuento\s*salud|aportes?\s*a\s*salud)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const salud = extractPattern(/(?:descuento\s*salud|aportes?\s*a\s*salud)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (salud > 0) {
     amounts["pensiones.incrngo"] = salud;
     notesLines.push(`Descuento salud pensiones: $${salud.toLocaleString("es-CO")}`);
@@ -620,25 +620,25 @@ export function parseForm210AnteriorText(text: string): { amounts: Record<string
     return 0;
   }
 
-  const ant = extractPattern(/(?:anticipo\s*renta\s*a[ñn]o\s*gravable\s*siguiente|casilla\s*130)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const ant = extractPattern(/(?:anticipo\s*renta\s*a[ñn]o\s*gravable\s*siguiente|casilla\s*130)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (ant > 0) {
     amounts["extra.anticipoAnterior"] = ant;
     notesLines.push(`Anticipo liquidado año anterior: $${ant.toLocaleString("es-CO")}`);
   }
 
-  const sf = extractPattern(/(?:saldo\s*a\s*favor\s*sin\s*solicitud\s*de\s*devoluci[oó]n|casilla\s*131)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const sf = extractPattern(/(?:saldo\s*a\s*favor\s*sin\s*solicitud\s*de\s*devoluci[oó]n|casilla\s*131)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (sf > 0) {
     amounts["extra.saldoFavorAnterior"] = sf;
     notesLines.push(`Saldo a favor año anterior: $${sf.toLocaleString("es-CO")}`);
   }
 
-  const impNeto = extractPattern(/(?:impuesto\s*neto\s*de\s*renta|casilla\s*125)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const impNeto = extractPattern(/(?:impuesto\s*neto\s*de\s*renta|casilla\s*125)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (impNeto > 0) {
     amounts["extra.impuestoNetoAnterior"] = impNeto;
     notesLines.push(`Impuesto neto año anterior: $${impNeto.toLocaleString("es-CO")}`);
   }
 
-  const patLiq = extractPattern(/(?:patrimonio\s*l[ií]quido|casilla\s*31)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const patLiq = extractPattern(/(?:patrimonio\s*l[ií]quido|casilla\s*31)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (patLiq > 0) {
     amounts["patrimonio.patrimonioLiquidoAnterior"] = patLiq;
     notesLines.push(`Patrimonio líquido inicial: $${patLiq.toLocaleString("es-CO")}`);
@@ -663,8 +663,8 @@ export function parseVehiculoText(text: string): { amounts: Record<string, numbe
     return 0;
   }
 
-  const valVehiculo = extractPattern(/(?:aval[uú]o\s*comercial|base\s*gravable|precio\s*de\s*compra|valor\s*comercial)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/Total\s*Aval[uú]o[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const valVehiculo = extractPattern(/(?:aval[uú]o\s*comercial|base\s*gravable|precio\s*de\s*compra|valor\s*comercial)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/Total\s*Aval[uú]o[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (valVehiculo > 0) {
     amounts["patrimonio.vehiculos"] = valVehiculo;
     notesLines.push(`Valor fiscal vehículo: $${valVehiculo.toLocaleString("es-CO")}`);
@@ -689,8 +689,8 @@ export function parseFacturaElectronicaText(text: string): { amounts: Record<str
     return 0;
   }
 
-  const totalFactura = extractPattern(/(?:total\s*a\s*pagar|total\s*factura|valor\s*total)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i) ||
-    extractPattern(/TOTAL\s+CO?P\s+\$?\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const totalFactura = extractPattern(/(?:total\s*a\s*pagar|total\s*factura|valor\s*total)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i) ||
+    extractPattern(/TOTAL\s+CO?P\s+\$?\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (totalFactura > 0) {
     amounts["trabajo.comprasFacturaElectronica"] = totalFactura;
     notesLines.push(`Compra con Factura Electrónica (Base 1%): $${totalFactura.toLocaleString("es-CO")}`);
@@ -724,7 +724,7 @@ export function parseCertRetencionGeneralText(text: string): { amounts: Record<s
     return 0;
   }
 
-  const ret = extractPattern(/(?:total\s*retenci[oó]n|valor\s*retenido|retenci[oó]n\s*practicada|total\s*retenido)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[\.,][0-9]{3})*(?:[\.,]\d{2})?)/i);
+  const ret = extractPattern(/(?:total\s*retenci[oó]n|valor\s*retenido|retenci[oó]n\s*practicada|total\s*retenido)[\s\S]{0,40}?\$\s*([0-9]{1,3}(?:[.,][0-9]{3})*(?:[.,]\d{2})?)/i);
   if (ret > 0) {
     amounts["extra.retenciones"] = ret;
     notesLines.push(`Retención en la fuente practicada: $${ret.toLocaleString("es-CO")}`);

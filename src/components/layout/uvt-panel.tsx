@@ -173,6 +173,10 @@ export function UvtPanel() {
               <span className="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
                 Personalizada
               </span>
+            ) : UVT_BY_YEAR[filing]?.provisional ? (
+              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                Proyecto DIAN
+              </span>
             ) : (
               <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">
                 Oficial
@@ -195,7 +199,10 @@ export function UvtPanel() {
           </div>
           <p className="text-[11px] text-muted leading-tight">
             {filingOfficial ? (
-              <>Resolución oficial: <strong className="text-ink">{UVT_BY_YEAR[filing]?.resolucion}</strong> ({formatCOP(filingOfficial)})</>
+              <>
+                {UVT_BY_YEAR[filing]?.provisional ? "Proyecto DIAN: " : "Resolución oficial: "}
+                <strong className="text-ink">{UVT_BY_YEAR[filing]?.resolucion}</strong> ({formatCOP(filingOfficial)})
+              </>
             ) : (
               <span className="text-amber-800 font-medium">
                 Aplica para la sanción mínima legal (10 UVT = {formatCOP(filingValue * 10 || 0)}) y extemporaneidad.
@@ -229,7 +236,7 @@ export function UvtPanel() {
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
           Histórico de Resoluciones DIAN Registradas:
         </h4>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {officialYears().map((y) => {
             const info = UVT_BY_YEAR[y];
             const isCurrent = y === year;

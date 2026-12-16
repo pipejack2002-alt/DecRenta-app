@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { useAppStore } from "@/lib/store";
 
-export const CHECKLIST_CATEGORIES = [
+const CHECKLIST_CATEGORIES = [
   {
     category: "1. Identificación y Antecedentes Básicos",
     items: [

@@ -1,13 +1,12 @@
-import fs from "node:fs";
 import path from "node:path";
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 /**
  * Script para generar el archivo Excel oficial Formulario_210_2024_Oficial_DIAN.xlsx
  * idéntico en estructura, columnas, cajetines y secciones al PDF Formulario_210_2024.pdf.
  */
-function buildOfficialDian210Workbook() {
-  const wb = XLSX.utils.book_new();
+async function buildOfficialDian210Workbook() {
+  const wb = new ExcelJS.Workbook();
 
   // Matriz de celdas para el Formulario 210 Oficial (Hoja 1)
   const aoa = [
@@ -110,23 +109,20 @@ function buildOfficialDian210Workbook() {
     ["980. PAGO TOTAL $", 7987500, "997. Sello Entidad Recaudadora:", "[ CERTIFICADO ELECTRÓNICO MUISCA ]", "", "", "", ""]
   ];
 
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-
-  // Formato de columnas para que coincidan con la vista oficial
-  ws["!cols"] = [
-    { wch: 42 }, // Columna A: Concepto
-    { wch: 14 }, // Columna B: Casilla / Valor
-    { wch: 18 }, // Columna C: Renta Trabajo
-    { wch: 14 }, // Columna D: Casilla / Valor
-    { wch: 22 }, // Columna E: Honorarios
-    { wch: 14 }, // Columna F: Casilla / Valor
-    { wch: 20 }, // Columna G: Capital
-    { wch: 14 }, // Columna H: Casilla / Valor
-    { wch: 20 }, // Columna I: No Laborales
-    { wch: 12 },
+  const ws = wb.addWorksheet("Formulario 210 DIAN");
+  ws.addRows(aoa);
+  ws.columns = [
+    { width: 42 },
+    { width: 14 },
+    { width: 18 },
+    { width: 14 },
+    { width: 22 },
+    { width: 14 },
+    { width: 20 },
+    { width: 14 },
+    { width: 20 },
+    { width: 12 },
   ];
-
-  XLSX.utils.book_append_sheet(wb, ws, "Formulario 210 DIAN");
 
   // Hoja 2: Listado Plano Prevalidador
   const aoaPrevalidador = [
@@ -188,12 +184,12 @@ function buildOfficialDian210Workbook() {
     [980, "Pago total", 7987500, "Art. 800 E.T."]
   ];
 
-  const ws2 = XLSX.utils.aoa_to_sheet(aoaPrevalidador);
-  ws2["!cols"] = [{ wch: 15 }, { wch: 55 }, { wch: 20 }, { wch: 30 }];
-  XLSX.utils.book_append_sheet(wb, ws2, "Prevalidador DIAN");
+  const ws2 = wb.addWorksheet("Prevalidador DIAN");
+  ws2.addRows(aoaPrevalidador);
+  ws2.columns = [{ width: 15 }, { width: 55 }, { width: 20 }, { width: 30 }];
 
   const outputPath = path.resolve(process.cwd(), "Formulario_210_2024_Oficial_DIAN.xlsx");
-  XLSX.writeFile(wb, outputPath);
+  await wb.xlsx.writeFile(outputPath);
   console.log("Archivo generado exitosamente en:", outputPath);
 }
 

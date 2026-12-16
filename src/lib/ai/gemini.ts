@@ -1,43 +1,66 @@
 import { ARTICLES } from "@/lib/legal/articles";
-import { etMapForPrompt } from "@/lib/legal/estatuto-index";
 import { generateExpertTaxResponse } from "./tax-expert-engine";
 
 export const GEMINI_MODELS = [
   {
-    id: "gemini-1.5-flash",
-    label: "Gemini 1.5 Flash (Ultra Rápido)",
-    desc: "Modelo oficial de alta velocidad, máxima compatibilidad y bajo consumo de cuota",
+    id: "gemini-3.8-flash",
+    label: "Gemini 3.8 Flash (Recomendado)",
+    desc: "Alta velocidad y máxima precisión para análisis tributario del Formulario 210",
     badge: "Recomendado",
   },
   {
-    id: "gemini-2.0-flash",
-    label: "Gemini 2.0 Flash",
-    desc: "Nueva generación 2.0: ultra precisa para análisis tributario",
-    badge: "2.0 Flash",
+    id: "gemini-3.5-flash-lite",
+    label: "Gemini 3.5 Flash-Lite",
+    desc: "Ultra rápido y eficiente en cuota para consultas frecuentes",
+    badge: "Flash-Lite",
   },
   {
-    id: "gemini-2.5-flash",
-    label: "Gemini 2.5 Flash",
-    desc: "Versión 2.5 para análisis documental avanzado",
-    badge: "2.5 Flash",
+    id: "gemini-4-carbon",
+    label: "Gemini 4 Carbon",
+    desc: "Razonamiento profundo para casos complejos, planeación y auditoría DIAN",
+    badge: "Gemini 4",
   },
   {
-    id: "gemini-1.5-pro",
-    label: "Gemini 1.5 Pro",
-    desc: "Razonamiento profundo para casos tributarios complejos",
-    badge: "Pro",
+    id: "gemini-4-neon",
+    label: "Gemini 4 Neon",
+    desc: "Máxima capacidad analítica multicedular y revisión documental avanzada",
+    badge: "Gemini 4 Pro",
   },
 ] as const;
 
 export type GeminiModelId = (typeof GEMINI_MODELS)[number]["id"];
 
-const CANDIDATE_MODELS: string[] = [
-  "gemini-1.5-flash",
-  "gemini-2.0-flash",
+export interface GeminiChatMessage {
+  role: "user" | "model";
+  text: string;
+}
+
+const DEFAULT_MODEL: GeminiModelId = "gemini-3.8-flash";
+
+const MODEL_PRIORITY: string[] = [
+  "gemini-3.8-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
   "gemini-2.5-flash",
-  "gemini-1.5-pro",
-  "gemini-pro",
+  "gemini-2.5-pro",
 ];
+
+const DEPRECATED_MODELS = new Set([
+  "gemini-pro",
+  "gemini-1.5-flash",
+  "gemini-1.5-flash-latest",
+  "gemini-1.5-pro",
+  "gemini-1.5-pro-latest",
+  "gemini-2.0-flash",
+]);
+
+export function resolveActiveModel(model?: string): string {
+  const clean = (model || "").trim().replace(/-latest$/, "");
+  if (!clean || DEPRECATED_MODELS.has(clean)) return DEFAULT_MODEL;
+  return clean;
+}
 
 function getRelevantArticlesSummary(question: string): string {
   const q = question.toLowerCase();
@@ -81,64 +104,160 @@ function getRelevantArticlesSummary(question: string): string {
   return top
     .map(
       (x) =>
-        `[${x.a.citation}] ${x.a.title}: ${x.a.summary} (Norma: ${x.a.text.slice(0, 300)}...)`,
+        `[${x.a.citation}] ${x.a.title}: ${x.a.summary} (Norma: ${x.a.text.slice(0, 320)}...)`,
     )
     .join("\n\n");
 }
 
+function buildTaxSystemPrompt(question: string, normas?: string): string {
+  return `Eres el Asistente Experto en Tributación Colombiana y Formulario 210 (Personas Naturales, AG 2025/2026).
+Tu labor es orientar al usuario con base estricta en el Estatuto Tributario (E.T.), la Ley 2277 de 2022, decretos reglamentarios (DUR 1625 de 2016, Decreto 0898 de 2026) y conceptos de la DIAN.
+
+REGLAS DE RESPUESTA (LENGUAJE PROFESIONAL Y 100% COLOMBIANO):
+1. Responde en español formal, claro, pedagógico, directo y bien estructurado.
+2. TERMINOLOGÍA CLARA Y NATURAL EN COLOMBIA:
+   - NUNCA uses la sigla técnica "INCRNGO" de forma aislada o cruda. Escribe siempre la expresión completa y clara: "Ingresos No Constitutivos de Renta (como aportes obligatorios a Salud y Pensión)".
+   - NUNCA uses términos coloquiales como "bolsa" o "meter en la bolsa". Emplea la terminología oficial: "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)" o "Tope global unificado".
+   - Explica los conceptos en términos claros (aportes de nómina o PILA, dependientes a cargo, intereses de vivienda, medicina prepagada, ahorro en AFC, 1 % de compras con factura electrónica, retenciones practicadas).
+3. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX como \\text{...}, $$...$$ o $...$. Usa texto natural legible para fórmulas.
+4. CITA SIEMPRE los artículos aplicables del Estatuto Tributario (ej: Art. 103, Art. 206, Art. 336, Art. 241, Art. 115, Art. 119).
+5. Si el usuario pregunta por cifras o depuración, explica la fórmula paso a paso con las cifras reales del contexto.
+6. No des consejos ilegales ni inventes normas. Recuerda requisitos de factura electrónica y bancarización (Arts. 771-2 y 771-5 E.T.).
+7. Concluye siempre aclarando que la orientación se basa en el Estatuto Tributario y no sustituye la asesoría formal de un contador público ni el SI de Diligenciamiento DIAN.
+8. FUENTES OFICIALES: Al final de cada respuesta, incluye la sección '### 📚 Fuentes y Referencias Oficiales:' con viñetas y enlaces oficiales (Estatuto Tributario https://estatuto.co/, Portal DIAN https://www.dian.gov.co).
+
+Normas y Artículos Aplicables del Estatuto Tributario:
+${getRelevantArticlesSummary(question)}
+
+${normas ? `Normas aportadas al expediente:\n${normas.slice(0, 12000)}` : ""}`;
+}
+
 let discoveredModelsCache: { key: string; models: string[]; timestamp: number } | null = null;
 
-async function getAvailableModelsForApiKey(apiKey: string): Promise<string[]> {
+async function fetchAuthorizedModels(apiKey: string): Promise<string[] | null> {
   const now = Date.now();
-  if (discoveredModelsCache && discoveredModelsCache.key === apiKey && now - discoveredModelsCache.timestamp < 300000) {
+  if (
+    discoveredModelsCache &&
+    discoveredModelsCache.key === apiKey &&
+    now - discoveredModelsCache.timestamp < 300_000
+  ) {
     return discoveredModelsCache.models;
   }
 
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-    if (res.ok) {
-      const data = (await res.json()) as {
-        models?: { name: string; supportedGenerationMethods?: string[] }[];
-      };
-      if (Array.isArray(data.models)) {
-        const valid = data.models
-          .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
-          .map((m) => m.name.replace(/^models\//, ""))
-          .filter(
-            (name) =>
-              !name.includes("tts") &&
-              !name.includes("audio") &&
-              !name.includes("embed") &&
-              !name.includes("vision") &&
-              !name.includes("imagen") &&
-              !name.includes("realtime"),
-          );
-        if (valid.length > 0) {
-          discoveredModelsCache = { key: apiKey, models: valid, timestamp: now };
-          return valid;
-        }
-      }
-    }
-  } catch (err) {
-    console.warn("[Gemini Models Discovery] Error listing models:", err);
-  }
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: {
+        "x-goog-api-key": apiKey,
+      },
+    });
+    if (!res.ok) return null;
 
-  return CANDIDATE_MODELS;
+    const data = (await res.json()) as {
+      models?: { name: string; supportedGenerationMethods?: string[] }[];
+    };
+    const valid = (data.models || [])
+      .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+      .map((m) => m.name.replace(/^models\//, ""))
+      .filter(
+        (name) =>
+          !name.includes("tts") &&
+          !name.includes("audio") &&
+          !name.includes("embed") &&
+          !name.includes("vision") &&
+          !name.includes("imagen") &&
+          !name.includes("realtime") &&
+          !DEPRECATED_MODELS.has(name),
+      );
+    if (valid.length > 0) {
+      discoveredModelsCache = { key: apiKey, models: valid, timestamp: now };
+      return valid;
+    }
+  } catch {
+    // Fallback to default candidate list
+  }
+  return null;
+}
+
+function isRetryableModelFailure(status: number, msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return (
+    status === 404 ||
+    status === 400 ||
+    status === 429 ||
+    status === 503 ||
+    status === 500 ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded") ||
+    lower.includes("capacity") ||
+    lower.includes("quota") ||
+    lower.includes("rate limit") ||
+    lower.includes("try again later") ||
+    lower.includes("not found") ||
+    lower.includes("not supported") ||
+    lower.includes("no longer available") ||
+    lower.includes("deprecated") ||
+    lower.includes("is not available") ||
+    lower.includes("does not exist") ||
+    lower.includes("update your code") ||
+    lower.includes("unknown model")
+  );
+}
+
+function buildRequestContents(userPrompt: string, history?: GeminiChatMessage[]) {
+  const turns: { role: "user" | "model"; parts: { text: string }[] }[] = [];
+  if (Array.isArray(history)) {
+    for (const msg of history.slice(-10)) {
+      if (!msg.text.trim()) continue;
+      turns.push({
+        role: msg.role,
+        parts: [{ text: msg.text }],
+      });
+    }
+  }
+  turns.push({
+    role: "user",
+    parts: [{ text: userPrompt }],
+  });
+  return turns;
+}
+
+function appendGroundingSources(
+  text: string,
+  chunks?: { web?: { uri?: string; title?: string } }[],
+): string {
+  if (!Array.isArray(chunks) || chunks.length === 0) return text;
+  const webSources: { title: string; uri: string }[] = [];
+  for (const chunk of chunks) {
+    if (chunk.web?.uri && chunk.web?.title) {
+      webSources.push({ title: chunk.web.title, uri: chunk.web.uri });
+    }
+  }
+  if (webSources.length === 0) return text;
+  const unique = Array.from(new Map(webSources.map((s) => [s.uri, s])).values());
+  return (
+    text +
+    `\n\n---\n### 🌐 Fuentes Web Consultadas:\n` +
+    unique.map((s) => `- [${s.title}](${s.uri})`).join("\n")
+  );
 }
 
 export async function callGeminiApi({
   apiKey,
-  model = "gemini-1.5-flash",
+  model = DEFAULT_MODEL,
   systemPrompt,
   userPrompt,
+  history,
   jsonMode = false,
+  signal,
 }: {
   apiKey: string;
   model?: string;
   systemPrompt?: string;
   userPrompt: string;
+  history?: GeminiChatMessage[];
   jsonMode?: boolean;
-}): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  signal?: AbortSignal;
+}): Promise<{ ok: true; text: string; modelUsed: string } | { ok: false; error: string }> {
   const key = apiKey.trim();
   if (!key) {
     return {
@@ -147,55 +266,49 @@ export async function callGeminiApi({
     };
   }
 
-  // Normalizar nombres de modelos
-  const rawModel = model.replace("-latest", "");
-  const modelsToTry = [
-    rawModel,
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-2.5-flash",
-    "gemini-1.5-pro",
-    "gemini-pro",
-  ].filter((m, idx, arr) => arr.indexOf(m) === idx);
+  const preferred = resolveActiveModel(model);
+  const discovered = discoveredModelsCache?.key === key ? discoveredModelsCache.models : [];
+  const modelsToTry = [preferred, ...MODEL_PRIORITY, ...discovered].filter(
+    (m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx,
+  );
 
   let lastErrorMsg = "Error en la API de Google Gemini";
 
-  const fullPromptText = systemPrompt
-    ? `${systemPrompt}\n\n========================================\nCONSULTA / PREGUNTA DEL DECLARANTE:\n${userPrompt}`
-    : userPrompt;
+  for (const currentModel of modelsToTry) {
+    if (signal?.aborted) {
+      return { ok: false, error: "Consulta cancelada por el usuario." };
+    }
 
-  for (let i = 0; i < modelsToTry.length; i++) {
-    const currentModel = modelsToTry[i];
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${key}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:generateContent`;
 
     const payload: Record<string, unknown> = {
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: fullPromptText }],
-        },
-      ],
+      ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+      contents: buildRequestContents(userPrompt, history),
       generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 2048,
+        temperature: jsonMode ? 0.1 : 0.25,
+        maxOutputTokens: 2400,
         ...(jsonMode ? { responseMimeType: "application/json" } : {}),
       },
     };
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const onExternalAbort = () => controller.abort();
+      signal?.addEventListener("abort", onExternalAbort, { once: true });
+      const timeoutId = setTimeout(() => controller.abort(), 20_000);
 
       const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-goog-api-key": key,
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
 
       clearTimeout(timeoutId);
+      signal?.removeEventListener("abort", onExternalAbort);
 
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -203,33 +316,9 @@ export async function callGeminiApi({
           (errBody as { error?: { message?: string } })?.error?.message ||
           `Error en la API de Gemini (${res.status})`;
         lastErrorMsg = msg;
-
-        const isRetryableModelError =
-          res.status === 404 ||
-          res.status === 400 ||
-          res.status === 429 ||
-          res.status === 503 ||
-          res.status === 500 ||
-          msg.toLowerCase().includes("high demand") ||
-          msg.toLowerCase().includes("overloaded") ||
-          msg.toLowerCase().includes("capacity") ||
-          msg.toLowerCase().includes("quota") ||
-          msg.toLowerCase().includes("rate limit") ||
-          msg.toLowerCase().includes("try again later") ||
-          msg.toLowerCase().includes("not found") ||
-          msg.toLowerCase().includes("not supported") ||
-          msg.toLowerCase().includes("no longer available") ||
-          msg.toLowerCase().includes("deprecated") ||
-          msg.toLowerCase().includes("is not available") ||
-          msg.toLowerCase().includes("does not exist") ||
-          msg.toLowerCase().includes("update your code") ||
-          msg.toLowerCase().includes("unknown model");
-
-        if (isRetryableModelError) {
-          console.warn(`[Gemini Fallback] ${currentModel} ocupado o no disponible (${msg}), probando siguiente modelo...`);
+        if (isRetryableModelFailure(res.status, msg)) {
           continue;
         }
-
         return { ok: false, error: msg };
       }
 
@@ -243,32 +332,162 @@ export async function callGeminiApi({
       };
 
       const candidate = data.candidates?.[0];
-      let text = candidate?.content?.parts?.[0]?.text ?? "";
+      const rawText = (candidate?.content?.parts || [])
+        .map((p) => p.text ?? "")
+        .join("");
+      const text = appendGroundingSources(rawText, candidate?.groundingMetadata?.groundingChunks);
 
-      // Si Google Search Grounding devolvió fuentes web, agregarlas
-      const groundingChunks = candidate?.groundingMetadata?.groundingChunks;
-      if (Array.isArray(groundingChunks) && groundingChunks.length > 0) {
-        const webSources: { title: string; uri: string }[] = [];
-        for (const chunk of groundingChunks) {
-          if (chunk.web?.uri && chunk.web?.title) {
-            webSources.push({ title: chunk.web.title, uri: chunk.web.uri });
-          }
-        }
-        if (webSources.length > 0) {
-          const unique = Array.from(new Map(webSources.map((s) => [s.uri, s])).values());
-          text +=
-            `\n\n---\n### 🌐 Fuentes Web Consultadas:\n` +
-            unique.map((s) => `- [${s.title}](${s.uri})`).join("\n");
-        }
-      }
-
-      return { ok: true, text };
+      return { ok: true, text, modelUsed: currentModel };
     } catch (err) {
+      if (signal?.aborted) {
+        return { ok: false, error: "Consulta cancelada por el usuario." };
+      }
       if (err instanceof Error && err.name === "AbortError") {
-        lastErrorMsg = "Tiempo de espera agotado al conectar con Gemini. Reintentando...";
+        lastErrorMsg = "Tiempo de espera agotado al conectar con Gemini. Probando siguiente modelo...";
       } else {
         lastErrorMsg = err instanceof Error ? err.message : "Error de red al conectar con Google Gemini.";
       }
+    }
+  }
+
+  return { ok: false, error: lastErrorMsg };
+}
+
+/**
+ * Streaming en tiempo real (SSE) contra Google Gemini (`streamGenerateContent?alt=sse`).
+ */
+export async function streamGeminiApi({
+  apiKey,
+  model = DEFAULT_MODEL,
+  systemPrompt,
+  userPrompt,
+  history,
+  onChunk,
+  signal,
+}: {
+  apiKey: string;
+  model?: string;
+  systemPrompt?: string;
+  userPrompt: string;
+  history?: GeminiChatMessage[];
+  onChunk: (accumulatedText: string, modelUsed: string) => void;
+  signal?: AbortSignal;
+}): Promise<{ ok: true; text: string; modelUsed: string } | { ok: false; error: string }> {
+  const key = apiKey.trim();
+  if (!key) {
+    return { ok: false, error: "API Key no configurada." };
+  }
+
+  const preferred = resolveActiveModel(model);
+  const discovered = discoveredModelsCache?.key === key ? discoveredModelsCache.models : [];
+  const modelsToTry = [preferred, ...MODEL_PRIORITY, ...discovered].filter(
+    (m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx,
+  );
+
+  let lastErrorMsg = "Error en la API de Google Gemini";
+
+  for (const currentModel of modelsToTry) {
+    if (signal?.aborted) {
+      return { ok: false, error: "Consulta cancelada por el usuario." };
+    }
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:streamGenerateContent?alt=sse`;
+
+    const payload: Record<string, unknown> = {
+      ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+      contents: buildRequestContents(userPrompt, history),
+      generationConfig: {
+        temperature: 0.25,
+        maxOutputTokens: 2400,
+      },
+    };
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": key,
+        },
+        body: JSON.stringify(payload),
+        signal,
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        const msg =
+          (errBody as { error?: { message?: string } })?.error?.message ||
+          `Error en la API de Gemini (${res.status})`;
+        lastErrorMsg = msg;
+        if (isRetryableModelFailure(res.status, msg)) {
+          continue;
+        }
+        return { ok: false, error: msg };
+      }
+
+      if (!res.body) {
+        // Fallback si el entorno no expone ReadableStream
+        return callGeminiApi({ apiKey: key, model: currentModel, systemPrompt, userPrompt, history, signal });
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let accumulated = "";
+      const collectedChunks: { web?: { uri?: string; title?: string } }[] = [];
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const jsonStr = line.slice(5).trim();
+          if (!jsonStr || jsonStr === "[DONE]") continue;
+
+          try {
+            const parsed = JSON.parse(jsonStr) as {
+              candidates?: {
+                content?: { parts?: { text?: string }[] };
+                groundingMetadata?: {
+                  groundingChunks?: { web?: { uri?: string; title?: string } }[];
+                };
+              }[];
+            };
+            const candidate = parsed.candidates?.[0];
+            const delta = (candidate?.content?.parts || [])
+              .map((p) => p.text ?? "")
+              .join("");
+            if (delta) {
+              accumulated += delta;
+              onChunk(accumulated, currentModel);
+            }
+            if (candidate?.groundingMetadata?.groundingChunks) {
+              collectedChunks.push(...candidate.groundingMetadata.groundingChunks);
+            }
+          } catch {
+            // Ignorar fragmentos JSON parciales
+          }
+        }
+      }
+
+      if (accumulated.trim().length > 0) {
+        const finalText = appendGroundingSources(accumulated, collectedChunks);
+        if (finalText !== accumulated) {
+          onChunk(finalText, currentModel);
+        }
+        return { ok: true, text: finalText, modelUsed: currentModel };
+      }
+    } catch (err) {
+      if (signal?.aborted) {
+        return { ok: false, error: "Consulta cancelada por el usuario." };
+      }
+      lastErrorMsg = err instanceof Error ? err.message : "Error de red en streaming con Google Gemini.";
     }
   }
 
@@ -289,8 +508,8 @@ export type KeyValidationResult =
     };
 
 /**
- * Calcula e identifica el modelo exacto que aplica según la API Key del usuario
- * consultando la lista oficial de modelos autorizados por Google AI Studio.
+ * Identifica el modelo óptimo habilitado para la API Key del usuario
+ * consultando Google AI Studio mediante encabezado seguro `x-goog-api-key`.
  */
 export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValidationResult> {
   const key = apiKey.trim();
@@ -299,7 +518,9 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
   }
 
   try {
-    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`);
+    const listRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": key },
+    });
     if (!listRes.ok) {
       const errBody = await listRes.json().catch(() => ({}));
       const msg =
@@ -322,7 +543,8 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
           !name.includes("embed") &&
           !name.includes("vision") &&
           !name.includes("imagen") &&
-          !name.includes("realtime"),
+          !name.includes("realtime") &&
+          !DEPRECATED_MODELS.has(name),
       );
 
     if (validModels.length === 0) {
@@ -332,43 +554,19 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
       };
     }
 
-    // Orden de preferencia para el cálculo del modelo óptimo
-    const priorityOrder = [
-      "gemini-2.0-flash",
-      "gemini-1.5-flash-latest",
-      "gemini-1.5-flash",
-      "gemini-2.5-flash",
-      "gemini-1.5-pro",
-      "gemini-pro",
-    ];
+    discoveredModelsCache = { key, models: validModels, timestamp: Date.now() };
 
-    let chosenModel = priorityOrder.find((pm) => validModels.includes(pm)) || validModels[0];
+    let chosenModel = MODEL_PRIORITY.find((pm) => validModels.includes(pm)) || validModels[0];
 
-    // Prueba ligera con el modelo calculado
     const testRes = await callGeminiApi({
       apiKey: key,
       model: chosenModel,
       userPrompt: "Responde únicamente 'OK'",
     });
 
-    if (!testRes.ok) {
-      // Probar los demás modelos disponibles hasta encontrar el funcional
-      for (const fallbackModel of validModels) {
-        if (fallbackModel === chosenModel) continue;
-        const retryRes = await callGeminiApi({
-          apiKey: key,
-          model: fallbackModel,
-          userPrompt: "Responde únicamente 'OK'",
-        });
-        if (retryRes.ok) {
-          chosenModel = fallbackModel;
-          break;
-        }
-      }
+    if (testRes.ok) {
+      chosenModel = testRes.modelUsed;
     }
-
-    // Guardar en caché
-    discoveredModelsCache = { key, models: validModels, timestamp: Date.now() };
 
     const meta = GEMINI_MODELS.find((m) => m.id === chosenModel);
     const modelLabel = meta?.label || chosenModel;
@@ -378,7 +576,9 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
       detectedModel: chosenModel,
       availableModels: validModels,
       modelLabel,
-      quotaTier: chosenModel.includes("flash") ? "Flash Alta Velocidad (Gratuito y Pago)" : "Pro Razonamiento Avanzado",
+      quotaTier: chosenModel.includes("flash")
+        ? "Flash Alta Velocidad (Gratuito y Pago)"
+        : "Razonamiento Avanzado (Gemini 4 / Pro)",
     };
   } catch (err) {
     return {
@@ -390,7 +590,6 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
 
 export async function testGeminiKey(
   apiKey: string,
-  model = "gemini-2.0-flash",
 ): Promise<{ ok: true; detectedModel?: string } | { ok: false; error: string }> {
   const detectResult = await detectAndValidateApiKey(apiKey);
   if (detectResult.ok) {
@@ -401,39 +600,20 @@ export async function testGeminiKey(
 
 export async function askGeminiTributario({
   apiKey,
-  model = "gemini-1.5-flash",
+  model = DEFAULT_MODEL,
   question,
   context,
   normas,
+  history,
 }: {
   apiKey?: string;
   model?: string;
   question: string;
   context?: string;
   normas?: string;
-}): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
-  const systemPrompt = `Eres el Asistente Experto en Tributación Colombiana y Formulario 210 (Personas Naturales, AG 2025/2026).
-Tu labor es orientar al usuario con base estricta en el Estatuto Tributario (E.T.), la Ley 2277 de 2022, decretos reglamentarios (DUR 1625 de 2016) y conceptos de la DIAN.
-
-REGLAS DE RESPUESTA (LENGUAJE PROFESIONAL Y 100% COLOMBIANO):
-1. Responde en español formal, claro, pedagógico, directo y elegantemente estructurado.
-2. TERMINOLOGÍA CLARA Y NATURAL EN COLOMBIA:
-   - NUNCA uses la sigla técnica "INCRNGO" de forma aislada o cruda. Escribe siempre la expresión completa y clara: "Ingresos No Constitutivos de Renta (como aportes obligatorios a Salud y Pensión)".
-   - NUNCA uses términos coloquiales o informales como "bolsa", "meter en la bolsa" o "bolsa general". Emplea siempre la terminología legal oficial: "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)", "Tope global unificado" o "Cómputo conjunto de deducciones y rentas exentas".
-   - Explica los conceptos en términos cotidianos que cualquier colombiano comprenda (aportes de nómina o PILA, dependientes a cargo, intereses de vivienda, medicina prepagada, ahorro en AFC, 1 % de compras con factura electrónica, retenciones practicadas).
-3. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX como \\text{...}, $$...$$ o $...$. Para fórmulas matemáticas usa texto natural legible, por ejemplo:
-   Base gravable = Ingresos Brutos − Ingresos No Constitutivos de Renta (Salud y Pensión).
-4. CITA SIEMPRE los artículos aplicables del Estatuto Tributario (ej: Art. 103, Art. 206, Art. 336, Art. 241, Art. 115, Art. 119).
-5. Si el usuario pregunta por cifras o depuración, explica la fórmula paso a paso con las cifras reales del contexto y desarrolla la explicación completa sin dejar ideas a medias.
-6. No des consejos ilegales ni inventes normas. Si una deducción requiere factura electrónica o pago bancarizado, recuérdalo (Art. 771-2 y 771-5).
-7. Concluye siempre con una nota breve de que la orientación se basa en el Estatuto Tributario y no sustituye la asesoría formal de un contador público.
-8. FUENTES OFICIALES Y CITAS EN INTERNET: Al final de tu respuesta, crea obligatoriamente una sección con el encabezado '### 📚 Fuentes y Referencias Oficiales:' donde listes con viñetas los artículos del Estatuto Tributario citados, conceptos DIAN, leyes y decretos reglamentarios con enlaces directos (por ejemplo: Estatuto Tributario https://estatuto.co/, Portal DIAN https://www.dian.gov.co, Ley 2277 de 2022).
-
-Normas y Artículos Aplicables del Estatuto Tributario:
-${getRelevantArticlesSummary(question)}
-
-${normas ? `Normas aportadas al expediente:\n${normas}` : ""}`;
-
+  history?: GeminiChatMessage[];
+}): Promise<{ ok: true; text: string; source: "gemini" | "local"; modelUsed: string } | { ok: false; error: string }> {
+  const systemPrompt = buildTaxSystemPrompt(question, normas);
   const userPrompt = [
     context ? `Contexto del Declarante y Cifras Actuales:\n${context}` : "",
     `Pregunta / Instrucción del Usuario:\n${question}`,
@@ -442,24 +622,82 @@ ${normas ? `Normas aportadas al expediente:\n${normas}` : ""}`;
     .join("\n\n");
 
   if (apiKey?.trim()) {
+    await fetchAuthorizedModels(apiKey.trim());
     const res = await callGeminiApi({
       apiKey: apiKey.trim(),
       model,
       systemPrompt,
       userPrompt,
+      history,
     });
-    if (res.ok) return res;
+    if (res.ok) {
+      return { ok: true, text: res.text, source: "gemini", modelUsed: res.modelUsed };
+    }
     console.warn(`[Gemini API Error] Fallback a motor experto tributario: ${res.error}`);
   }
 
-  // Motor Experto Tributario de Respaldo Inmediato (100% disponibilidad con fuentes oficiales)
   const expertText = generateExpertTaxResponse({ question, context, normas });
-  return { ok: true as const, text: expertText };
+  return { ok: true, text: expertText, source: "local", modelUsed: "Motor Experto E.T. Local" };
+}
+
+/**
+ * Consulta tributaria en streaming con soporte multi-turno y respaldo local garantizado.
+ */
+export async function streamGeminiTributario({
+  apiKey,
+  model = DEFAULT_MODEL,
+  question,
+  context,
+  normas,
+  history,
+  onChunk,
+  signal,
+}: {
+  apiKey?: string;
+  model?: string;
+  question: string;
+  context?: string;
+  normas?: string;
+  history?: GeminiChatMessage[];
+  onChunk: (accumulatedText: string, meta: { source: "gemini" | "local"; modelUsed: string }) => void;
+  signal?: AbortSignal;
+}): Promise<{ ok: true; text: string; source: "gemini" | "local"; modelUsed: string } | { ok: false; error: string }> {
+  const systemPrompt = buildTaxSystemPrompt(question, normas);
+  const userPrompt = [
+    context ? `Contexto del Declarante y Cifras Actuales:\n${context}` : "",
+    `Pregunta / Instrucción del Usuario:\n${question}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  if (apiKey?.trim()) {
+    const res = await streamGeminiApi({
+      apiKey: apiKey.trim(),
+      model,
+      systemPrompt,
+      userPrompt,
+      history,
+      signal,
+      onChunk: (acc, modelUsed) => onChunk(acc, { source: "gemini", modelUsed }),
+    });
+    if (res.ok) {
+      return { ok: true, text: res.text, source: "gemini", modelUsed: res.modelUsed };
+    }
+    if (signal?.aborted) {
+      return { ok: false, error: "Consulta cancelada por el usuario." };
+    }
+    console.warn(`[Gemini Stream Error] Fallback a motor experto local: ${res.error}`);
+  }
+
+  // Motor Experto Tributario Local (0 fallos, incluso sin API Key o sin conexión)
+  const expertText = generateExpertTaxResponse({ question, context, normas });
+  onChunk(expertText, { source: "local", modelUsed: "Motor Experto E.T. Local" });
+  return { ok: true, text: expertText, source: "local", modelUsed: "Motor Experto E.T. Local" };
 }
 
 export async function extractDocumentWithGemini({
   apiKey,
-  model = "gemini-2.0-flash",
+  model = DEFAULT_MODEL,
   kind,
   text,
 }: {
@@ -467,11 +705,14 @@ export async function extractDocumentWithGemini({
   model?: string;
   kind: string;
   text: string;
-}): Promise<{
-  ok: true;
-  amounts: Record<string, number>;
-  notes: string;
-} | { ok: false; error: string }> {
+}): Promise<
+  | {
+      ok: true;
+      amounts: Record<string, number>;
+      notes: string;
+    }
+  | { ok: false; error: string }
+> {
   const systemPrompt = `Eres un extractor experto de certificados tributarios colombianos para la Declaración de Renta Persona Natural (Formulario 210).
 Extrae todos los montos en pesos colombianos ($ COP) detectados en el texto.
 Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura:
@@ -542,7 +783,7 @@ Todos los montos deben ser números enteros en pesos (sin comas ni puntos decima
       amounts,
       notes: typeof raw?.notes === "string" ? raw.notes : "Extracción automática completada.",
     };
-  } catch (err) {
+  } catch {
     return {
       ok: false,
       error: "No se pudo interpretar la respuesta estructurada de Gemini. Intente nuevamente.",

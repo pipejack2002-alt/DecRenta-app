@@ -82,8 +82,6 @@ export function SimuladorSimpleModal({ isOpen, onClose, computed: c, declaration
   const [overrideIngresos, setOverrideIngresos] = useState<string>("");
   const [pensionEmpleador, setPensionEmpleador] = useState<number>(0);
 
-  if (!isOpen) return null;
-
   const cas = c.casillas;
   const ingresosDeclaracion =
     (cas[32] ?? 0) +
@@ -122,6 +120,8 @@ export function SimuladorSimpleModal({ isOpen, onClose, computed: c, declaration
       superaTope: baseUvt > 100000,
     };
   }, [baseIngresos, baseUvt, selectedGrupo, pensionEmpleador]);
+
+  if (!isOpen) return null;
 
   // Comparación con el Régimen Ordinario
   const impuestoOrdinario = c.impuestoNeto;

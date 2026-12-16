@@ -22,14 +22,30 @@ import {
   ChevronDown,
   ChevronUp,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { extractDocument, revisarDocumento } from "@/lib/ai/ask";
-import { extractDocumentWithGemini } from "@/lib/ai/gemini";
 import { ExtractionPreviewModal } from "@/components/layout/extraction-preview-modal";
-import { GeminiAsistenteModal } from "@/components/layout/gemini-asistente-modal";
-import { FormatosLegalesModal } from "@/components/layout/formatos-legales-modal";
-import { ExogenaImportModal } from "@/components/layout/exogena-import-modal";
-import { ClientChecklistModal } from "@/components/layout/client-checklist-modal";
+
+const GeminiAsistenteModal = lazy(() =>
+  import("@/components/layout/gemini-asistente-modal").then((m) => ({
+    default: m.GeminiAsistenteModal,
+  })),
+);
+const FormatosLegalesModal = lazy(() =>
+  import("@/components/layout/formatos-legales-modal").then((m) => ({
+    default: m.FormatosLegalesModal,
+  })),
+);
+const ExogenaImportModal = lazy(() =>
+  import("@/components/layout/exogena-import-modal").then((m) => ({
+    default: m.ExogenaImportModal,
+  })),
+);
+const ClientChecklistModal = lazy(() =>
+  import("@/components/layout/client-checklist-modal").then((m) => ({
+    default: m.ClientChecklistModal,
+  })),
+);
 import { auditExpediente, findingsSummary, type Finding } from "@/lib/docs/audit";
 import { cartaProveedor, providerAsks, type ProviderAsk } from "@/lib/docs/proveedores";
 import {
@@ -141,9 +157,17 @@ function DocumentosPage() {
         </div>
       </header>
 
-      <ExogenaImportModal isOpen={exogenaOpen} onClose={() => setExogenaOpen(false)} />
-      <ClientChecklistModal isOpen={checklistOpen} onClose={() => setChecklistOpen(false)} />
-      <FormatosLegalesModal isOpen={formatosOpen} onClose={() => setFormatosOpen(false)} />
+      <Suspense fallback={null}>
+        {exogenaOpen ? (
+          <ExogenaImportModal isOpen={exogenaOpen} onClose={() => setExogenaOpen(false)} />
+        ) : null}
+        {checklistOpen ? (
+          <ClientChecklistModal isOpen={checklistOpen} onClose={() => setChecklistOpen(false)} />
+        ) : null}
+        {formatosOpen ? (
+          <FormatosLegalesModal isOpen={formatosOpen} onClose={() => setFormatosOpen(false)} />
+        ) : null}
+      </Suspense>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {TABS.map((t) => {
@@ -880,6 +904,7 @@ function SubirPanel() {
     let notes = "";
 
     if (aiSettings.geminiApiKey) {
+      const { extractDocumentWithGemini } = await import("@/lib/ai/gemini");
       const gRes = await extractDocumentWithGemini({
         apiKey: aiSettings.geminiApiKey,
         model: aiSettings.geminiModel,
@@ -984,6 +1009,7 @@ function SubirPanel() {
       return;
     }
 
+    const { extractDocumentWithGemini } = await import("@/lib/ai/gemini");
     const gRes = await extractDocumentWithGemini({
       apiKey,
       model: aiSettings.geminiModel,
@@ -1250,11 +1276,15 @@ function SubirPanel() {
       )}
 
       {/* Modal del Asistente Gemini */}
-      <GeminiAsistenteModal
-        isOpen={geminiModalOpen}
-        onClose={() => setGeminiModalOpen(false)}
-        initialText={geminiInitialText}
-      />
+      <Suspense fallback={null}>
+        {geminiModalOpen ? (
+          <GeminiAsistenteModal
+            isOpen={geminiModalOpen}
+            onClose={() => setGeminiModalOpen(false)}
+            initialText={geminiInitialText}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }
@@ -1842,11 +1872,15 @@ function NormasPanel() {
       </div>
 
       {/* Modal del Asistente Gemini */}
-      <GeminiAsistenteModal
-        isOpen={geminiModalOpen}
-        onClose={() => setGeminiModalOpen(false)}
-        initialText={geminiInitialText}
-      />
+      <Suspense fallback={null}>
+        {geminiModalOpen ? (
+          <GeminiAsistenteModal
+            isOpen={geminiModalOpen}
+            onClose={() => setGeminiModalOpen(false)}
+            initialText={geminiInitialText}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx";
+import type { Workbook as ExcelWorkbook } from "exceljs";
 import { CASILLA_LABELS } from "./engine.ts";
 import { CASILLA_NOMBRES_CLAROS, FORMULAS_EXPLICADAS_210 } from "./instructivo-dian.ts";
 import type { ComputedDeclaration, Declaration } from "./types.ts";
@@ -260,8 +260,15 @@ export function generateFormulario210Xml(d: Declaration, c: ComputedDeclaration)
  * Incluye encabezados institucionales, todas las casillas oficiales organizadas por cédulas,
  * formato numérico contable, resumen ejecutivo y pestaña prevalidador.
  */
-export function generateFormulario210Workbook(d: Declaration, c: ComputedDeclaration): XLSX.WorkBook {
-  const wb = XLSX.utils.book_new();
+export async function generateFormulario210Workbook(
+  d: Declaration,
+  c: ComputedDeclaration,
+): Promise<ExcelWorkbook> {
+  const ExcelJSModule = await import("exceljs");
+  const ExcelJS = (ExcelJSModule.default ?? ExcelJSModule) as typeof import("exceljs");
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "DeclaraPro 210";
+  wb.created = new Date();
   const id = d.identity;
   const taxpayerName =
     [id.primerApellido, id.segundoApellido, id.primerNombre, id.otrosNombres]
@@ -385,23 +392,20 @@ export function generateFormulario210Workbook(d: Declaration, c: ComputedDeclara
     ["980. PAGO TOTAL $", c.saldoPagar > 0 ? numVal(136) : 0, "997. Sello Entidad Recaudadora:", "[ CERTIFICADO ELECTRÓNICO MUISCA ]", "", "", "", ""]
   ];
 
-  const ws1 = XLSX.utils.aoa_to_sheet(rowsSheet1);
-
-  // Formato de ancho de columnas
-  ws1["!cols"] = [
-    { wch: 42 }, // Columna A: Concepto
-    { wch: 14 }, // Columna B: Casilla / Valor
-    { wch: 18 }, // Columna C: Renta Trabajo
-    { wch: 14 }, // Columna D: Casilla / Valor
-    { wch: 22 }, // Columna E: Honorarios
-    { wch: 14 }, // Columna F: Casilla / Valor
-    { wch: 20 }, // Columna G: Capital
-    { wch: 14 }, // Columna H: Casilla / Valor
-    { wch: 20 }, // Columna I: No Laborales
-    { wch: 12 },
+  const ws1 = wb.addWorksheet("Formulario 210 DIAN");
+  ws1.addRows(rowsSheet1);
+  ws1.columns = [
+    { width: 42 },
+    { width: 14 },
+    { width: 18 },
+    { width: 14 },
+    { width: 22 },
+    { width: 14 },
+    { width: 20 },
+    { width: 14 },
+    { width: 20 },
+    { width: 12 },
   ];
-
-  XLSX.utils.book_append_sheet(wb, ws1, "Formulario 210 DIAN");
 
   // ———————————————————————————————————————————————————————————
   // HOJA 2: RESUMEN Y LIQUIDACIÓN
@@ -439,9 +443,9 @@ export function generateFormulario210Workbook(d: Declaration, c: ComputedDeclara
     ["TOTAL SALDO A FAVOR", 137, c.saldoFavor ?? 0],
   ];
 
-  const ws2 = XLSX.utils.aoa_to_sheet(rowsSheet2);
-  ws2["!cols"] = [{ wch: 60 }, { wch: 15 }, { wch: 25 }];
-  XLSX.utils.book_append_sheet(wb, ws2, "Resumen Liquidación");
+  const ws2 = wb.addWorksheet("Resumen Liquidación");
+  ws2.addRows(rowsSheet2);
+  ws2.columns = [{ width: 60 }, { width: 15 }, { width: 25 }];
 
   // ———————————————————————————————————————————————————————————
   // HOJA 3: PREVALIDADOR DIAN (FORMATO PLANO)
@@ -455,9 +459,9 @@ export function generateFormulario210Workbook(d: Declaration, c: ComputedDeclara
     const strVal = item.num === 140 ? (rawVal ? "1" : "0") : String(nVal);
     rowsSheet3.push([item.num, item.label, nVal, strVal]);
   }
-  const ws3 = XLSX.utils.aoa_to_sheet(rowsSheet3);
-  ws3["!cols"] = [{ wch: 15 }, { wch: 55 }, { wch: 20 }, { wch: 20 }];
-  XLSX.utils.book_append_sheet(wb, ws3, "Prevalidador DIAN");
+  const ws3 = wb.addWorksheet("Prevalidador DIAN");
+  ws3.addRows(rowsSheet3);
+  ws3.columns = [{ width: 15 }, { width: 55 }, { width: 20 }, { width: 20 }];
 
   return wb;
 }
@@ -465,10 +469,10 @@ export function generateFormulario210Workbook(d: Declaration, c: ComputedDeclara
 /**
  * Dispara la descarga del libro de cálculo oficial en formato .xlsx.
  */
-export function downloadXlsxFile(filename: string, wb: XLSX.WorkBook): void {
+export async function downloadXlsxFile(filename: string, wb: ExcelWorkbook): Promise<void> {
   if (typeof window === "undefined") return;
-  const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-  const blob = new Blob([wbout], {
+  const buffer = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
   const url = URL.createObjectURL(blob);

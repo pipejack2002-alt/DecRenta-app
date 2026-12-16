@@ -9,7 +9,7 @@ import {
 } from "./export-dian.ts";
 import { emptyDeclaration } from "./types.ts";
 
-test("generación de Excel (.xlsx) oficial del Formulario 210 con hojas y casillas completas", () => {
+test("generación de Excel (.xlsx) oficial del Formulario 210 con hojas y casillas completas", async () => {
   const d = emptyDeclaration(2025);
   d.identity.nit = "900123456";
   d.identity.dv = "7";
@@ -27,17 +27,18 @@ test("generación de Excel (.xlsx) oficial del Formulario 210 con hojas y casill
   d.extra.retenciones = 8500000;
 
   const c = compute(d);
-  const wb = generateFormulario210Workbook(d, c);
+  const wb = await generateFormulario210Workbook(d, c);
 
   assert.ok(wb, "El workbook debe ser generado");
-  assert.equal(wb.SheetNames.length, 3, "Debe contener 3 hojas de cálculo oficiales");
-  assert.deepEqual(wb.SheetNames, [
+  const sheetNames = wb.worksheets.map((ws) => ws.name);
+  assert.equal(sheetNames.length, 3, "Debe contener 3 hojas de cálculo oficiales");
+  assert.deepEqual(sheetNames, [
     "Formulario 210 DIAN",
     "Resumen Liquidación",
     "Prevalidador DIAN",
   ]);
 
-  const sheet1 = wb.Sheets["Formulario 210 DIAN"];
+  const sheet1 = wb.getWorksheet("Formulario 210 DIAN");
   assert.ok(sheet1, "La hoja Formulario 210 DIAN debe existir");
 
   // Validar que las casillas oficiales 28 a 141 están registradas

@@ -21,14 +21,21 @@ import {
   TrendingUp,
   AlertTriangle,
 } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { AlertList } from "@/components/layout/alert-list";
 import { DeadlineLookup } from "@/components/layout/deadline-lookup";
 import { UvtPanel } from "@/components/layout/uvt-panel";
-import { ExogenaImportModal } from "@/components/layout/exogena-import-modal";
-import { ClientChecklistModal } from "@/components/layout/client-checklist-modal";
-import { GeminiAsistenteModal } from "@/components/layout/gemini-asistente-modal";
 import { Badge } from "@/components/ui/badge";
+
+const ExogenaImportModal = lazy(() =>
+  import("@/components/layout/exogena-import-modal").then((m) => ({ default: m.ExogenaImportModal })),
+);
+const ClientChecklistModal = lazy(() =>
+  import("@/components/layout/client-checklist-modal").then((m) => ({ default: m.ClientChecklistModal })),
+);
+const GeminiAsistenteModal = lazy(() =>
+  import("@/components/layout/gemini-asistente-modal").then((m) => ({ default: m.GeminiAsistenteModal })),
+);
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { auditExpediente, findingsSummary } from "@/lib/docs/audit";
@@ -65,7 +72,11 @@ function Home() {
   const findings = auditExpediente(d, computed, docs);
   const sum = findingsSummary(findings);
   const zona = isZonaSismo1226(d.identity.dirSeccional, d.identity.zonaSismo1226);
-  const dl = deadlineForNit(d.identity.nit, { zonaSismo1226: zona, seccional: d.identity.dirSeccional });
+  const dl = deadlineForNit(d.identity.nit, {
+    zonaSismo1226: zona,
+    seccional: d.identity.dirSeccional,
+    filingYear: computed.filingYear,
+  });
   const days = dl ? daysUntil(dl.iso) : null;
   const name = [d.identity.primerNombre, d.identity.primerApellido].filter(Boolean).join(" ") || "Cliente Principal";
 
@@ -82,10 +93,18 @@ function Home() {
 
   return (
     <div className="space-y-10">
-      {/* Modales de Acciones Rápidas */}
-      <ExogenaImportModal isOpen={exogenaOpen} onClose={() => setExogenaOpen(false)} />
-      <ClientChecklistModal isOpen={checklistOpen} onClose={() => setChecklistOpen(false)} />
-      <GeminiAsistenteModal isOpen={geminiOpen} onClose={() => setGeminiOpen(false)} />
+      {/* Modales de Acciones Rápidas (cargados bajo demanda) */}
+      <Suspense fallback={null}>
+        {exogenaOpen ? (
+          <ExogenaImportModal isOpen={exogenaOpen} onClose={() => setExogenaOpen(false)} />
+        ) : null}
+        {checklistOpen ? (
+          <ClientChecklistModal isOpen={checklistOpen} onClose={() => setChecklistOpen(false)} />
+        ) : null}
+        {geminiOpen ? (
+          <GeminiAsistenteModal isOpen={geminiOpen} onClose={() => setGeminiOpen(false)} />
+        ) : null}
+      </Suspense>
 
       {/* ========================================================================= */}
       {/* 1. HERO COMERCIAL DE ALTA CONVERSIÓN & CAPTACIÓN */}

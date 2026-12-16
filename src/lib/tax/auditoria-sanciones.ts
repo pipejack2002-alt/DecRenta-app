@@ -180,7 +180,7 @@ export function calcularSancionExtemporaneidad({
   }
 
   const porcentajeTotal = mesesExtemporaneidad * porcentajePorMes;
-  let sancionPlena = Math.min(montoBase * porcentajeTotal, limiteMaximo);
+  const sancionPlena = Math.min(montoBase * porcentajeTotal, limiteMaximo);
 
   // Aplicación de reducción del Art. 640 E.T.
   let sancionConReduccion = sancionPlena;

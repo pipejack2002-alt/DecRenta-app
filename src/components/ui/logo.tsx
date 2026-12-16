@@ -4,6 +4,7 @@ interface LogoProps {
   className?: string;
   size?: "sm" | "md" | "lg" | "xl";
   showText?: boolean;
+  hideTextOnMobile?: boolean;
   variant?: "light" | "dark" | "colored";
 }
 
@@ -11,6 +12,7 @@ export function Logo({
   className,
   size = "md",
   showText = true,
+  hideTextOnMobile = false,
   variant = "colored",
 }: LogoProps) {
   const iconSizes = {
@@ -132,7 +134,7 @@ export function Logo({
 
       {/* Texto de Marca */}
       {showText && (
-        <div className="flex flex-col justify-center">
+        <div className={cn("flex-col justify-center", hideTextOnMobile ? "hidden sm:flex" : "flex")}>
           <div className="flex items-center gap-1.5 leading-none">
             <span
               className={cn(

@@ -5,7 +5,7 @@ export function FormattedMarkdown({ content }: { content: string }) {
 
   // 1. Limpieza de bloques de LaTeX multilínea o fórmulas ($$ ... $$)
   // ¡IMPORTANTE!: NO reemplazar '$' individuales porque en Colombia '$' es el signo de pesos ($ 49.799).
-  let clean = content
+  const clean = content
     .replace(/\$\$\\text\{([^}]+)\}\s*=\s*\\text\{([^}]+)\}\s*-\s*\\text\{([^}]+)\}\$\$/g, "🔹 $1 = $2 − $3")
     .replace(/\$\$([^$]+)\$\$/g, (_, math) => cleanLatex(math))
     .replace(/\\text\{([^}]+)\}/g, "$1")
@@ -109,7 +109,7 @@ export function FormattedMarkdown({ content }: { content: string }) {
     }
 
     // Listas no ordenadas (* , - )
-    const matchUnordered = line.match(/^[\*\-•]\s+(.+)$/);
+    const matchUnordered = line.match(/^[*\-•]\s+(.+)$/);
     if (matchUnordered) {
       if (inList && isOrderedList) flushList();
       inList = true;

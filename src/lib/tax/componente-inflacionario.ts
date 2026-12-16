@@ -15,6 +15,10 @@ export interface ComponenteInflacionarioData {
   decree: string;
   isOfficial: boolean;
   notes: string;
+  /** Porcentaje de intereses y gastos financieros que no constituye costo ni deducción (Art. 40-1 / 81-1 E.T.). */
+  costosNoDeduciblesPct?: number;
+  /** Tasa de interés presunto aplicable al año gravable siguiente (Art. 35 E.T.). */
+  interesPresuntoSiguientePct?: number;
 }
 
 export const COMPONENTE_INFLACIONARIO_BY_YEAR: Record<number, ComponenteInflacionarioData> = {
@@ -54,17 +58,19 @@ export const COMPONENTE_INFLACIONARIO_BY_YEAR: Record<number, ComponenteInflacio
     year: 2025,
     rate: 0.5543,
     percentage: 55.43,
-    decree: "Proyección técnica IPC / Banco de la República (Art. 40-1 E.T.)",
-    isOfficial: false,
-    notes: "55.43% estimado a partir de la tasa de inflación y captación de entidades financieras.",
+    decree: "Decreto 0898 del 29 de julio de 2026",
+    isOfficial: true,
+    notes: "55.43% de los rendimientos financieros percibidos son INCRNGO (Casilla 59). Gastos financieros no deducibles: 28.35%. Interés presunto AG 2026: 9.09%.",
+    costosNoDeduciblesPct: 28.35,
+    interesPresuntoSiguientePct: 9.09,
   },
   2026: {
     year: 2026,
-    rate: 0.5,
-    percentage: 50.0,
-    decree: "Proyección legal IPC (Art. 40-1 E.T.)",
+    rate: 0.5543,
+    percentage: 55.43,
+    decree: "Proyección técnica IPC (pendiente decreto MinHacienda 2027 · Art. 40-1 E.T.)",
     isOfficial: false,
-    notes: "50.00% proyectado para el año gravable 2026.",
+    notes: "Porcentaje proyectado de referencia para AG 2026 hasta expedición del decreto oficial en 2027.",
   },
 };
 

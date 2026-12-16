@@ -1,36 +1,89 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertCircle, Check, ExternalLink, Key, Sparkles } from "lucide-react";
-import { useState, useEffect } from "react";
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Key,
+  Send,
+  Settings2,
+  Sparkles,
+  Square,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardHint, CardTitle } from "@/components/ui/card";
-import { askNorma } from "@/lib/ai/ask";
-import { askGeminiTributario, detectAndValidateApiKey, GEMINI_MODELS, testGeminiKey } from "@/lib/ai/gemini";
+import { Card, CardHint } from "@/components/ui/card";
+import { FormattedMarkdown } from "@/components/ui/formatted-markdown";
+import {
+  detectAndValidateApiKey,
+  GEMINI_MODELS,
+  resolveActiveModel,
+  streamGeminiTributario,
+  type GeminiChatMessage,
+} from "@/lib/ai/gemini";
 import { normasCorpus } from "@/lib/docs/types";
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
-import { FormattedMarkdown } from "@/components/ui/formatted-markdown";
 
 export const Route = createFileRoute("/asistente")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   component: AsistentePage,
 });
 
+interface ChatTurn {
+  id: string;
+  role: "user" | "model";
+  text: string;
+  modelUsed?: string;
+  source?: "gemini" | "local";
+  streaming?: boolean;
+}
+
 const PROMPTS = [
-  { emoji: "📝", label: "Explicar cálculo del impuesto y saldo", prompt: "¿Cómo se calculó mi impuesto neto y saldo final según la tabla del art. 241 E.T.?" },
-  { emoji: "📊", label: "Resumen de cifras clave y estado", prompt: "Haz un resumen ejecutivo de mi patrimonio, ingresos de trabajo, depuración y retenciones con mis cifras actuales." },
-  { emoji: "⚖️", label: "Tope del 40 % (1.340 UVT) y deducciones", prompt: "¿Cómo se calcula el límite conjunto del 40 % y las 1.340 UVT en la cédula general? ¿Cuáles deducciones y rentas exentas aplican de forma independiente?" },
-  { emoji: "🛡️", label: "Soportes y auditoría DIAN", prompt: "¿Qué documentos y soportes probatorios exige la DIAN para blindar mi declaración ante una fiscalización?" },
-  { emoji: "💡", label: "Optimización y beneficios tributarios", prompt: "¿Qué estrategias legales (cuentas AFC, dependientes económicos, 1 % de compras con factura electrónica) puedo aplicar para optimizar mi impuesto?" },
-  { emoji: "💼", label: "25 % exención vs. costos en honorarios", prompt: "¿Por qué no puedo tomar el 25 % de renta exenta laboral sobre honorarios si también resto costos y gastos de la actividad?" },
+  {
+    emoji: "📝",
+    label: "Explicar cálculo del impuesto y saldo",
+    prompt: "¿Cómo se calculó mi impuesto neto y saldo final según la tabla del art. 241 E.T.?",
+  },
+  {
+    emoji: "📊",
+    label: "Resumen de cifras clave y estado",
+    prompt:
+      "Haz un resumen ejecutivo de mi patrimonio, ingresos de trabajo, depuración y retenciones con mis cifras actuales.",
+  },
+  {
+    emoji: "⚖️",
+    label: "Tope del 40 % (1.340 UVT) y deducciones",
+    prompt:
+      "¿Cómo se calcula el límite conjunto del 40 % y las 1.340 UVT en la cédula general? ¿Cuáles deducciones y rentas exentas aplican de forma independiente?",
+  },
+  {
+    emoji: "🛡️",
+    label: "Soportes y auditoría DIAN",
+    prompt:
+      "¿Qué documentos y soportes probatorios exige la DIAN para blindar mi declaración ante una fiscalización?",
+  },
+  {
+    emoji: "💡",
+    label: "Optimización y beneficios tributarios",
+    prompt:
+      "¿Qué estrategias legales (cuentas AFC, dependientes económicos, 1 % de compras con factura electrónica) puedo aplicar para optimizar mi impuesto?",
+  },
+  {
+    emoji: "💼",
+    label: "25 % exención vs. costos en honorarios",
+    prompt:
+      "¿Por qué no puedo tomar el 25 % de renta exenta laboral sobre honorarios si también resto costos y gastos de la actividad?",
+  },
 ];
 
 function AsistentePage() {
-  const [q, setQ] = useState("");
-  const [a, setA] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
   const aiSettings = useAppStore((s) => s.aiSettings);
   const setAiSettings = useAppStore((s) => s.setAiSettings);
   const d = useAppStore((s) => s.declaration);
@@ -38,13 +91,39 @@ function AsistentePage() {
   const c = useComputed();
 
   const [inputKey, setInputKey] = useState(aiSettings.geminiApiKey || "");
-  const [selectedModel, setSelectedModel] = useState(aiSettings.geminiModel || "gemini-2.0-flash");
+  const [selectedModel, setSelectedModel] = useState(resolveActiveModel(aiSettings.geminiModel));
+  const [discoveredModels, setDiscoveredModels] = useState<string[]>([]);
+  const [showKeyText, setShowKeyText] = useState(false);
+  const [configOpen, setConfigOpen] = useState(!aiSettings.geminiApiKey?.trim());
   const [keySaved, setKeySaved] = useState(false);
   const [testStatus, setTestStatus] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [testError, setTestError] = useState<string | null>(null);
-  const [detectedModelName, setDetectedModelName] = useState<string | null>(null);
+
+  const [q, setQ] = useState("");
+  const [messages, setMessages] = useState<ChatTurn[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const hasApiKey = Boolean(aiSettings.geminiApiKey?.trim());
+
+  useEffect(() => {
+    setInputKey(aiSettings.geminiApiKey || "");
+    setSelectedModel(resolveActiveModel(aiSettings.geminiModel));
+  }, [aiSettings.geminiApiKey, aiSettings.geminiModel]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   async function handleSaveKey() {
     const key = inputKey.trim();
@@ -55,58 +134,66 @@ function AsistentePage() {
     if (res.ok) {
       setTestStatus("ok");
       setSelectedModel(res.detectedModel);
-      setDetectedModelName(res.modelLabel);
+      setDiscoveredModels(res.availableModels);
       setAiSettings({
         geminiApiKey: key,
         geminiModel: res.detectedModel,
       });
       setKeySaved(true);
-      setTimeout(() => setKeySaved(false), 2500);
+      setTimeout(() => {
+        setKeySaved(false);
+        setConfigOpen(false);
+      }, 1800);
     } else {
       setTestStatus("error");
       setTestError(res.error);
     }
   }
 
-  async function handleTestConnection() {
-    const keyToTest = inputKey.trim() || aiSettings.geminiApiKey;
-    if (!keyToTest) {
-      setTestStatus("error");
-      setTestError("Ingrese una API Key para probar.");
-      return;
-    }
-    setTestStatus("testing");
+  function handleClearKey() {
+    setInputKey("");
+    setAiSettings({ geminiApiKey: "" });
+    setTestStatus("idle");
     setTestError(null);
-    const res = await detectAndValidateApiKey(keyToTest);
-    if (res.ok) {
-      setTestStatus("ok");
-      setSelectedModel(res.detectedModel);
-      setDetectedModelName(res.modelLabel);
-      setAiSettings({ geminiApiKey: keyToTest, geminiModel: res.detectedModel });
-    } else {
-      setTestStatus("error");
-      setTestError(res.error);
+  }
+
+  function handleStop() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setBusy(false);
+    setMessages((prev) => prev.map((m) => (m.streaming ? { ...m, streaming: false } : m)));
+  }
+
+  async function handleCopy(id: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      // ignore clipboard errors
     }
   }
 
-  async function run(question: string) {
-    const q = question.trim();
-    if (!q) return;
+  async function run(questionText: string) {
+    const cleanQ = questionText.trim();
+    if (!cleanQ || busy) return;
 
-    setBusy(true);
+    const key = inputKey.trim() || aiSettings.geminiApiKey || "";
+    const history: GeminiChatMessage[] = messages
+      .filter((m) => !m.streaming && m.text.trim())
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    const userTurnId = `u-${Date.now()}`;
+    const botTurnId = `m-${Date.now() + 1}`;
+
+    setQ("");
     setErr(null);
-    setA(null);
-
-    const key =
-      inputKey.trim() ||
-      aiSettings.geminiApiKey ||
-      (typeof window !== "undefined" ? localStorage.getItem("tributoapp_gemini_api_key") || "" : "");
-
-    if (!key) {
-      setBusy(false);
-      setErr("Por favor configure y guarde su Google Gemini API Key en la sección superior para consultar.");
-      return;
-    }
+    setBusy(true);
+    setMessages((prev) => [
+      ...prev,
+      { id: userTurnId, role: "user", text: cleanQ },
+      { id: botTurnId, role: "model", text: "", streaming: true },
+    ]);
 
     const context = [
       `AG ${d.year}`,
@@ -114,6 +201,8 @@ function AsistentePage() {
       `Patrimonio bruto ${formatCOP(c.casillas[29] ?? 0)}`,
       `Patrimonio líquido ${formatCOP(c.casillas[31] ?? 0)}`,
       `Ingresos trabajo ${formatCOP(c.casillas[32] ?? 0)}`,
+      `Ingresos honorarios ${formatCOP(c.casillas[43] ?? 0)}`,
+      `Ingresos capital ${formatCOP(c.casillas[58] ?? 0)}`,
       `Renta líquida gravable ${formatCOP(c.rentaLiquidaGravable)}`,
       `Impuesto neto ${formatCOP(c.impuestoNeto)}`,
       `Saldo: ${c.saldoPagar > 0 ? `A pagar ${formatCOP(c.saldoPagar)}` : `A favor ${formatCOP(c.saldoFavor)}`}`,
@@ -121,154 +210,218 @@ function AsistentePage() {
       c.razonesObligado.join("; "),
     ].join(" · ");
 
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const res = await askGeminiTributario({
+      const res = await streamGeminiTributario({
         apiKey: key,
         model: selectedModel,
-        question: q,
+        question: cleanQ,
         context,
         normas: normasCorpus(normas),
+        history,
+        signal: controller.signal,
+        onChunk: (acc, meta) => {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botTurnId
+                ? { ...m, text: acc, modelUsed: meta.modelUsed, source: meta.source }
+                : m,
+            ),
+          );
+        },
       });
+
       if (!res.ok) {
         setErr(res.error);
+        setMessages((prev) => prev.filter((m) => !(m.id === botTurnId && !m.text)));
       } else {
-        setA(res.text);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === botTurnId
+              ? {
+                  ...m,
+                  text: res.text,
+                  modelUsed: res.modelUsed,
+                  source: res.source,
+                  streaming: false,
+                }
+              : m,
+          ),
+        );
       }
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Error inesperado al consultar con Gemini.");
+      setMessages((prev) => prev.filter((m) => !(m.id === botTurnId && !m.text)));
     } finally {
+      abortRef.current = null;
       setBusy(false);
     }
   }
+
+  const knownIds = new Set<string>(GEMINI_MODELS.map((m) => m.id));
+  const extraModels = discoveredModels.filter((m) => !knownIds.has(m));
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Asistente Tributario</p>
-          <h1 className="mt-1 font-display text-4xl">Asistente IA Google Gemini</h1>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
+            Asistente Tributario · Streaming Multi-Turno
+          </p>
+          <h1 className="mt-1 font-display text-4xl font-bold">Asistente IA Google Gemini</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Copiloto tributario anclado al Estatuto Tributario, la Ley 2277 de 2022 y las cifras en tiempo real de su Formulario 210.
+            Copiloto conversacional anclado al Estatuto Tributario, la Ley 2277 de 2022, Decreto 0898 de 2026 y las cifras en tiempo real de su Formulario 210.
           </p>
         </div>
-        <Badge tone={hasApiKey ? "ok" : "warn"} className="gap-1.5 py-1 text-xs">
-          <Key className="size-3.5" />
-          {hasApiKey ? "Gemini Conectado" : "Requiere API Key"}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={hasApiKey ? "ok" : "warn"} className="gap-1.5 py-1 text-xs">
+            <Key className="size-3.5" />
+            {hasApiKey ? `Gemini (${selectedModel})` : "Modo Experto Local (Sin API Key)"}
+          </Badge>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setConfigOpen((v) => !v)}
+            className="gap-1.5 text-xs"
+          >
+            <Settings2 className="size-3.5" />
+            Configurar API
+            {configOpen ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          </Button>
+        </div>
       </header>
 
-      {/* Caja de Configuración de Gemini */}
-      <div className="rounded-2xl border border-line bg-bg-raised/70 p-5 space-y-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
-            Configuración de Gemini
-          </p>
-          <a
-            href="https://aistudio.google.com/app/apikey"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1 text-xs font-medium text-forest hover:underline"
-          >
-            Obtener API Key Gratis en Google AI Studio
-            <ExternalLink className="size-3" />
-          </a>
-        </div>
-
-        {/* Input API Key */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-ink">
-            Google Gemini API Key
-          </label>
-          <div className="flex gap-2">
-            <input
-              type="password"
-              placeholder="Pega tu clave AIzaSy..."
-              value={inputKey}
-              onChange={(e) => setInputKey(e.target.value)}
-              className="h-10 flex-1 rounded-xl border border-line bg-surface px-3.5 text-xs font-mono text-ink focus:border-forest focus:outline-none"
-            />
-            <Button
-              size="sm"
-              onClick={handleSaveKey}
-              className="h-10 px-4 bg-forest text-primary-fg hover:bg-forest-deep"
-            >
-              {keySaved ? (
-                <>
-                  <Check className="size-4 mr-1" />
-                  ¡Guardada!
-                </>
-              ) : (
-                "Guardar Clave"
-              )}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleTestConnection}
-              disabled={testStatus === "testing"}
-              className="h-10 text-xs"
-            >
-              {testStatus === "testing" ? "Probando..." : "Probar"}
-            </Button>
-          </div>
-          {testStatus === "ok" && (
-            <p className="text-xs text-forest font-medium flex items-center gap-1">
-              <Check className="size-3.5" /> Conexión con Gemini exitosa.
+      {/* Caja de Configuración colapsable */}
+      {configOpen ? (
+        <div className="rounded-2xl border border-line bg-bg-raised/80 p-5 space-y-4 shadow-sm animate-in fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">
+              Configuración de Google Gemini (Header seguro x-goog-api-key)
             </p>
-          )}
-          {testStatus === "error" && testError && (
-            <p className="text-xs text-stamp font-medium flex items-center gap-1">
-              <AlertCircle className="size-3.5" /> {testError}
-            </p>
-          )}
-          <p className="text-[11px] text-muted">
-            Tu clave se almacena de forma privada en tu navegador (localStorage) y nunca se comparte públicamente.
-          </p>
-        </div>
-
-        {/* Selector de Modelo */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-ink">
-              Modelo Asignado para tu API Key
-            </label>
-            <span className="text-[11px] font-medium text-forest flex items-center gap-1 bg-forest/10 px-2 py-0.5 rounded-full">
-              <Sparkles className="size-3" />
-              Calculado automáticamente
-            </span>
+            <a
+              href="https://aistudio.google.com/app/apikey"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-xs font-medium text-forest hover:underline"
+            >
+              Obtener API Key en Google AI Studio
+              <ExternalLink className="size-3" />
+            </a>
           </div>
-          <select
-            value={selectedModel}
-            onChange={(e) => {
-              setSelectedModel(e.target.value);
-              setAiSettings({ geminiModel: e.target.value });
-            }}
-            className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink focus:border-forest focus:outline-none"
-          >
-            {GEMINI_MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label} — {m.desc}
-              </option>
-            ))}
-          </select>
+
+          <div className="grid gap-4 lg:grid-cols-[1.3fr_0.9fr]">
+            <div className="space-y-1.5">
+              <label htmlFor="asistente-api-key" className="text-xs font-semibold text-ink">
+                Google Gemini API Key (opcional — también funciona en modo local)
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    id="asistente-api-key"
+                    type={showKeyText ? "text" : "password"}
+                    placeholder="Pega tu clave AIzaSy..."
+                    value={inputKey}
+                    onChange={(e) => setInputKey(e.target.value)}
+                    className="h-10 w-full rounded-xl border border-line bg-surface px-3.5 pr-9 text-xs font-mono text-ink focus:border-forest focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKeyText((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+                    aria-label={showKeyText ? "Ocultar clave" : "Mostrar clave"}
+                  >
+                    {showKeyText ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+                <Button
+                  size="sm"
+                  onClick={handleSaveKey}
+                  disabled={!inputKey.trim() || testStatus === "testing"}
+                  className="h-10 px-4 bg-forest text-primary-fg hover:bg-forest-deep"
+                >
+                  {testStatus === "testing" ? (
+                    "Validando..."
+                  ) : keySaved ? (
+                    <>
+                      <Check className="size-4 mr-1" />
+                      ¡Listo!
+                    </>
+                  ) : (
+                    "Validar y Guardar"
+                  )}
+                </Button>
+                {hasApiKey ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleClearKey}
+                    aria-label="Borrar API Key"
+                    className="h-10 px-2.5 text-muted hover:text-stamp"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                ) : null}
+              </div>
+              {testStatus === "ok" ? (
+                <p className="text-xs text-forest font-medium flex items-center gap-1">
+                  <Check className="size-3.5" /> Conexión verificada con {selectedModel}.
+                </p>
+              ) : null}
+              {testStatus === "error" && testError ? (
+                <p className="text-xs text-stamp font-medium flex items-center gap-1">
+                  <AlertCircle className="size-3.5" /> {testError}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="asistente-model" className="text-xs font-semibold text-ink">
+                Modelo Gemini Activo (Generación 3.5 / 3.8 / 4)
+              </label>
+              <select
+                id="asistente-model"
+                value={selectedModel}
+                onChange={(e) => {
+                  setSelectedModel(e.target.value);
+                  setAiSettings({ geminiModel: e.target.value });
+                }}
+                className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink focus:border-forest focus:outline-none"
+              >
+                {GEMINI_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label} — {m.desc}
+                  </option>
+                ))}
+                {extraModels.map((id) => (
+                  <option key={id} value={id}>
+                    {id} (Detectado en tu cuenta)
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-muted">
+                La clave se guarda solo en tu navegador y se envía por encabezado seguro sin exponerse en URLs.
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Prompts Rápidos */}
       <div className="space-y-2">
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-          Prompts rápidos para la declaración:
+          Consultas rápidas sobre su declaración (AG {d.year}):
         </p>
         <div className="flex flex-wrap gap-2">
           {PROMPTS.map((p) => (
             <button
               key={p.label}
               type="button"
-              className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft hover:border-forest hover:bg-forest-mist/30 transition-colors"
-              onClick={() => {
-                setQ(p.prompt);
-                void run(p.prompt);
-              }}
+              disabled={busy}
+              className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft hover:border-forest hover:bg-forest-mist/40 disabled:opacity-50 transition-colors"
+              onClick={() => void run(p.prompt)}
             >
               <span>{p.emoji}</span>
               <span>{p.label}</span>
@@ -277,51 +430,151 @@ function AsistentePage() {
         </div>
       </div>
 
-      {/* Card de Consulta */}
-      <Card className="space-y-3">
-        <label className="text-xs font-semibold text-ink">
-          Instrucción o Pregunta
-        </label>
-        <textarea
-          className="min-h-28 w-full rounded-xl border border-line bg-bg-raised p-3.5 text-xs leading-relaxed text-ink focus:border-forest focus:outline-none"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Ej. ¿Cómo aplico el beneficio de deducción del 1 % en compras con factura electrónica según el Art. 336?"
-        />
-        <div className="flex justify-end">
-          <Button disabled={busy || !q.trim()} onClick={() => run(q.trim())} className="gap-1.5">
-            <Sparkles className="size-4" />
-            {busy ? "Consultando a Gemini…" : "Consultar Asistente"}
-          </Button>
+      {/* Hilo Conversacional Multi-Turno */}
+      <Card className="space-y-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-forest" />
+            <span className="text-sm font-semibold text-ink">
+              Conversación Tributaria ({messages.length === 0 ? "Nueva sesión" : `${Math.ceil(messages.length / 2)} consultas`})
+            </span>
+          </div>
+          {messages.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setMessages([]);
+                setErr(null);
+              }}
+              className="h-8 gap-1.5 text-xs text-muted hover:text-stamp"
+            >
+              <Trash2 className="size-3.5" />
+              Limpiar chat
+            </Button>
+          ) : null}
+        </div>
+
+        {messages.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-line bg-bg-raised/60 p-6 text-center space-y-2">
+            <p className="text-sm font-semibold text-ink">
+              Pregunte cualquier duda sobre su Formulario 210 o haga seguimiento paso a paso
+            </p>
+            <p className="text-xs text-muted max-w-lg mx-auto">
+              El asistente analiza sus cifras actuales (Patrimonio {formatCOP(c.casillas[31] ?? 0)}, Renta Gravable{" "}
+              {formatCOP(c.rentaLiquidaGravable)}, Impuesto Neto {formatCOP(c.impuestoNeto)}) y recuerda preguntas anteriores en esta conversación.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4 max-h-[58vh] overflow-y-auto pr-1">
+            {messages.map((msg) =>
+              msg.role === "user" ? (
+                <div key={msg.id} className="flex justify-end">
+                  <div className="max-w-[85%] rounded-2xl rounded-tr-xs bg-forest px-4 py-3 text-xs leading-relaxed text-primary-fg shadow-xs">
+                    {msg.text}
+                  </div>
+                </div>
+              ) : (
+                <div
+                  key={msg.id}
+                  className="rounded-2xl rounded-tl-xs border border-line bg-bg-raised/70 p-4 space-y-2.5 shadow-2xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 pb-2">
+                    <div className="flex items-center gap-2">
+                      <Badge tone={msg.source === "gemini" ? "ok" : "forest"} className="text-[10px]">
+                        {msg.streaming
+                          ? "Generando en vivo..."
+                          : msg.modelUsed || "Asistente Tributario"}
+                      </Badge>
+                    </div>
+                    {!msg.streaming && msg.text ? (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(msg.id, msg.text)}
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] text-muted hover:bg-forest-mist hover:text-forest transition-colors"
+                      >
+                        {copiedId === msg.id ? (
+                          <>
+                            <Check className="size-3 text-emerald-600" /> Copiado
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3" /> Copiar
+                          </>
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {msg.text ? (
+                    <FormattedMarkdown content={msg.text} />
+                  ) : (
+                    <div className="flex items-center gap-2 py-2 text-xs text-muted">
+                      <span className="size-2 rounded-full bg-forest animate-ping" />
+                      <span>Analizando artículos del Estatuto Tributario y sus cifras...</span>
+                    </div>
+                  )}
+                </div>
+              ),
+            )}
+            <div ref={bottomRef} />
+          </div>
+        )}
+
+        {err ? (
+          <div className="rounded-xl border border-stamp/30 bg-stamp-mist p-3.5 text-xs text-stamp flex items-start gap-2">
+            <AlertCircle className="size-4 shrink-0 mt-0.5" />
+            <span>{err}</span>
+          </div>
+        ) : null}
+
+        {/* Compositor de mensaje */}
+        <div className="space-y-2 border-t border-line pt-3">
+          <textarea
+            rows={3}
+            className="w-full rounded-xl border border-line bg-bg-raised p-3.5 text-xs leading-relaxed text-ink focus:border-forest focus:outline-none resize-none"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void run(q);
+              }
+            }}
+            placeholder="Escriba su pregunta o repregunta (Enter para enviar, Shift+Enter para salto de línea)..."
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardHint className="text-[11px]">
+              Orientación basada en el Estatuto Tributario. Verifique siempre en el SI de Diligenciamiento de la DIAN.
+            </CardHint>
+            <div className="flex items-center gap-2">
+              {busy ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleStop}
+                  className="gap-1.5 border-stamp/40 text-stamp hover:bg-stamp-mist"
+                >
+                  <Square className="size-3.5 fill-current" />
+                  Detener
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                disabled={busy || !q.trim()}
+                onClick={() => void run(q)}
+                className="gap-1.5 bg-forest text-primary-fg hover:bg-forest-deep"
+              >
+                <Send className="size-3.5" />
+                {busy ? "Respondiendo..." : "Enviar consulta"}
+              </Button>
+            </div>
+          </div>
         </div>
       </Card>
-
-      {err ? (
-        <div className="rounded-xl border border-stamp/30 bg-stamp-mist p-4 text-xs text-stamp flex items-start gap-2">
-          <AlertCircle className="size-4 shrink-0 mt-0.5" />
-          <span>{err}</span>
-        </div>
-      ) : null}
-
-      {a ? (
-        <Card className="space-y-3">
-          <div className="flex items-center justify-between border-b border-line pb-2">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Sparkles className="size-4 text-forest" />
-              Respuesta del Asistente
-            </CardTitle>
-            <Badge tone="forest" className="font-medium text-xs">
-              ✨ Asistente IA Tributario
-            </Badge>
-          </div>
-          <div className="bg-surface/90 rounded-xl p-4 border border-line/70 shadow-sm">
-            <FormattedMarkdown content={a} />
-          </div>
-          <CardHint className="mt-4 pt-2">
-            Orientación con base en el Estatuto Tributario y fuentes oficiales. Verifique siempre en el SI de Diligenciamiento de la DIAN.
-          </CardHint>
-        </Card>
-      ) : null}
     </div>
   );
 }

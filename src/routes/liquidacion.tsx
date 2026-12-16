@@ -1,13 +1,9 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertList } from "@/components/layout/alert-list";
-import { TaxCharts } from "@/components/layout/tax-charts";
 import { ComparacionPatrimonialCard } from "@/components/layout/comparacion-patrimonial-card";
 import { BeneficioAuditoriaCard } from "@/components/layout/beneficio-auditoria-card";
 import { AnticipoCard } from "@/components/layout/anticipo-card";
-import { InformeClienteModal } from "@/components/tax/informe-cliente-modal";
-import { SimuladorSimpleModal } from "@/components/tax/simulador-simple-modal";
-import { ComparativoMultianualModal } from "@/components/tax/comparativo-multianual-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
@@ -16,8 +12,28 @@ import { ART_241 } from "@/lib/tax/tarifas";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { uvtFromPesos } from "@/lib/tax/uvt";
-import { LiquidacionExplicacionModal, type ExplicacionTopic } from "@/components/layout/liquidacion-explicacion-modal";
+import type { ExplicacionTopic } from "@/components/layout/liquidacion-explicacion-modal";
 import { BarChart3, FileText, Info, Scale, Sparkles } from "lucide-react";
+
+const TaxCharts = lazy(() =>
+  import("@/components/layout/tax-charts").then((m) => ({ default: m.TaxCharts })),
+);
+const InformeClienteModal = lazy(() =>
+  import("@/components/tax/informe-cliente-modal").then((m) => ({ default: m.InformeClienteModal })),
+);
+const SimuladorSimpleModal = lazy(() =>
+  import("@/components/tax/simulador-simple-modal").then((m) => ({ default: m.SimuladorSimpleModal })),
+);
+const ComparativoMultianualModal = lazy(() =>
+  import("@/components/tax/comparativo-multianual-modal").then((m) => ({
+    default: m.ComparativoMultianualModal,
+  })),
+);
+const LiquidacionExplicacionModal = lazy(() =>
+  import("@/components/layout/liquidacion-explicacion-modal").then((m) => ({
+    default: m.LiquidacionExplicacionModal,
+  })),
+);
 
 export const Route = createFileRoute("/liquidacion")({
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -91,25 +107,33 @@ function LiquidacionPage() {
         </div>
       </header>
 
-      {/* Modales Pro */}
-      <InformeClienteModal
-        isOpen={informeOpen}
-        onClose={() => setInformeOpen(false)}
-        computed={c}
-        declaration={d}
-      />
+      {/* Modales Pro (cargados bajo demanda) */}
+      <Suspense fallback={null}>
+        {informeOpen ? (
+          <InformeClienteModal
+            isOpen={informeOpen}
+            onClose={() => setInformeOpen(false)}
+            computed={c}
+            declaration={d}
+          />
+        ) : null}
 
-      <SimuladorSimpleModal
-        isOpen={simpleOpen}
-        onClose={() => setSimpleOpen(false)}
-        computed={c}
-        declaration={d}
-      />
+        {simpleOpen ? (
+          <SimuladorSimpleModal
+            isOpen={simpleOpen}
+            onClose={() => setSimpleOpen(false)}
+            computed={c}
+            declaration={d}
+          />
+        ) : null}
 
-      <ComparativoMultianualModal
-        isOpen={comparativoOpen}
-        onClose={() => setComparativoOpen(false)}
-      />
+        {comparativoOpen ? (
+          <ComparativoMultianualModal
+            isOpen={comparativoOpen}
+            onClose={() => setComparativoOpen(false)}
+          />
+        ) : null}
+      </Suspense>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* Tarjeta 1: Renta Líquida Gravable */}
@@ -222,15 +246,25 @@ function LiquidacionPage() {
       </div>
 
       {/* Modal Interactivo de Explicación Técnica y Fórmulas */}
-      <LiquidacionExplicacionModal
-        topic={topic}
-        onClose={() => setTopic(null)}
-        computed={c}
-        declaration={d}
-      />
+      <Suspense fallback={null}>
+        {topic ? (
+          <LiquidacionExplicacionModal
+            topic={topic}
+            onClose={() => setTopic(null)}
+            computed={c}
+            declaration={d}
+          />
+        ) : null}
+      </Suspense>
 
-      {/* Analítica visual con Recharts */}
-      <TaxCharts computed={c} declaration={d} />
+      {/* Analítica visual con Recharts (cargada bajo demanda) */}
+      <Suspense
+        fallback={
+          <div className="h-64 animate-pulse rounded-2xl border border-line bg-surface p-6" />
+        }
+      >
+        <TaxCharts computed={c} declaration={d} />
+      </Suspense>
 
       {/* Conciliación Patrimonial (Arts. 236 a 239 E.T.) */}
       <ComparacionPatrimonialCard />

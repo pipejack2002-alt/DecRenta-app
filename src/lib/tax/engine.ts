@@ -86,7 +86,10 @@ export function compute(d: Declaration): ComputedDeclaration {
       t.ingresosExterior,
   );
 
-  const raisCapT = min3(t.aportesVoluntariosRais, C[32] * 0.25, U(2500));
+  // Tope global RAIS (Art. 55 E.T.): 25 % del ingreso tributario por cédula y máximo 2.500 UVT globales
+  const raisPool = { left: U(2500) };
+  const raisWantT = min3(t.aportesVoluntariosRais, C[32] * 0.25, U(2500));
+  const raisCapT = take(raisPool, raisWantT, C[32]);
   if (t.aportesVoluntariosRais > raisCapT && t.aportesVoluntariosRais > 0) {
     alerts.push({
       id: "rais-cap",
@@ -137,10 +140,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   const hDepCount = h.dependientes ? h.dependientes : (Array.isArray(h.dependientesDetalle) ? h.dependientesDetalle.length : 0);
   const dep = Math.max(0, Math.min(4, Math.floor(tDepCount > 0 ? tDepCount : hDepCount)));
   const isLaboral = C[32] > 0;
-  const depBase = isLaboral ? C[32] : h.usarCostos ? h.ingresos : 0;
-  const depMensual = min3(depBase * 0.1, U(32) * 12, isLaboral ? C[34] : C[46]);
-  const depDeductionT = dep > 0 && isLaboral ? depMensual : 0;
-  const depDeductionH = dep > 0 && !isLaboral && h.usarCostos ? min3(h.ingresos * 0.1, U(32) * 12, C[46]) : 0;
+  const depDeductionT = dep > 0 && isLaboral ? min3(C[32] * 0.1, U(32) * 12, C[34]) : 0;
 
   const medCapT = min3(t.medicinaPrepagada, U(16) * 12, C[34]);
   const gmfDedT = n(t.gmf * 0.5);
@@ -172,11 +172,13 @@ export function compute(d: Declaration): ComputedDeclaration {
 
   // ——— Honorarios con costos (casillas 43–57) ———
   C[43] = h.usarCostos ? n(h.ingresos) : 0;
-  const raisHonLocal = h.usarCostos ? min3(h.aportesRais, C[43] * 0.25, U(2500)) : 0;
+  const raisWantH = h.usarCostos ? min3(h.aportesRais, C[43] * 0.25, U(2500)) : 0;
+  const raisHonLocal = take(raisPool, raisWantH, C[43]);
   C[44] = h.usarCostos ? n(h.incrngo + h.aportesPension + h.aportesSalud + raisHonLocal) : 0;
   if (C[44] > C[43]) C[44] = C[43];
   C[45] = h.usarCostos ? n(h.costos) : 0;
   C[46] = n(C[43] - C[44] - C[45]);
+  const depDeductionH = dep > 0 && !isLaboral && h.usarCostos && C[46] > 0 ? min3(h.ingresos * 0.1, U(32) * 12, C[46]) : 0;
   const afcHon = C[46] > 0 ? min3(h.aportesAfc, C[43] * 0.3, U(3800)) : 0;
   C[47] = n(afcHon);
   C[48] = C[46] > 0 ? n(h.otrasExentas + h.rentasCan) : 0;
@@ -218,7 +220,8 @@ export function compute(d: Declaration): ComputedDeclaration {
       k.explotacionIntangibles +
       k.ingresosExterior,
   );
-  const raisCapLocal = min3(k.aportesRais, C[58] * 0.25, U(2500));
+  const raisWantK = min3(k.aportesRais, C[58] * 0.25, U(2500));
+  const raisCapLocal = take(raisPool, raisWantK, C[58]);
   C[59] = n(k.incrngo + k.componenteInflacionario + k.aportesPension + k.aportesSalud + raisCapLocal);
   if (C[59] > C[58]) C[59] = C[58];
   C[60] = n(k.costos);
@@ -249,7 +252,8 @@ export function compute(d: Declaration): ComputedDeclaration {
       nl.demas,
   );
   C[75] = n(nl.devoluciones);
-  const raisNLLocal = min3(nl.aportesRais, C[74] * 0.25, U(2500));
+  const raisWantNL = min3(nl.aportesRais, C[74] * 0.25, U(2500));
+  const raisNLLocal = take(raisPool, raisWantNL, C[74]);
   C[76] = n(
     nl.incrngo +
       nl.apoyosEducativos +
@@ -388,14 +392,14 @@ export function compute(d: Declaration): ComputedDeclaration {
     });
   }
 
-  // RAIS global 2.500 UVT (art. 55) — si hay exceso se recorta de cédulas posteriores
-  const raisWanted = raisCapT + raisHonLocal + raisCapLocal + raisNLLocal;
+  // RAIS global 2.500 UVT (art. 55) — ya aplicado vía raisPool en orden trabajo, honorarios, capital y no laborales
+  const raisWanted = raisWantT + raisWantH + raisWantK + raisWantNL;
   if (raisWanted > U(2500) + 1) {
     alerts.push({
       id: "rais-global",
       level: "warn",
       title: "Cotización voluntaria RAIS recortada a 2.500 UVT",
-      detail: `Las cotizaciones voluntarias al RAIS de todas las cédulas no pueden superar 2.500 UVT (${formatU(U(2500))}) ni el 25 % del ingreso tributario de cada cédula (art. 55 E.T.).`,
+      detail: `Las cotizaciones voluntarias al RAIS de todas las cédulas no pueden superar 2.500 UVT (${formatU(U(2500))}) ni el 25 % del ingreso tributario de cada cédula (art. 55 E.T.). El excedente fue descontado en orden: trabajo, honorarios, capital y no laborales.`,
       source: "Art. 55 E.T.",
       casilla: 33,
     });
@@ -675,7 +679,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[136] = n(C[129] + C[133] + C[135] - C[130] - C[131] - C[132]);
   C[137] = n(C[130] + C[131] + C[132] - C[129] - C[133] - C[135]);
   C[141] = n(x.aporteVoluntario);
-  C[980] = C[136];
+  C[980] = n(C[136] + C[141]);
 
   C[140] = h.usarCostos && C[43] > 0 && C[45] / C[43] > 0.6 ? 1 : 0;
 

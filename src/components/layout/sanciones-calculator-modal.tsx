@@ -20,8 +20,12 @@ export function SancionesCalculatorModal({
   const c = useComputed();
 
   const zona = isZonaSismo1226(d.identity.dirSeccional, d.identity.zonaSismo1226);
-  const dl = deadlineForNit(d.identity.nit, { zonaSismo1226: zona, seccional: d.identity.dirSeccional });
-  const fechaVencDefecto = dl ? dl.iso : "2026-10-15";
+  const dl = deadlineForNit(d.identity.nit, {
+    zonaSismo1226: zona,
+    seccional: d.identity.dirSeccional,
+    filingYear: c.filingYear,
+  });
+  const fechaVencDefecto = dl ? dl.iso : `${c.filingYear}-10-15`;
 
   const [fechaVenc, setFechaVenc] = useState(fechaVencDefecto);
   const [fechaPres, setFechaPres] = useState(new Date().toISOString().slice(0, 10));

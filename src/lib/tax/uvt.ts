@@ -1,7 +1,7 @@
 /** Unidades de Valor Tributario oficiales DIAN. */
 export const UVT_BY_YEAR: Record<
   number,
-  { value: number; resolucion: string; fuente: string }
+  { value: number; resolucion: string; fuente: string; provisional?: boolean }
 > = {
   2023: {
     value: 42412,
@@ -23,6 +23,12 @@ export const UVT_BY_YEAR: Record<
     resolucion: "Resolución 000238 del 15 de diciembre de 2025",
     fuente:
       "https://www.dian.gov.co/normatividad/Normatividad/Resoluci%C3%B3n%20000238%20de%2015-12-2025.Pdf",
+  },
+  2027: {
+    value: 55673,
+    resolucion: "Proyecto de Resolución DIAN (dic. 2026 · +6,30 % IPC DANE)",
+    fuente: "https://www.dian.gov.co",
+    provisional: true,
   },
 };
 
@@ -75,7 +81,8 @@ export function uvtValue(year: number, overrides?: UvtOverrides | null): number 
 export function uvtIsOfficial(year: number, overrides?: UvtOverrides | null): boolean {
   const ov = overrides?.[year];
   if (typeof ov === "number" && ov > 0) return false;
-  return Boolean(UVT_BY_YEAR[year]);
+  const entry = UVT_BY_YEAR[year];
+  return Boolean(entry && !entry.provisional);
 }
 
 export function pesosFromUvt(uvt: number, year = DEFAULT_AG, overrides?: UvtOverrides | null): number {

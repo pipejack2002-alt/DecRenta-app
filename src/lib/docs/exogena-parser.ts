@@ -1,5 +1,5 @@
-import * as XLSX from "xlsx";
 import { getComponenteInflacionario } from "../tax/componente-inflacionario.ts";
+import { readXlsxSheets } from "./xlsx-reader.ts";
 
 export interface ExogenaTerceroItem {
   informanteNit: string;
@@ -47,32 +47,10 @@ export interface ExogenaParseResult {
   amountsToApply: Record<string, number>;
 }
 
-function getTrueSheetRange(sheet: XLSX.WorkSheet): string {
-  const keys = Object.keys(sheet).filter((k) => !k.startsWith("!"));
-  if (keys.length === 0) return sheet["!ref"] || "A1:A1";
-  let minR = Infinity,
-    maxR = 0,
-    minC = Infinity,
-    maxC = 0;
-  for (const k of keys) {
-    try {
-      const cell = XLSX.utils.decode_cell(k);
-      if (cell.r < minR) minR = cell.r;
-      if (cell.r > maxR) maxR = cell.r;
-      if (cell.c < minC) minC = cell.c;
-      if (cell.c > maxC) maxC = cell.c;
-    } catch {
-      // ignore
-    }
-  }
-  if (!Number.isFinite(minR) || !Number.isFinite(maxR)) return sheet["!ref"] || "A1:A1";
-  return XLSX.utils.encode_range({ s: { r: Math.min(0, minR), c: Math.min(0, minC) }, e: { r: maxR, c: maxC } });
-}
-
-export function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): ExogenaParseResult {
+export async function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): Promise<ExogenaParseResult> {
   try {
-    const wb = XLSX.read(bufferOrArray, { type: "array" });
-    if (!wb.SheetNames || wb.SheetNames.length === 0) {
+    const sheets = await readXlsxSheets(bufferOrArray);
+    if (sheets.length === 0) {
       return {
         ok: false,
         error: "El archivo Excel no contiene hojas de datos válidas.",
@@ -82,14 +60,7 @@ export function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): Exog
       };
     }
 
-    // Corregir dimensiones de todas las hojas para evitar que se trunquen renglones
-    for (const sn of wb.SheetNames) {
-      if (wb.Sheets[sn]) {
-        wb.Sheets[sn]["!ref"] = getTrueSheetRange(wb.Sheets[sn]);
-      }
-    }
-
-    let year = 2025;
+    let detectedYear: number | null = null;
     let tipoDocumento = "C. C.";
     let nit = "";
     let nombre = "";
@@ -98,19 +69,17 @@ export function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): Exog
     const resumen = emptyResumen();
     const amountsToApply: Record<string, number> = {};
 
-    // 1. Extraer Metadatos del Encabezado en todas las hojas
-    for (const sheetName of wb.SheetNames) {
-      const sheet = wb.Sheets[sheetName];
-      if (!sheet) continue;
-      const rawRows: (string | number | null | undefined)[][] = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    const sheetRowsList = sheets.map((s) => s.rows);
 
+    // 1. Extraer Metadatos del Encabezado en todas las hojas
+    for (const rawRows of sheetRowsList) {
       for (let i = 0; i < Math.min(30, rawRows.length); i++) {
         const row = rawRows[i] || [];
         const rowText = row.map((c) => String(c || "").trim()).join(" ");
 
-        if (/(?:año|vigencia|periodo|gravable)/i.test(rowText) && !year) {
+        if (/(?:año|vigencia|periodo|gravable)/i.test(rowText) && !detectedYear) {
           const found = rowText.match(/\b(202[0-9])\b/);
-          if (found) year = parseInt(found[1], 10);
+          if (found) detectedYear = parseInt(found[1], 10);
         }
         if (/Tipo de documento:/i.test(rowText) && tipoDocumento === "C. C.") {
           for (let j = 0; j < row.length; j++) {
@@ -147,11 +116,10 @@ export function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): Exog
       }
     }
 
+    const year = detectedYear ?? 2025;
+
     // 2. Procesar Tablas de Datos en todas las hojas del archivo Excel
-    for (const sheetName of wb.SheetNames) {
-      const sheet = wb.Sheets[sheetName];
-      if (!sheet) continue;
-      const rawRows: (string | number | null | undefined)[][] = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    for (const rawRows of sheetRowsList) {
       if (rawRows.length === 0) continue;
 
       // Detectar fila de encabezados de la tabla
@@ -224,7 +192,7 @@ export function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array): Exog
         if (!rowStr || /DIAN|INFORMACIÓN REPORTADA|AÑO GRAVABLE|CONSULTANTE|TOTALES/i.test(rowStr)) continue;
 
         let formato = colFormato !== -1 ? String(row[colFormato] || "").trim() : "";
-        let concepto = colConcepto !== -1 ? String(row[colConcepto] || "").trim() : "";
+        const concepto = colConcepto !== -1 ? String(row[colConcepto] || "").trim() : "";
         let informanteNit = colNitInf !== -1 ? String(row[colNitInf] || "").trim() : "";
         let informanteNombre = colNomInf !== -1 ? String(row[colNomInf] || "").trim() : "";
         const reportadoNit = colNitTerc !== -1 ? String(row[colNitTerc] || "").trim() : "";
@@ -378,11 +346,11 @@ function parseExogenaValor(val: unknown): number {
   const str = String(val).trim();
   if (!str) return 0;
 
-  const clean = str.replace(/[\$,\s]/g, "");
+  const clean = str.replace(/[$,\s]/g, "");
   const num = Number(clean);
   if (Number.isFinite(num) && num > 0) return Math.round(num);
 
-  const cleanDot = str.replace(/[\$,\s]/g, "").replace(/\./g, "").replace(/,/, ".");
+  const cleanDot = str.replace(/[$,\s]/g, "").replace(/\./g, "").replace(/,/, ".");
   const numDot = parseFloat(cleanDot);
   return Number.isFinite(numDot) && numDot > 0 ? Math.round(numDot) : 0;
 }
