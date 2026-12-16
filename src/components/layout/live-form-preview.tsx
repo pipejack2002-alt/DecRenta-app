@@ -6,7 +6,8 @@ import {
   Printer,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OfficialDian210 } from "@/components/tax/official-dian-210";
@@ -62,20 +63,31 @@ export function LiveFormPreview({
     downloadFile(`formulario-210-ag${d.year}-${id.nit || "dian"}.csv`, csv, "text/csv");
   }
 
-  return (
+  useEffect(() => {
+    if (!isModal || !onClose) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isModal, onClose]);
+
+  const content = (
     <div
       data-testid="live-form-preview"
+      onClick={isModal ? onClose : undefined}
       className={
         isModal
-          ? "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-md animate-in fade-in duration-200"
+          ? "fixed inset-0 z-[75] flex items-center justify-center bg-black/65 p-3 sm:p-5 backdrop-blur-xs animate-in fade-in duration-200"
           : "h-full w-full overflow-hidden rounded-2xl border-2 border-forest/20 bg-surface shadow-lg flex flex-col"
       }
     >
       <div
+        onClick={isModal ? (e) => e.stopPropagation() : undefined}
         className={
           isModal
             ? `relative flex flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl border border-line ${
-                fullscreen ? "h-[98vh] w-[98vw]" : "max-h-[92vh] w-full max-w-6xl"
+                fullscreen ? "h-[96vh] w-[96vw]" : "max-h-[90vh] w-full max-w-6xl"
               }`
             : "flex h-full flex-col overflow-hidden"
         }
@@ -203,5 +215,10 @@ export function LiveFormPreview({
       </div>
     </div>
   );
+
+  if (isModal && typeof document !== "undefined") {
+    return createPortal(content, document.body);
+  }
+  return content;
 }
 

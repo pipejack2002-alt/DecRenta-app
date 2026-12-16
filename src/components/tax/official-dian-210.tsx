@@ -21,6 +21,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CatalogManagerModal } from "@/components/layout/catalog-manager-modal";
 import { Button } from "@/components/ui/button";
 import { useAppStore, useComputed } from "@/lib/store";
@@ -143,6 +144,15 @@ export function OfficialDian210({
       scrollParent = scrollParent.parentElement;
     }
   }, [activeCasilla]);
+
+  useEffect(() => {
+    if (!isEditingDeclarante) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsEditingDeclarante(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isEditingDeclarante]);
 
   // ResizeObserver moderno para autoadaptar el Formulario 210 a cualquier ancho de pantalla o panel
   useEffect(() => {
@@ -1471,87 +1481,25 @@ export function OfficialDian210({
         </div>
       </div>
 
-      {/* Popover Explicativo de Casilla con Instructivo Oficial DIAN */}
-      {selectedCasilla && (
-        <div
-          data-print-hide
-          className="rounded-2xl border border-forest/30 bg-forest-mist/50 p-4 text-xs shadow-sm transition-all space-y-3"
-        >
-          {(() => {
-            const meta = CASILLAS_OFICIALES_210.find((x) => x.num === selectedCasilla);
-            const val = c.casillas[selectedCasilla] ?? 0;
-            const instructivo = INSTRUCTIVO_DIAN_210[selectedCasilla];
-
-            return (
-              <>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-forest/20 pb-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex size-9 items-center justify-center rounded-lg bg-[#2D6187] text-sm font-bold text-white font-mono shadow-sm">
-                      {selectedCasilla}
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-bold text-ink">{meta?.label || `Casilla ${selectedCasilla}`}</h4>
-                      <p className="text-muted">
-                        <span className="font-semibold text-ink-soft">{meta?.section}</span> ·{" "}
-                        <span className="font-mono text-forest-deep font-semibold">{meta?.legal}</span>
-                        {meta?.formula && ` · Fórmula: ${meta.formula}`}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {selectedCasilla <= 27 && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setIsEditingDeclarante(true)}
-                        className="h-8 text-xs border-forest/40 text-forest-deep hover:bg-forest-mist font-medium"
-                      >
-                        <Pencil className="mr-1.5 size-3" />
-                        Editar este dato
-                      </Button>
-                    )}
-                    <div className="text-right">
-                      <span className="text-[10px] uppercase tracking-wider text-muted">Valor liquidado</span>
-                      <p className="font-mono text-lg font-bold text-forest-deep">
-                        {selectedCasilla === 140 ? (val ? "Marcado (X)" : "No") : formatCOP(val)}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedCasilla(null)}
-                      className="h-8 px-2 text-muted hover:text-ink"
-                    >
-                      ✕
-                    </Button>
-                  </div>
-                </div>
-
-                {instructivo && (
-                  <div className="bg-surface/90 rounded-xl p-3 border border-forest/15 space-y-1">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-forest">
-                      <BookOpen className="size-3.5" />
-                      Instructivo Oficial DIAN (MUISCA):
-                    </span>
-                    <p className="text-ink text-xs leading-relaxed">
-                      {instructivo}
-                    </p>
-                  </div>
-                )}
-              </>
-            );
-          })()}
-        </div>
-      )}
-
       {/* =========================================================================
           MODAL DE EDICIÓN DE DATOS DEL DECLARANTE Y ENCABEZADO (Casillas 1 a 27)
           ========================================================================= */}
-      {isEditingDeclarante && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="bg-surface w-full max-w-2xl rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            {/* Cabecera del modal */}
-            <div className="flex items-center justify-between p-4 border-b border-line bg-forest-mist/30">
+      {isEditingDeclarante &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Editar Datos del Declarante y Encabezado"
+            onClick={() => setIsEditingDeclarante(false)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-surface w-full max-w-2xl rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
+            >
+              {/* Cabecera del modal */}
+              <div className="shrink-0 flex items-center justify-between p-4 border-b border-line bg-forest-mist/30">
               <div className="flex items-center gap-2.5">
                 <span className="size-9 rounded-xl bg-forest/15 text-forest flex items-center justify-center font-bold">
                   <Pencil className="size-4" />
@@ -1603,7 +1551,7 @@ export function OfficialDian210({
                           type="text"
                           maxLength={4}
                           placeholder="2030"
-                          className="w-16 h-8 font-mono text-xs font-bold text-center rounded-md border border-line bg-white"
+                          className="w-16 h-8 font-mono text-xs font-bold text-center rounded-md border border-line bg-surface text-ink"
                           value={modalYearInput}
                           onChange={(e) => {
                             const val = e.target.value.replace(/\D/g, "").slice(0, 4);
@@ -1700,7 +1648,7 @@ export function OfficialDian210({
               </div>
 
               {/* Bloque 2: NIT y Nombres */}
-              <div className="space-y-3 p-3 bg-white rounded-xl border border-line">
+              <div className="space-y-3 p-3 bg-bg-raised/40 rounded-xl border border-line">
                 <h4 className="font-bold text-ink-soft text-[11px] uppercase tracking-wider">Identificación y Nombres (RUT)</h4>
                 <div className="grid grid-cols-12 gap-2">
                   <div className="col-span-8 space-y-1">
@@ -1857,7 +1805,7 @@ export function OfficialDian210({
               </div>
 
               {/* Bloque 4: Corrección y Fracción */}
-              <div className="p-3 bg-white rounded-xl border border-line space-y-3">
+              <div className="p-3 bg-bg-raised/40 rounded-xl border border-line space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="font-bold text-ink text-xs">25. ¿Esta declaración es una corrección?</span>
@@ -1920,7 +1868,7 @@ export function OfficialDian210({
             </div>
 
             {/* Footer del modal */}
-            <div className="p-4 border-t border-line bg-surface flex items-center justify-between">
+            <div className="shrink-0 p-4 border-t border-line bg-surface flex items-center justify-between">
               <span className="text-[11px] text-muted">Los cambios se aplican automáticamente en vivo.</span>
               <Button
                 variant="default"
@@ -1933,7 +1881,8 @@ export function OfficialDian210({
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Modal Gestor de Catálogos */}
@@ -1983,11 +1932,31 @@ function CasillaInspectorModal({
   const rawVal = computed.casillas[casillaNum] ?? 0;
   const uvtValue = computed.uvt > 0 ? (rawVal / computed.uvt).toFixed(1) : "0";
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-      <div className="bg-surface w-full max-w-2xl rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Casilla ${casillaNum}: ${meta?.label || ""}`}
+      data-testid="casilla-inspector-modal"
+      onClick={onClose}
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 backdrop-blur-xs p-3 sm:p-6 animate-in fade-in"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface w-full max-w-2xl rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[86vh]"
+      >
         {/* Cabecera del Inspector */}
-        <div className="flex items-center justify-between p-4 border-b border-line bg-forest-mist/30">
+        <div className="shrink-0 flex items-center justify-between p-4 border-b border-line bg-forest-mist/30">
           <div className="flex items-center gap-2.5">
             <span className="size-9 rounded-xl bg-forest/15 text-forest flex items-center justify-center font-bold text-sm font-mono shrink-0">
               {casillaNum}
@@ -2023,7 +1992,7 @@ function CasillaInspectorModal({
         </div>
 
         {/* Contenido scrolleable */}
-        <div className="p-5 overflow-y-auto space-y-4 text-xs">
+        <div className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto space-y-4 text-xs scrollbar-subtle">
           {/* Tarjeta de Valor Liquidado */}
           <div className="p-4 rounded-xl border border-forest/20 bg-forest-mist/40 flex items-center justify-between">
             <div>
@@ -2103,7 +2072,7 @@ function CasillaInspectorModal({
                       <span className="font-bold text-forest-deep text-xs sm:text-sm">
                         (=) Total Liquidado en Casilla {casillaNum}:
                       </span>
-                      <span className="font-mono font-black text-forest-deep text-sm sm:text-base bg-white px-3 py-0.5 rounded-md border border-forest shadow-2xs">
+                      <span className="font-mono font-black text-forest-deep text-sm sm:text-base bg-surface px-3 py-0.5 rounded-md border border-forest shadow-2xs">
                         {formatCOP(rawVal)}
                       </span>
                     </div>
@@ -2211,7 +2180,7 @@ function CasillaInspectorModal({
                   <span className="font-bold text-forest-deep text-xs sm:text-sm">
                     {itemized.totalLabel.startsWith("(=)") ? itemized.totalLabel : `(=) ${itemized.totalLabel}`}:
                   </span>
-                  <span className="font-mono font-black text-forest-deep text-sm sm:text-base bg-white px-3 py-0.5 rounded-md border border-forest shadow-2xs">
+                  <span className="font-mono font-black text-forest-deep text-sm sm:text-base bg-surface px-3 py-0.5 rounded-md border border-forest shadow-2xs">
                     {formatCOP(itemized.totalValue)}
                   </span>
                 </div>
@@ -2282,7 +2251,7 @@ function CasillaInspectorModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-line bg-surface flex items-center justify-between">
+        <div className="shrink-0 p-4 border-t border-line bg-surface flex items-center justify-between gap-3">
           {casillaNum <= 27 ? (
             <Button
               variant="outline"
@@ -2306,6 +2275,7 @@ function CasillaInspectorModal({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
