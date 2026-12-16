@@ -133,14 +133,52 @@ const GeminiGroundingResponseSchema = z.object({
     .default([]),
 });
 
+async function discoverBotGeminiModels(apiKey: string, timeoutMs: number): Promise<string[]> {
+  const preferred = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-flash-latest",
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.min(timeoutMs, 6_000));
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", {
+      headers: { "x-goog-api-key": apiKey.trim() },
+      signal: controller.signal,
+    });
+    if (!res.ok) return preferred;
+    const data = (await res.json()) as {
+      models?: { name?: string; supportedGenerationMethods?: string[] }[];
+    };
+    const discovered = (data.models ?? [])
+      .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
+      .map((m) => (m.name ?? "").replace(/^models\//, ""))
+      .filter(
+        (n) =>
+          n.startsWith("gemini-") &&
+          !/(tts|audio|embed|image|vision|realtime|2\.0|2\.5-flash$)/i.test(n),
+      );
+    return Array.from(new Set([...preferred, ...discovered])).slice(0, 6);
+  } catch {
+    return preferred;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function queryGeminiOfficialNormativa(
   apiKey: string,
   targetYears: number[],
   timeoutMs: number,
-): Promise<z.infer<typeof GeminiGroundingResponseSchema> | null> {
+  collectedDiantext: string,
+): Promise<{
+  data: z.infer<typeof GeminiGroundingResponseSchema>;
+  mode: "search-grounding" | "dian-extract";
+  modelUsed: string;
+} | null> {
   const yearsList = targetYears.join(", ");
-  const prompt = `Consulta fuentes oficiales de la DIAN (dian.gov.co) y Ministerio de Hacienda de Colombia para los años ${yearsList}.
-Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con normativa OFICIAL YA PUBLICADA (NO inventes años futuros sin resolución o decreto real):
+  const baseSchemaPrompt = `Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con normativa OFICIAL YA PUBLICADA para los años ${yearsList} (NO inventes años futuros sin resolución o decreto real):
 {
   "uvt": [
     { "year": 2027, "value": 55673, "resolucion": "Resolución 000XXX del ...", "fuente": "https://www.dian.gov.co/...", "provisional": false }
@@ -152,9 +190,70 @@ Devuelve ÚNICAMENTE un objeto JSON válido (sin markdown ni texto extra) con no
     { "gravableYear": 2026, "resolucion": "Resolución 000XXX de ...", "fuente": "https://www.dian.gov.co/...", "prescritoPara": "Año gravable 2026 y siguientes" }
   ]
 }
-Si para algún año NO existe aún resolución oficial o decreto expedido, OMÍTELO del arreglo.`;
+Si para algún año NO existe aún resolución oficial o decreto expedido en la evidencia, devuelve arreglos vacíos [] y NO inventes datos.`;
 
-  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  const models = await discoverBotGeminiModels(apiKey, timeoutMs);
+
+  // Modo 1: Google Search Grounding (si la cuenta tiene cuota de búsqueda web habilitada)
+  for (const model of models.slice(0, 2)) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs, 15_000));
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey.trim(),
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: `Consulta fuentes oficiales de la DIAN (dian.gov.co) y Ministerio de Hacienda de Colombia.\n${baseSchemaPrompt}`,
+                  },
+                ],
+              },
+            ],
+            tools: [{ google_search: {} }],
+            generationConfig: {
+              temperature: 0.05,
+              maxOutputTokens: 1400,
+            },
+          }),
+          signal: controller.signal,
+        },
+      );
+      if (res.status === 429 || res.status === 403 || res.status === 400) break;
+      if (!res.ok) continue;
+      const body = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+      };
+      const raw = body.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) continue;
+      const parsed = GeminiGroundingResponseSchema.safeParse(JSON.parse(jsonMatch[0]));
+      if (parsed.success) {
+        return { data: parsed.data, mode: "search-grounding", modelUsed: model };
+      }
+    } catch {
+      // Probar siguiente modelo / modo
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Modo 2 (100 % compatible con capa gratuita de Gemini): extracción estructurada sobre textos oficiales descargados de DIAN
+  const excerpt = collectedDiantext.slice(0, 14_000).trim();
+  const extractPrompt = `Analiza EXCLUSIVAMENTE el siguiente texto oficial descargado en vivo de la DIAN (dian.gov.co) y extrae cualquier resolución oficial de UVT, decreto de componente inflacionario o resolución de prescripción del Formulario 210 que aparezca explícitamente citada.
+${baseSchemaPrompt}
+
+TEXTO OFICIAL DESCARGADO DE DIAN:
+${excerpt || "(Sin novedades adicionales en las páginas analizadas hoy; devuelve arreglos vacíos)."}`;
+
   for (const model of models) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs, 15_000));
@@ -168,11 +267,11 @@ Si para algún año NO existe aún resolución oficial o decreto expedido, OMÍT
             "x-goog-api-key": apiKey.trim(),
           },
           body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
+            contents: [{ role: "user", parts: [{ text: extractPrompt }] }],
             generationConfig: {
               temperature: 0.05,
-              maxOutputTokens: 1400,
+              maxOutputTokens: 1200,
+              responseMimeType: "application/json",
             },
           }),
           signal: controller.signal,
@@ -186,13 +285,16 @@ Si para algún año NO existe aún resolución oficial o decreto expedido, OMÍT
       const jsonMatch = raw.match(/\{[\s\S]*\}/);
       if (!jsonMatch) continue;
       const parsed = GeminiGroundingResponseSchema.safeParse(JSON.parse(jsonMatch[0]));
-      if (parsed.success) return parsed.data;
+      if (parsed.success) {
+        return { data: parsed.data, mode: "dian-extract", modelUsed: model };
+      }
     } catch {
       // Probar siguiente modelo
     } finally {
       clearTimeout(timer);
     }
   }
+
   return null;
 }
 
@@ -222,6 +324,7 @@ export async function runDianSync(options: DianSyncOptions): Promise<DianSyncRes
   };
 
   let newTemplatePdf: DianSyncResult["newTemplatePdf"] | undefined;
+  const collectedSnippets: string[] = [];
 
   // =========================================================================
   // 1. CALENDARIOS TRIBUTARIOS DIAN (PDF directo + índice oficial)
@@ -389,7 +492,13 @@ export async function runDianSync(options: DianSyncOptions): Promise<DianSyncRes
     if (!res?.ok) continue;
     normChecked++;
     const html = await res.text();
-    const plain = html.replace(/<[^>]+>/g, " ");
+    const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const relevantMatches = plain.match(
+      /.{0,120}(?:UVT|Resoluci[oó]n|Decreto|Formulario\s*210|Componente\s+Inflacionario).{0,160}/gi,
+    );
+    if (relevantMatches?.length) {
+      collectedSnippets.push(`Fuente ${url}:\n${relevantMatches.slice(0, 12).join("\n")}`);
+    }
     for (const yr of targetYears) {
       const prevUvt = options.registry.years[String(yr - 1)]?.uvt?.value;
       const uvt = parseUvtFromText(plain, yr, url, prevUvt);
@@ -408,15 +517,17 @@ export async function runDianSync(options: DianSyncOptions): Promise<DianSyncRes
   });
 
   // =========================================================================
-  // 4. VERIFICACIÓN COMPLEMENTARIA CON GEMINI SEARCH GROUNDING (OPCIONAL)
+  // 4. VERIFICACIÓN COMPLEMENTARIA CON GEMINI IA (AUTO-DESCUBRIMIENTO + CAPA GRATUITA)
   // =========================================================================
   if (options.geminiApiKey?.trim()) {
-    const aiData = await queryGeminiOfficialNormativa(
+    const aiRes = await queryGeminiOfficialNormativa(
       options.geminiApiKey,
       targetYears,
       timeoutMs,
+      collectedSnippets.join("\n\n"),
     );
-    if (aiData) {
+    if (aiRes) {
+      const aiData = aiRes.data;
       for (const u of aiData.uvt) {
         const prevUvt = options.registry.years[String(u.year - 1)]?.uvt?.value;
         if (!isReasonableUvtValue(u.value, prevUvt)) continue;
@@ -449,15 +560,15 @@ export async function runDianSync(options: DianSyncOptions): Promise<DianSyncRes
         });
       }
       log({
-        source: "Gemini Grounding DIAN",
+        source: `Gemini IA (${aiRes.modelUsed})`,
         status: "ok",
-        message: `Búsqueda verificada completada (UVT: ${aiData.uvt.length}, Componente: ${aiData.componentes.length}, Form 210: ${aiData.formularios210.length}).`,
+        message: `Análisis completado (${aiRes.mode === "search-grounding" ? "Search Grounding" : "extracción oficial DIAN"} · UVT: ${aiData.uvt.length}, Comp.: ${aiData.componentes.length}, Form 210: ${aiData.formularios210.length}).`,
       });
     } else {
       log({
-        source: "Gemini Grounding DIAN",
+        source: "Gemini IA DIAN",
         status: "unavailable",
-        message: "Sin respuesta válida de Gemini Search Grounding.",
+        message: "Sin respuesta disponible de Gemini; se conserva análisis directo de DIAN.",
       });
     }
   }
