@@ -309,7 +309,7 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
         <span className="flex items-center gap-1.5">
           <Sparkles className="size-3.5 text-forest shrink-0" />
           <span>
-            Última verificación del bot: <strong className="text-ink">{lastCheckedFormatted}</strong> · Auto-verificación semanal en vivo + plantilla GitHub Actions incluida.
+            Última verificación del bot: <strong className="text-ink">{lastCheckedFormatted}</strong> · Programado en GitHub Actions (semanal y diario en jul/ago/nov/dic) + auto-verificación en vivo.
           </span>
         </span>
         {customRegistry ? (
