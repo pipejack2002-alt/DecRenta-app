@@ -27,6 +27,8 @@ import {
   streamGeminiTributario,
   type GeminiChatMessage,
 } from "@/lib/ai/gemini";
+import { getServerAiStatusFn } from "@/lib/ai/gemini-server";
+import { buildDetailedTaxContext } from "@/lib/ai/tax-context";
 import { normasCorpus } from "@/lib/docs/types";
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
@@ -94,7 +96,8 @@ function AsistentePage() {
   const [selectedModel, setSelectedModel] = useState(resolveActiveModel(aiSettings.geminiModel));
   const [discoveredModels, setDiscoveredModels] = useState<string[]>([]);
   const [showKeyText, setShowKeyText] = useState(false);
-  const [configOpen, setConfigOpen] = useState(!aiSettings.geminiApiKey?.trim());
+  const [serverAiReady, setServerAiReady] = useState(false);
+  const [configOpen, setConfigOpen] = useState(false);
   const [keySaved, setKeySaved] = useState(false);
   const [testStatus, setTestStatus] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [testError, setTestError] = useState<string | null>(null);
@@ -109,6 +112,25 @@ function AsistentePage() {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const hasApiKey = Boolean(aiSettings.geminiApiKey?.trim());
+  const isAiConnected = hasApiKey || serverAiReady;
+
+  useEffect(() => {
+    let active = true;
+    getServerAiStatusFn()
+      .then((st) => {
+        if (!active) return;
+        setServerAiReady(Boolean(st.configured));
+        if (!st.configured && !aiSettings.geminiApiKey?.trim()) {
+          setConfigOpen(true);
+        }
+      })
+      .catch(() => {
+        if (active && !aiSettings.geminiApiKey?.trim()) setConfigOpen(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [aiSettings.geminiApiKey]);
 
   useEffect(() => {
     setInputKey(aiSettings.geminiApiKey || "");
@@ -195,20 +217,7 @@ function AsistentePage() {
       { id: botTurnId, role: "model", text: "", streaming: true },
     ]);
 
-    const context = [
-      `AG ${d.year}`,
-      `NIT ${d.identity.nit || "(sin)"}`,
-      `Patrimonio bruto ${formatCOP(c.casillas[29] ?? 0)}`,
-      `Patrimonio líquido ${formatCOP(c.casillas[31] ?? 0)}`,
-      `Ingresos trabajo ${formatCOP(c.casillas[32] ?? 0)}`,
-      `Ingresos honorarios ${formatCOP(c.casillas[43] ?? 0)}`,
-      `Ingresos capital ${formatCOP(c.casillas[58] ?? 0)}`,
-      `Renta líquida gravable ${formatCOP(c.rentaLiquidaGravable)}`,
-      `Impuesto neto ${formatCOP(c.impuestoNeto)}`,
-      `Saldo: ${c.saldoPagar > 0 ? `A pagar ${formatCOP(c.saldoPagar)}` : `A favor ${formatCOP(c.saldoFavor)}`}`,
-      `Obligado: ${c.obligado ? "sí" : "no"}`,
-      c.razonesObligado.join("; "),
-    ].join(" · ");
+    const context = buildDetailedTaxContext(d, c);
 
     const controller = new AbortController();
     abortRef.current = controller;
@@ -276,9 +285,13 @@ function AsistentePage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={hasApiKey ? "ok" : "warn"} className="gap-1.5 py-1 text-xs">
+          <Badge tone={isAiConnected ? "ok" : "warn"} className="gap-1.5 py-1 text-xs">
             <Key className="size-3.5" />
-            {hasApiKey ? `Gemini (${selectedModel})` : "Modo Experto Local (Sin API Key)"}
+            {hasApiKey
+              ? `Especialista IA (${selectedModel})`
+              : serverAiReady
+                ? `Especialista IA (${selectedModel} · Servidor Seguro)`
+                : "Modo Experto Local (Sin API Key)"}
           </Badge>
           <Button
             type="button"
@@ -322,7 +335,7 @@ function AsistentePage() {
                   <input
                     id="asistente-api-key"
                     type={showKeyText ? "text" : "password"}
-                    placeholder="Pega tu clave AIzaSy..."
+                    placeholder="Pega tu clave de Google AI Studio (AIzaSy... o AQ....)"
                     value={inputKey}
                     onChange={(e) => setInputKey(e.target.value)}
                     className="h-10 w-full rounded-xl border border-line bg-surface px-3.5 pr-9 text-xs font-mono text-ink focus:border-forest focus:outline-none"

@@ -29,9 +29,10 @@ import {
   streamGeminiTributario,
   type GeminiChatMessage,
 } from "@/lib/ai/gemini";
+import { extractDocumentServerFn, getServerAiStatusFn } from "@/lib/ai/gemini-server";
+import { buildDetailedTaxContext } from "@/lib/ai/tax-context";
 import { normasCorpus, type VaultDoc } from "@/lib/docs/types";
 import { useAppStore, useComputed } from "@/lib/store";
-import { formatCOP } from "@/lib/tax/format";
 import { ExtractionPreviewModal } from "./extraction-preview-modal";
 
 interface ModalTurn {
@@ -101,7 +102,8 @@ export function GeminiAsistenteModal({
   const [selectedModel, setSelectedModel] = useState<string>(resolveActiveModel(aiSettings.geminiModel));
   const [discoveredModels, setDiscoveredModels] = useState<string[]>([]);
   const [showKeyText, setShowKeyText] = useState(false);
-  const [showConfig, setShowConfig] = useState(!aiSettings.geminiApiKey?.trim());
+  const [serverAiReady, setServerAiReady] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
   const [keySaved, setKeySaved] = useState(false);
   const [testStatus, setTestStatus] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [testError, setTestError] = useState<string | null>(null);
@@ -128,7 +130,14 @@ export function GeminiAsistenteModal({
       setSelectedModel(resolveActiveModel(aiSettings.geminiModel));
       setTestStatus(currentKey ? "ok" : "idle");
       setTestError(null);
-      setShowConfig(!currentKey);
+      getServerAiStatusFn()
+        .then((st) => {
+          setServerAiReady(Boolean(st.configured));
+          setShowConfig(!currentKey && !st.configured);
+        })
+        .catch(() => {
+          setShowConfig(!currentKey);
+        });
     } else {
       abortRef.current?.abort();
     }
@@ -156,6 +165,7 @@ export function GeminiAsistenteModal({
   if (!isOpen || !mounted) return null;
 
   const hasApiKey = Boolean(inputKey.trim() || aiSettings.geminiApiKey?.trim());
+  const isAiConnected = hasApiKey || serverAiReady;
   const knownIds = new Set<string>(GEMINI_MODELS.map((m) => m.id));
   const extraModels = discoveredModels.filter((m) => !knownIds.has(m));
 
@@ -231,20 +241,10 @@ export function GeminiAsistenteModal({
       { id: botId, role: "model", text: "", streaming: true },
     ]);
 
-    const context = [
-      `AG ${d.year}`,
-      `NIT ${d.identity.nit || "(sin)"}`,
-      `Patrimonio bruto ${formatCOP(c.casillas[29] ?? 0)}`,
-      `Patrimonio líquido ${formatCOP(c.casillas[31] ?? 0)}`,
-      `Ingresos trabajo ${formatCOP(c.casillas[32] ?? 0)}`,
-      `Renta líquida gravable general ${formatCOP(c.rentaLiquidaGravable)}`,
-      `Impuesto neto ${formatCOP(c.impuestoNeto)}`,
-      `Saldo: ${c.saldoPagar > 0 ? `A pagar ${formatCOP(c.saldoPagar)}` : `A favor ${formatCOP(c.saldoFavor)}`}`,
-      `Obligado a declarar: ${c.obligado ? "Sí" : "No"} (${c.razonesObligado.join("; ")})`,
-    ].join(" · ");
+    const context = buildDetailedTaxContext(d, c);
 
     const isCertificate =
-      Boolean(key) &&
+      Boolean(key || serverAiReady) &&
       /formato 220|certificado|retenci[oó]n|extracto|bancario|cesant[ií]as|salarios|aval[uú]o/i.test(q) &&
       /\d{3,}/.test(q);
 
@@ -253,12 +253,17 @@ export function GeminiAsistenteModal({
 
     try {
       if (isCertificate) {
-        extractDocumentWithGemini({
-          text: q,
-          kind: "formato220",
-          apiKey: key,
-          model: selectedModel,
-        })
+        const extractPromise = key
+          ? extractDocumentWithGemini({
+              text: q,
+              kind: "formato220",
+              apiKey: key,
+              model: selectedModel,
+            })
+          : extractDocumentServerFn({
+              data: { text: q, kind: "formato220", model: selectedModel },
+            });
+        extractPromise
           .then((ext) => {
             if (ext.ok && Object.keys(ext.amounts).length > 0) {
               setExtractedData({
@@ -341,9 +346,9 @@ export function GeminiAsistenteModal({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <Badge tone={hasApiKey ? "ok" : "warn"} className="hidden sm:inline-flex gap-1 py-1 text-[11px]">
+            <Badge tone={isAiConnected ? "ok" : "warn"} className="hidden sm:inline-flex gap-1 py-1 text-[11px]">
               <Key className="size-3" />
-              {hasApiKey ? selectedModel : "Modo Local"}
+              {hasApiKey ? selectedModel : serverAiReady ? `${selectedModel} · Servidor` : "Modo Local"}
             </Badge>
             <Button
               type="button"
@@ -389,7 +394,7 @@ export function GeminiAsistenteModal({
                 <div className="relative flex-1">
                   <input
                     type={showKeyText ? "text" : "password"}
-                    placeholder="Pega tu clave AIzaSy... (o consulta directamente en modo local)"
+                    placeholder="Pega tu clave de Google AI Studio (AIzaSy... o AQ....)"
                     value={inputKey}
                     onChange={(e) => setInputKey(e.target.value)}
                     className="h-9 w-full rounded-lg border border-line bg-surface px-3 pr-9 text-xs font-mono text-ink focus:border-forest focus:outline-none"

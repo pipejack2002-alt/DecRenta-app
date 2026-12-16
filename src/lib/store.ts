@@ -72,11 +72,16 @@ const DEPRECATED_GEMINI_MODELS = new Set([
   "gemini-1.5-pro",
   "gemini-1.5-pro-latest",
   "gemini-2.0-flash",
+  "gemini-2.5-flash",
+  "gemini-3.8-flash",
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
 ]);
 
 function normalizeGeminiModel(model?: string | null): string {
   const clean = (model || "").trim();
-  if (!clean || DEPRECATED_GEMINI_MODELS.has(clean)) return "gemini-3.8-flash";
+  if (!clean || DEPRECATED_GEMINI_MODELS.has(clean)) return "gemini-3.5-flash-lite";
   return clean;
 }
 

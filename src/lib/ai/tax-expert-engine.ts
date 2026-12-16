@@ -12,12 +12,25 @@ export interface TaxEngineQuery {
  * Proporciona respuestas pedagógicas, exhaustivas y ancladas 100% en el Estatuto Tributario,
  * la Ley 2277 de 2022 y las cifras reales del Formulario 210, garantizando disponibilidad total.
  */
+const TAX_DOMAIN_REGEX =
+  /renta|dian|uvt|210|110|490|impuesto|tribut|fiscal|declarac|patrimonio|deducc|exent|cedul|cédul|honorario|salario|cesant|pensi[oó]n|dividendo|ganancia\s+ocasional|retenci[oó]n|anticipo|sanci[oó]n|extempor|mora|auditor[ií]a|firmeza|ex[oó]gena|rut|muisca|factura\s+electr|gmf|4x1000|afc|fvp|rais|vivienda|prepagada|dependiente|pila|salud|componente\s+inflacionario|estatuto|art\.?\s*\d|casilla|saldo|tope|obligado|simple|rst|residente|ingresos|costos|gastos|pasivo|deuda|herencia|inmueble|arrendamiento|formato\s*220|certificado|soporte|contador|depuraci|resumen|cifras|liquidaci|estrategia|optimiz/i;
+
+export function isTaxDomainQuestion(question: string): boolean {
+  return TAX_DOMAIN_REGEX.test(question);
+}
+
 export function generateExpertTaxResponse({
   question,
   context,
   normas,
 }: TaxEngineQuery): string {
   const q = question.toLowerCase();
+
+  if (!isTaxDomainQuestion(question)) {
+    return `Soy un **especialista enfocado exclusivamente en Tributación Colombiana y Declaración de Renta (Formulario 210 DIAN)**. No respondo consultas ajenas al ámbito fiscal o contable en Colombia.
+
+Si deseas, pregúntame sobre tu obligación de declarar, cálculo del impuesto (Art. 241 E.T.), deducciones y rentas exentas, tope del 40 % / 1.340 UVT, anticipo, sanciones DIAN, exógena o vencimientos de tu NIT.`;
+  }
 
   // 1. Pregunta: 25% Renta Exenta Laboral vs. Costos y Gastos en Honorarios
   if (

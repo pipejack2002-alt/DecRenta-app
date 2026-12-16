@@ -8,28 +8,28 @@ import { generateExpertTaxResponse } from "./tax-expert-engine";
 
 export const GEMINI_MODELS = [
   {
-    id: "gemini-3.8-flash",
-    label: "Gemini 3.8 Flash (Recomendado)",
-    desc: "Alta velocidad y máxima precisión para análisis tributario del Formulario 210",
+    id: "gemini-3.5-flash-lite",
+    label: "Gemini 3.5 Flash-Lite (Recomendado)",
+    desc: "Ultra rápido, preciso y 100 % compatible con capa gratuita y paga para análisis tributario 210",
     badge: "Recomendado",
   },
   {
-    id: "gemini-3.5-flash-lite",
-    label: "Gemini 3.5 Flash-Lite",
-    desc: "Ultra rápido y eficiente en cuota para consultas frecuentes",
+    id: "gemini-3-flash-preview",
+    label: "Gemini 3 Flash",
+    desc: "Razonamiento tributario avanzado, depuración cedular y planeación legal DIAN",
+    badge: "Gemini 3",
+  },
+  {
+    id: "gemini-3.1-flash-lite",
+    label: "Gemini 3.1 Flash-Lite",
+    desc: "Alta velocidad y eficiencia en cuota para consultas frecuentes",
     badge: "Flash-Lite",
   },
   {
-    id: "gemini-4-carbon",
-    label: "Gemini 4 Carbon",
-    desc: "Razonamiento profundo para casos complejos, planeación y auditoría DIAN",
-    badge: "Gemini 4",
-  },
-  {
-    id: "gemini-4-neon",
-    label: "Gemini 4 Neon",
-    desc: "Máxima capacidad analítica multicedular y revisión documental avanzada",
-    badge: "Gemini 4 Pro",
+    id: "gemini-3.1-pro-preview",
+    label: "Gemini 3.1 Pro",
+    desc: "Máxima profundidad para auditoría tributaria compleja, patrimonio y fiscalización DIAN",
+    badge: "Pro",
   },
 ] as const;
 
@@ -40,16 +40,16 @@ export interface GeminiChatMessage {
   text: string;
 }
 
-const DEFAULT_MODEL: GeminiModelId = "gemini-3.8-flash";
+export const DEFAULT_GEMINI_MODEL: GeminiModelId = "gemini-3.5-flash-lite";
+const DEFAULT_MODEL = DEFAULT_GEMINI_MODEL;
 
 const MODEL_PRIORITY: string[] = [
-  "gemini-3.8-flash",
   "gemini-3.5-flash-lite",
-  "gemini-4-carbon",
-  "gemini-4-neon",
-  "gemini-4-hydrogen",
-  "gemini-2.5-flash",
-  "gemini-2.5-pro",
+  "gemini-3.1-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-flash-latest",
+  "gemini-3.1-pro-preview",
+  "gemini-pro-latest",
 ];
 
 const DEPRECATED_MODELS = new Set([
@@ -59,58 +59,91 @@ const DEPRECATED_MODELS = new Set([
   "gemini-1.5-pro",
   "gemini-1.5-pro-latest",
   "gemini-2.0-flash",
+  "gemini-2.5-flash",
+  "gemini-3.8-flash",
+  "gemini-4-carbon",
+  "gemini-4-neon",
+  "gemini-4-hydrogen",
 ]);
 
 export function resolveActiveModel(model?: string): string {
-  const clean = (model || "").trim().replace(/-latest$/, "");
+  const clean = (model || "").trim();
   if (!clean || DEPRECATED_MODELS.has(clean)) return DEFAULT_MODEL;
   return clean;
 }
 
-function getRelevantArticlesSummary(question: string): string {
-  const q = question.toLowerCase();
-  const tokens = q.split(/\s+/).filter((t) => t.length > 3);
+function normalizeAccents(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+const TOPIC_ARTICLE_BOOSTS: { patterns: RegExp[]; ids: string[] }[] = [
+  { patterns: [/25\s*%|exent|honorario|independiente|prestacion|servicios|costos/], ids: ["et-206", "et-336", "et-103", "et-107"] },
+  { patterns: [/uvt|tope|1\.?340|40\s*%|limite|obligado|declarar|consignacion|patrimonio\s+bruto/], ids: ["et-336", "et-868", "et-592", "et-594-3"] },
+  { patterns: [/dependiente|hijo|conyuge|72\s*uvt|vivienda|hipotec|leasing|prepagada|salud|pension|pila/], ids: ["et-387", "et-119", "et-55", "et-56"] },
+  { patterns: [/gmf|4\s*x\s*1000|4x1000|gravamen|movimiento/], ids: ["et-115"] },
+  { patterns: [/afc|fvp|voluntari|rais|ahorro|cesantia/], ids: ["et-126-1", "et-126-4", "et-206", "et-55"] },
+  { patterns: [/factura\s*electronica|1\s*%|240\s*uvt|compras|cufe|bancariz/], ids: ["et-336", "et-771-2", "et-771-5"] },
+  { patterns: [/ganancia|ocasional|loter|rifa|herencia|legado|donacion|venta\s+de\s+(?:casa|apartamento|inmueble|lote)|vivienda\s+de\s+habitacion/], ids: ["et-300", "et-307", "et-311-1", "et-314"] },
+  { patterns: [/dividendo|participacion|accion|subcedula|sociedad/], ids: ["et-242", "et-254-1", "et-49"] },
+  { patterns: [/componente\s+inflacionario|rendimiento|cdt|interes\s+bancario|capital|arrendamiento/], ids: ["et-38", "et-40-1", "et-335"] },
+  { patterns: [/anticipo|807|primer\s+ano|promedio|segunda\s+declaracion/], ids: ["et-807"] },
+  { patterns: [/sancion|extemporan|mora|correccion|emplazamiento|641|640|639|588|589|intereses\s+moratorios/], ids: ["et-639", "et-640", "et-641", "et-642", "et-588"] },
+  { patterns: [/auditoria|firmeza|689|6\s*meses|12\s*meses/], ids: ["et-689-3"] },
+  { patterns: [/comparacion\s+patrimonial|incremento\s+patrimonial|236|237|pasivo|deuda|fecha\s+cierta/], ids: ["et-236", "et-283", "et-261"] },
+  { patterns: [/residente|no\s+residente|183\s*dias|exterior|formulario\s*110|doble\s+tributacion|descuento\s+exterior/], ids: ["et-9", "et-10", "et-254"] },
+  { patterns: [/tarifa|tabla|241|1\.?090|impuesto\s+neto|tasa\s+marginal|retencion/], ids: ["et-241", "et-378", "et-381"] },
+  { patterns: [/contador|firma|100\.?000\s*uvt|exogena|rut|simple|rst/], ids: ["et-596", "et-903", "et-905"] },
+];
+
+export function getRelevantArticlesSummary(question: string): string {
+  const q = normalizeAccents(question);
+  const tokens = q.split(/[^a-z0-9]+/).filter((t) => t.length > 2);
+
+  const boostedIds = new Set<string>();
+  for (const rule of TOPIC_ARTICLE_BOOSTS) {
+    if (rule.patterns.some((rx) => rx.test(q))) {
+      for (const id of rule.ids) boostedIds.add(id);
+    }
+  }
 
   const scored = ARTICLES.map((a) => {
     let score = 0;
-    const full = `${a.citation} ${a.title} ${a.tags.join(" ")} ${a.summary}`.toLowerCase();
+    const full = normalizeAccents(
+      `${a.citation} ${a.title} ${a.tags.join(" ")} ${a.summary}`,
+    );
     for (const t of tokens) {
       if (full.includes(t)) score += 3;
     }
-    if (q.includes("25%") || q.includes("exenta") || q.includes("honorarios") || q.includes("costos")) {
-      if (a.id === "et-206" || a.id === "et-336" || a.id === "et-103") score += 15;
-    }
-    if (q.includes("uvt") || q.includes("tope") || q.includes("1340") || q.includes("40%")) {
-      if (a.id === "et-336" || a.id === "et-868") score += 15;
-    }
-    if (q.includes("dependiente") || q.includes("vivienda") || q.includes("salud") || q.includes("pension")) {
-      if (a.id === "et-387" || a.id === "et-119" || a.id === "et-55" || a.id === "et-56") score += 15;
-    }
-    if (q.includes("ganancia") || q.includes("ocasional") || q.includes("loter") || q.includes("herencia")) {
-      if (a.id === "et-300" || a.id === "et-307") score += 15;
-    }
+    if (boostedIds.has(a.id)) score += 18;
+    // Coincidencia directa por número de artículo (ej. "art 336", "241", "689-3")
+    const numMatch = a.citation.match(/\d{1,3}(?:-\d+)?/);
+    if (numMatch && q.includes(numMatch[0])) score += 25;
     return { a, score };
   });
 
   const top = scored
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
-    .slice(0, 4);
+    .slice(0, 6);
 
   if (top.length === 0) {
     return [
-      "[Art. 206 Num 10 E.T.] Renta exenta laboral del 25 % (máximo 790 UVT anuales). Para independientes/honorarios aplica si no imputan costos y deducciones.",
-      "[Art. 336 E.T.] Límite legal conjunto de rentas exentas y deducciones: 40 % de la renta líquida cedular o máximo 1.340 UVT.",
-      "[Art. 241 E.T.] Tabla progresiva de tarifas del impuesto de renta (0 %, 19 %, 28 %, 33 %, 35 %, 37 %, 39 %).",
-      "[Art. 103 / 336 E.T.] Cédula general: Rentas de trabajo, de capital y no laborales.",
+      "[Art. 206 Num. 10 E.T.] Renta exenta laboral del 25 % (máximo 790 UVT anuales). En honorarios aplica solo si NO se imputan costos y gastos.",
+      "[Art. 336 E.T.] Cédula general: límite conjunto de rentas exentas y deducciones del 40 % de la renta líquida cedular o máximo 1.340 UVT. Dependientes (72 UVT c/u, máx. 4) y 1 % de compras con factura electrónica (máx. 240 UVT) van POR FUERA del límite del 40 % / 1.340 UVT.",
+      "[Art. 241 E.T.] Tabla progresiva del impuesto de renta personas naturales (0 % hasta 1.090 UVT; tramos de 19 %, 28 %, 33 %, 35 %, 37 % y 39 %).",
+      "[Art. 592 y 594-3 E.T.] Topes para estar obligado a declarar: patrimonio bruto ≥ 4.500 UVT o ingresos brutos / compras / tarjeta / consignaciones ≥ 1.400 UVT.",
+      "[Art. 807 E.T.] Anticipo de renta año siguiente: 25 % (1.er año), 50 % (2.º año) o 75 % (3.er año en adelante), optando entre Procedimiento 1 o 2 (promedio).",
     ].join("\n");
   }
 
   return top
-    .map(
-      (x) =>
-        `[${x.a.citation}] ${x.a.title}: ${x.a.summary} (Norma: ${x.a.text.slice(0, 320)}...)`,
-    )
+    .map((x) => {
+      const casillasTxt = x.a.casillas?.length ? ` · Casillas 210: ${x.a.casillas.join(", ")}` : "";
+      return `[${x.a.citation}${casillasTxt}] ${x.a.title}: ${x.a.summary}\nExtracto normativo: ${x.a.text.slice(0, 650)}`;
+    })
     .join("\n\n");
 }
 
@@ -123,7 +156,7 @@ function detectYearFromContext(context?: string): number {
   return getDefaultTaxYear();
 }
 
-function buildTaxSystemPrompt(question: string, normas?: string, context?: string): string {
+export function buildTaxSystemPrompt(question: string, normas?: string, context?: string): string {
   const year = detectYearFromContext(context);
   const filingYear = year + 1;
   const uvtAg = uvtValue(year);
@@ -134,33 +167,36 @@ function buildTaxSystemPrompt(question: string, normas?: string, context?: strin
   const form210 = getFormulario210Meta(year);
   const cal = getCalendarInfo(filingYear);
 
-  return `Eres el Asistente Experto en Tributación Colombiana y Formulario 210 (Personas Naturales, plataforma multianual).
-Tu labor es orientar al usuario con base estricta en el Estatuto Tributario (E.T.), la Ley 2277 de 2022, decretos reglamentarios (DUR 1625 de 2016) y resoluciones vigentes de la DIAN para el año gravable consultado.
+  return `Eres el Especialista Senior en Tributación Colombiana y Declaración de Renta Personas Naturales (Formulario 210 DIAN) integrado en DeclaraPro.
+Actúas con el rigor técnico de un Contador Público especialista en impuestos en Colombia: fundamentas cada análisis estrictamente en el Estatuto Tributario (Decreto 624 de 1989), la Ley 2277 de 2022, el DUR 1625 de 2016, decretos reglamentarios y doctrina oficial de la DIAN.
+
+ÁMBITO ESTRICTO DE ESPECIALIDAD (NO ERES UN ASISTENTE GENERAL):
+- Respondes EXCLUSIVAMENTE temas de tributación colombiana, Declaración de Renta Personas Naturales (Formulario 210 y Formulario 110 para no residentes), sistema cedular, deducciones, rentas exentas, patrimonio, ganancias ocasionales, dividendos, pensiones, retención en la fuente, anticipos, sanciones e intereses DIAN, exógena, RUT, factura electrónica, beneficio de auditoría, comparación patrimonial, régimen SIMPLE vs. Ordinario, planeación tributaria legal y normativa fiscal colombiana.
+- Si el usuario formula una pregunta completamente ajena a impuestos, contabilidad o finanzas fiscales en Colombia (por ejemplo recetas de cocina, entretenimiento, deportes, programación, medicina, poemas o cultura general), NO respondas ese tema: declina con cortesía en máximo 2 líneas indicando que eres un especialista exclusivo en Tributación Colombiana y Declaración de Renta (Formulario 210 DIAN) e invítalo a preguntar sobre su declaración, topes, deducciones o liquidación.
 
 NORMATIVA ACTIVA PARA ESTE EXPEDIENTE (AG ${year} · PRESENTACIÓN ${filingYear}):
-- UVT Año Gravable ${year}: ${formatCOP(uvtAg)}${uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (proyectada/parametrizada)"}
-- UVT Año de Presentación ${filingYear}: ${formatCOP(uvtFil)}${uvtFilMeta ? ` (${uvtFilMeta.resolucion})` : " (parametrizada)"}
-- Componente inflacionario rendimientos financieros AG ${year}: ${compInf.percentage} % (${compInf.decree})
-- Formulario 210 vigente: ${form210.resolucion}
-- Calendario de vencimientos ${filingYear}: ${cal.rangeLabel} (${cal.decree})
+- UVT Año Gravable ${year}: ${formatCOP(uvtAg)}${uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (parametrizada)"}
+- Topes AG ${year}: Patrimonio bruto = ${formatCOP(4500 * uvtAg)} (4.500 UVT) | Ingresos / compras / tarjeta / consignaciones = ${formatCOP(1400 * uvtAg)} (1.400 UVT) | Límite conjunto 1.340 UVT = ${formatCOP(1340 * uvtAg)} | Renta exenta 25 % máx. 790 UVT = ${formatCOP(790 * uvtAg)} | Dependiente 72 UVT = ${formatCOP(72 * uvtAg)} | 1 % Factura Electrónica máx. 240 UVT = ${formatCOP(240 * uvtAg)}.
+- UVT Año de Presentación ${filingYear}: ${formatCOP(uvtFil)}${uvtFilMeta ? ` (${uvtFilMeta.resolucion})` : " (parametrizada)"} | Sanción mínima (10 UVT, Art. 639 E.T.): ${formatCOP(10 * uvtFil)}.
+- Componente inflacionario rendimientos financieros AG ${year}: ${compInf.percentage} % (${compInf.decree}).
+- Formulario 210 vigente: ${form210.resolucion}.
+- Calendario de vencimientos ${filingYear}: ${cal.rangeLabel} (${cal.decree}).
 
-REGLAS DE RESPUESTA (LENGUAJE PROFESIONAL Y 100% COLOMBIANO):
-1. Responde en español formal, claro, pedagógico, directo y bien estructurado.
-2. TERMINOLOGÍA CLARA Y NATURAL EN COLOMBIA:
-   - NUNCA uses la sigla técnica "INCRNGO" de forma aislada o cruda. Escribe siempre la expresión completa y clara: "Ingresos No Constitutivos de Renta (como aportes obligatorios a Salud y Pensión)".
-   - NUNCA uses términos coloquiales como "bolsa" o "meter en la bolsa". Emplea la terminología oficial: "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)" o "Tope global unificado".
-   - Explica los conceptos en términos claros (aportes de nómina o PILA, dependientes a cargo, intereses de vivienda, medicina prepagada, ahorro en AFC, 1 % de compras con factura electrónica, retenciones practicadas).
-3. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX como \\text{...}, $$...$$ o $...$. Usa texto natural legible para fórmulas.
-4. CITA SIEMPRE los artículos aplicables del Estatuto Tributario (ej: Art. 103, Art. 206, Art. 336, Art. 241, Art. 115, Art. 119).
-5. Si el usuario pregunta por cifras o depuración, explica la fórmula paso a paso con las cifras reales del contexto.
-6. No des consejos ilegales ni inventes normas. Recuerda requisitos de factura electrónica y bancarización (Arts. 771-2 y 771-5 E.T.).
-7. Concluye siempre aclarando que la orientación se basa en el Estatuto Tributario y no sustituye la asesoría formal de un contador público ni el SI de Diligenciamiento DIAN.
-8. FUENTES OFICIALES: Al final de cada respuesta, incluye la sección '### 📚 Fuentes y Referencias Oficiales:' con viñetas y enlaces oficiales (Estatuto Tributario https://estatuto.co/, Portal DIAN https://www.dian.gov.co).
+REGLAS TÉCNICAS Y DE REDACCIÓN:
+1. Ve directo al análisis técnico en español colombiano claro, estructurado con subtítulos y viñetas; evita rellenos genéricos.
+2. USA SIEMPRE LAS CIFRAS REALES DEL EXPEDIENTE suministradas en el contexto: cita casillas exactas del Formulario 210 (ej. Casilla 29, 32, 42, 91, 92, 97, 126, 132, 133, 136, 137) y muestra la operación paso a paso en pesos ($ COP) y en UVT del AG ${year}.
+3. TERMINOLOGÍA CLARA:
+   - Explica "Ingresos No Constitutivos de Renta (aportes obligatorios a salud, pensión y componente inflacionario)" en lugar de soltar la sigla cruda "INCRNGO" sin contexto.
+   - Usa "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)" en lugar de palabras coloquiales como "bolsa".
+   - Distingue siempre qué beneficios entran al límite del 40 % / 1.340 UVT (intereses de vivienda, medicina prepagada, GMF 50 %, AFC/FVP, 25 % laboral hasta 790 UVT) y cuáles van POR FUERA (dependientes de 72 UVT hasta 4, y 1 % de compras con factura electrónica hasta 240 UVT).
+4. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX (ni \\text{...}, ni $$...$$, ni $...$). Escribe las fórmulas en texto limpio (ej. "Renta líquida x 40 % = $ 28.000.000").
+5. RIGOR LEGAL: Cita siempre los artículos exactos del Estatuto Tributario, recuerda soportes probatorios (factura electrónica con CUFE Art. 771-2, bancarización Art. 771-5, fecha cierta de pasivos Art. 283) y nunca sugieras evasión ni inventes normas.
+6. Cierra con una breve nota aclaratoria indicando que la orientación se fundamenta en el Estatuto Tributario vigente y debe validarse en el SI de Diligenciamiento de la DIAN o con un contador público, seguida de la sección '### 📚 Fuentes y Referencias Oficiales:' con enlaces reales (https://estatuto.co/ y https://www.dian.gov.co).
 
-Normas y Artículos Aplicables del Estatuto Tributario:
+ARTÍCULOS DEL ESTATUTO TRIBUTARIO RECUPERADOS PARA ESTA CONSULTA:
 ${getRelevantArticlesSummary(question)}
 
-${normas ? `Normas aportadas al expediente:\n${normas.slice(0, 12000)}` : ""}`;
+${normas ? `NORMAS Y RESOLUCIONES ADJUNTAS AL EXPEDIENTE:\n${normas.slice(0, 12000)}` : ""}`;
 }
 
 let discoveredModelsCache: { key: string; models: string[]; timestamp: number } | null = null;
@@ -316,8 +352,8 @@ export async function callGeminiApi({
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
       contents: buildRequestContents(userPrompt, history),
       generationConfig: {
-        temperature: jsonMode ? 0.1 : 0.25,
-        maxOutputTokens: 2400,
+        temperature: jsonMode ? 0.1 : 0.15,
+        maxOutputTokens: 3200,
         ...(jsonMode ? { responseMimeType: "application/json" } : {}),
       },
     };
@@ -428,8 +464,8 @@ export async function streamGeminiApi({
       ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
       contents: buildRequestContents(userPrompt, history),
       generationConfig: {
-        temperature: 0.25,
-        maxOutputTokens: 2400,
+        temperature: 0.15,
+        maxOutputTokens: 3200,
       },
     };
 
@@ -609,7 +645,7 @@ export async function detectAndValidateApiKey(apiKey: string): Promise<KeyValida
       modelLabel,
       quotaTier: chosenModel.includes("flash")
         ? "Flash Alta Velocidad (Gratuito y Pago)"
-        : "Razonamiento Avanzado (Gemini 4 / Pro)",
+        : "Razonamiento Tributario Pro (Gemini 3+)",
     };
   } catch (err) {
     return {
@@ -664,7 +700,24 @@ export async function askGeminiTributario({
     if (res.ok) {
       return { ok: true, text: res.text, source: "gemini", modelUsed: res.modelUsed };
     }
-    console.warn(`[Gemini API Error] Fallback a motor experto tributario: ${res.error}`);
+    console.warn(`[Gemini API Error] Intentando respaldo seguro de servidor: ${res.error}`);
+  }
+
+  try {
+    const { askGeminiServerFn } = await import("./gemini-server");
+    const serverRes = await askGeminiServerFn({
+      data: { question, context, normas, model, history },
+    });
+    if (serverRes.ok && serverRes.text.trim()) {
+      return {
+        ok: true,
+        text: serverRes.text,
+        source: "gemini",
+        modelUsed: `${serverRes.modelUsed} · servidor`,
+      };
+    }
+  } catch {
+    // Fallback local
   }
 
   const expertText = generateExpertTaxResponse({ question, context, normas });
@@ -702,6 +755,7 @@ export async function streamGeminiTributario({
     .join("\n\n");
 
   if (apiKey?.trim()) {
+    await fetchAuthorizedModels(apiKey.trim());
     const res = await streamGeminiApi({
       apiKey: apiKey.trim(),
       model,
@@ -717,10 +771,38 @@ export async function streamGeminiTributario({
     if (signal?.aborted) {
       return { ok: false, error: "Consulta cancelada por el usuario." };
     }
-    console.warn(`[Gemini Stream Error] Fallback a motor experto local: ${res.error}`);
+    console.warn(`[Gemini Stream Error] Intentando respaldo seguro de servidor: ${res.error}`);
   }
 
-  // Motor Experto Tributario Local (0 fallos, incluso sin API Key o sin conexión)
+  // Respaldo 2: Proxy seguro en servidor (usa process.env.GEMINI_API_KEY sin exponer clave al navegador)
+  try {
+    const { askGeminiServerFn } = await import("./gemini-server");
+    const serverRes = await askGeminiServerFn({
+      data: {
+        question,
+        context,
+        normas,
+        model,
+        history,
+      },
+    });
+    if (signal?.aborted) {
+      return { ok: false, error: "Consulta cancelada por el usuario." };
+    }
+    if (serverRes.ok && serverRes.text.trim()) {
+      onChunk(serverRes.text, { source: "gemini", modelUsed: `${serverRes.modelUsed} · servidor` });
+      return {
+        ok: true,
+        text: serverRes.text,
+        source: "gemini",
+        modelUsed: `${serverRes.modelUsed} · servidor`,
+      };
+    }
+  } catch {
+    // Entorno sin servidor activo o sin clave en servidor: usar motor experto local
+  }
+
+  // Respaldo 3: Motor Experto Tributario Local (0 fallos incluso sin conexión)
   const expertText = generateExpertTaxResponse({ question, context, normas });
   onChunk(expertText, { source: "local", modelUsed: "Motor Experto E.T. Local" });
   return { ok: true, text: expertText, source: "local", modelUsed: "Motor Experto E.T. Local" };
