@@ -1,6 +1,6 @@
 /**
  * Simulador de Anticipo de Impuesto de Renta para el Año Siguiente
- * Estatuto Tributario Colombiano - Artículo 807 (Casilla 134 del Formulario 210)
+ * Estatuto Tributario Colombiano - Artículo 807 (Casilla 133 del Formulario 210)
  */
 
 export interface AnticipoRentaResult {

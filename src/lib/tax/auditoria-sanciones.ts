@@ -170,13 +170,13 @@ export function calcularSancionExtemporaneidad({
   } else if (ingresosBrutos > 0) {
     baseCalculo = "ingresos";
     montoBase = ingresosBrutos;
-    porcentajePorMes = 0.005; // 0.5 % sobre ingresos
-    limiteMaximo = ingresosBrutos;
+    porcentajePorMes = 0.005; // 0.5 % sobre ingresos brutos por mes o fracción (Art. 641 inc. 3 E.T.)
+    limiteMaximo = Math.min(ingresosBrutos * 0.05, pesosFromUvt(2500, yearPresentacion, uvtOverrides));
   } else {
     baseCalculo = "patrimonio";
     montoBase = patrimonioBruto;
-    porcentajePorMes = 0.01; // 1 % sobre patrimonio líquido
-    limiteMaximo = pesosFromUvt(2500, yearPresentacion, uvtOverrides);
+    porcentajePorMes = 0.01; // 1 % sobre patrimonio líquido del año anterior por mes o fracción (Art. 641 inc. 3 E.T.)
+    limiteMaximo = Math.min(patrimonioBruto * 0.1, pesosFromUvt(2500, yearPresentacion, uvtOverrides));
   }
 
   const porcentajeTotal = mesesExtemporaneidad * porcentajePorMes;

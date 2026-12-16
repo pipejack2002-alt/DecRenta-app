@@ -60,27 +60,30 @@ export function calcularComparacionPatrimonial(
   
   const incrementoPatrimonial = Math.max(0, patrimonioLiquidoActual - patrimonioLiquidoAnterior);
 
-  // Rentas y ganancias del año que justifican incremento
-  const rentaLiquidaGravable = c.rentaLiquidaGravable; // Casilla 97 (Cédula General) + Casilla 103 (Pensiones) + Casilla 111 (Dividendos)
+  // Rentas y ganancias del año que justifican incremento (Arts. 236–237 E.T.)
   const pensionesGravables = c.casillas[103] ?? 0;
-  const dividendosGravables = (c.casillas[108] ?? 0) + (c.casillas[110] ?? 0);
-  
+  const dividendosGravables =
+    (c.casillas[106] ?? 0) +
+    (c.casillas[107] ?? 0) +
+    (c.casillas[108] ?? 0) +
+    Math.max(0, (c.casillas[109] ?? 0) - (c.casillas[110] ?? 0));
+  const rentaLiquidaGravable = (c.casillas[97] ?? 0) + pensionesGravables + dividendosGravables;
+
   const rentasExentas =
-    (c.casillas[36] ?? 0) +
-    (c.casillas[48] ?? 0) +
-    (c.casillas[64] ?? 0) +
-    (c.casillas[80] ?? 0) +
-    (c.casillas[102] ?? 0);
-    
+    (c.casillas[92] ?? 0) +
+    (c.casillas[102] ?? 0) +
+    (c.casillas[110] ?? 0);
+
   const incrngo =
     (c.casillas[33] ?? 0) +
     (c.casillas[44] ?? 0) +
     (c.casillas[59] ?? 0) +
-    (c.casillas[75] ?? 0) +
-    (c.casillas[100] ?? 0);
-    
-  const gananciaOcasionalNeta = c.casillas[114] ?? 0;
-  const ingresosNoGravadosGO = c.casillas[113] ?? 0;
+    (c.casillas[76] ?? 0) +
+    (c.casillas[100] ?? 0) +
+    (c.casillas[105] ?? 0);
+
+  const gananciaOcasionalNeta = c.casillas[115] ?? 0;
+  const ingresosNoGravadosGO = c.casillas[114] ?? 0;
 
   // Impuestos y retenciones que reducen la capacidad de ahorro
   const impuestoRenta = c.impuestoNeto || (c.casillas[126] ?? 0);
@@ -133,7 +136,7 @@ export function calcularComparacionPatrimonial(
   if (patrimonioLiquidoAnterior === 0 && patrimonioLiquidoActual > 0) {
     semaforo = "limite";
     explicacion =
-      "No se ha digitado el Patrimonio Líquido del año anterior (2024). Ingrese la cifra para que el sistema realice la verificación matemática de los Arts. 236 y 237 del E.T.";
+      `No se ha digitado el Patrimonio Líquido del año anterior (${d.year - 1}). Ingrese la cifra para que el sistema realice la verificación matemática de los Arts. 236 y 237 del E.T.`;
   } else if (diferenciaPatrimonial > 1_000_000) {
     semaforo = "descuadre";
     esRentaPorComparacion = true;

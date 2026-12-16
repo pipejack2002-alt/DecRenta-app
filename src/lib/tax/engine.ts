@@ -597,7 +597,8 @@ export function compute(d: Declaration): ComputedDeclaration {
   const goLoteria = Math.min(go.loterias, C[115]);
   const goOtras = n(C[115] - goLoteria);
   C[127] = n(goLoteria * 0.2 + goOtras * 0.15);
-  C[128] = n(go.impuestoExterior);
+  // Art. 254 E.T.: el descuento por impuestos pagados en el exterior por GO no puede exceder el impuesto GO (casilla 127)
+  C[128] = Math.min(n(go.impuestoExterior), C[127]);
 
   // ——— Impuesto ———
   const usaPresuntiva = C[98] > C[97];

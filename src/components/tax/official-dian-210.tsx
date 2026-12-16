@@ -1441,7 +1441,7 @@ export function OfficialDian210({
                     980. Pago total $
                   </span>
                   <span className="font-mono text-sm font-black tabular-nums bg-white px-2.5 py-1 border-l border-black flex items-center text-black">
-                    {c.saldoPagar > 0 ? v(980) : "0"}
+                    {v(980)}
                   </span>
                 </div>
                 <div className="col-span-5 p-1 text-[7.2px] text-[#334155] flex items-center justify-center text-center leading-tight">

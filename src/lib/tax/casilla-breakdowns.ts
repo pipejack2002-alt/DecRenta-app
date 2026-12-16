@@ -67,7 +67,7 @@ export function getCasillaItemizedBreakdown(
         items.push({
           label: "Efectivo, cuentas bancarias y depósitos de ahorro",
           value: formatCOP(dinero),
-          source: "Certificados tributarios bancarios (ej. Nu Colombia $3.954.662 + Bancolombia $2.938) / Formato 1009",
+          source: "Certificados tributarios bancarios a 31 de diciembre / Formato 1019",
         });
       }
       if ((p.cesantiasFondos || 0) > 0) {
@@ -85,11 +85,10 @@ export function getCasillaItemizedBreakdown(
           source: "Certificados de inversión / Formato 1010",
         });
       }
-      const totalInmuebles = (p.inmuebles || 0) + (p.viviendaHabitacion || 0);
-      if (totalInmuebles > 0) {
+      if ((p.inmuebles || 0) > 0) {
         items.push({
           label: "Bienes raíces e inmuebles (Mayor entre costo fiscal y avalúo)",
-          value: formatCOP(totalInmuebles),
+          value: formatCOP(p.inmuebles),
           legal: "Arts. 72, 73 y 277 E.T. / Recibos de impuesto predial",
         });
       }
@@ -98,6 +97,13 @@ export function getCasillaItemizedBreakdown(
           label: "Vehículos y medios de transporte (Costo de adquisición)",
           value: formatCOP(p.vehiculos),
           legal: "Art. 267 E.T. / Factura de compra o declaración anterior",
+        });
+      }
+      if ((p.muebles || 0) > 0) {
+        items.push({
+          label: "Muebles, enseres y equipos",
+          value: formatCOP(p.muebles),
+          legal: "Art. 267 E.T.",
         });
       }
       if (p.cuentasPorCobrar > 0) {
@@ -348,19 +354,31 @@ export function getCasillaItemizedBreakdown(
 
     case 36: {
       const t = d.trabajo;
-      const cesantiasExentas = t.promedioMensual6m <= (uvt * 350) ? t.cesantiasPagadas : 0;
+      const avgUvt = t.promedioMensual6m > 0 && uvt > 0 ? t.promedioMensual6m / uvt : 0;
+      const cesPct =
+        avgUvt <= 350 ? 1 : avgUvt <= 410 ? 0.9 : avgUvt <= 470 ? 0.8 : avgUvt <= 530 ? 0.6 : avgUvt <= 590 ? 0.4 : avgUvt <= 650 ? 0.2 : 0;
+      const cesantiasExentas = Math.round((t.cesantiasPagadas || 0) * cesPct);
       const deduccionesImputables = c.casillas[40] ?? 0;
       const afcTrabajo = c.casillas[35] ?? 0;
-      const otrasEx = (t.otrasExentas || 0) + (t.rentasCan || 0) + (t.indemnizaciones || 0) + (t.cesantiasAcumuladas2016 || 0);
+      const otrasEx =
+        (t.otrasExentas || 0) +
+        (t.indemnizaciones || 0) +
+        (t.primasDiplomaticas || 0) +
+        (t.gastosRepresentacion || 0) +
+        (t.ffmmPrestaciones || 0) +
+        (t.ffmmExcesoSalario || 0) +
+        (t.rentasCan || 0) +
+        (t.otrasExentasIlimitadas || 0) +
+        (t.cesantiasAcumuladas2016 || 0);
       const baseRenta25 = Math.max(0, (c.casillas[34] ?? 0) - afcTrabajo - cesantiasExentas - deduccionesImputables - otrasEx);
-      const renta25 = Math.min(baseRenta25 * 0.25, uvt * 790);
+      const renta25 = (c.casillas[32] ?? 0) > 0 ? Math.min(Math.round(baseRenta25 * 0.25), uvt * 790) : 0;
 
       const items: ItemBreakdown[] = [
         {
-          label: "Cesantías e intereses de cesantías 100% exentas",
+          label: `Cesantías e intereses de cesantías (${Math.round(cesPct * 100)} % exentas)`,
           value: formatCOP(cesantiasExentas),
-          legal: `Art. 206 Num. 4 E.T. (Salario promedio mensual $${formatNumber(t.promedioMensual6m)} ≤ 350 UVT $${formatNumber(uvt * 350)})`,
-          source: "100% exentas por estar en el rango de ingresos de la tabla legal (Certificado Formato 220)",
+          legal: `Art. 206 Num. 4 E.T. (Salario promedio mensual $${formatNumber(t.promedioMensual6m)} = ${avgUvt.toFixed(1)} UVT)`,
+          source: "Porcentaje exento según tabla Art. 206 num. 4 E.T. (Certificado Formato 220)",
         },
         {
           label: "Exención laboral del 25% (Art. 206 Num. 10 E.T.)",
@@ -1489,33 +1507,33 @@ export function getCasillaItemizedBreakdown(
       return {
         title: "Renta Líquida Total de la Cédula General (Casilla 91)",
         description:
-          "Suma consolidada de las ganancias netas líquidas obtenidas en las subcédulas de Trabajo, Honorarios, Capital y No Laborales (Art. 336 numeral 1 y 2 E.T.):",
+          "Fórmula oficial DIAN (41 + 42 + 53 + 57 + 69 + 73 + 86 + 90): consolida las rentas líquidas ordinarias y los beneficios limitados de las 4 subcédulas de la Cédula General:",
         items: [
           {
-            label: "Renta líquida de trabajo (Casilla 34)",
-            value: formatCOP(c.casillas[34] ?? 0),
-            source: "Ingresos laborales menos aportes a salud y pensión",
+            label: "Rentas de trabajo (Casillas 41 + 42)",
+            value: formatCOP((c.casillas[41] ?? 0) + (c.casillas[42] ?? 0)),
+            source: "Beneficios limitados + renta líquida ordinaria de trabajo",
           },
           {
-            label: "Renta líquida de honorarios y servicios (Casilla 46)",
-            value: formatCOP(c.casillas[46] ?? 0),
-            source: "Honorarios cobrados menos salud y pensión",
+            label: "Honorarios con costos (Casillas 53 + 57)",
+            value: formatCOP((c.casillas[53] ?? 0) + (c.casillas[57] ?? 0)),
+            source: "Beneficios limitados + renta líquida ordinaria (después de compensaciones)",
           },
           {
-            label: "Renta líquida de capital (Casilla 61 + 62 ECE)",
-            value: formatCOP((c.casillas[61] ?? 0) + (c.casillas[62] ?? 0)),
-            source: "Rendimientos financieros y arriendos menos costos",
+            label: "Rentas de capital (Casillas 69 + 73)",
+            value: formatCOP((c.casillas[69] ?? 0) + (c.casillas[73] ?? 0)),
+            source: "Beneficios limitados + renta líquida ordinaria de capital",
           },
           {
-            label: "Renta líquida no laboral (Casilla 78 + 79 ECE)",
-            value: formatCOP((c.casillas[78] ?? 0) + (c.casillas[79] ?? 0)),
-            source: "Comercio y actividades no laborales menos costos",
+            label: "Rentas no laborales (Casillas 86 + 90)",
+            value: formatCOP((c.casillas[86] ?? 0) + (c.casillas[90] ?? 0)),
+            source: "Beneficios limitados + renta líquida ordinaria no laboral",
           },
         ],
         totalLabel: "Total Renta Líquida Cédula General (Casilla 91)",
         totalValue: c.casillas[91] ?? 0,
         footnote:
-          "Esta suma representa el 100% de la base neta de ingresos del declarante antes de restar beneficios tributarios y deducciones.",
+          "Esta suma representa la base consolidada de la Cédula General antes de restar la Casilla 92 (beneficios limitados + 1 % factura electrónica + 72 UVT por dependientes).",
       };
     }
 
@@ -1956,18 +1974,19 @@ export function getCasillaItemizedBreakdown(
     }
 
     case 117: {
+      const imp117 = c.casillas[117] ?? 0;
       return {
         title: "Impuesto sobre Renta Presuntiva (Casilla 117)",
-        description: "Impuesto calculado sobre la renta presuntiva si esta resultase superior a la renta ordinaria:",
+        description: "Impuesto calculado aplicando la tabla del Art. 241 E.T. sobre la Casilla 111 únicamente cuando la Renta Presuntiva (Casilla 98) supera la Renta Líquida Gravable General (Casilla 97):",
         items: [
           {
             label: "Impuesto sobre renta presuntiva liquidado",
-            value: "$0",
-            legal: "Art. 188 E.T. (Tarifa 0%)",
+            value: formatCOP(imp117),
+            legal: "Arts. 188 y 241 E.T.",
           },
         ],
         totalLabel: "Total Impuesto Presuntiva (Casilla 117)",
-        totalValue: 0,
+        totalValue: imp117,
       };
     }
 
@@ -2008,18 +2027,37 @@ export function getCasillaItemizedBreakdown(
     }
 
     case 124: {
+      const total124 = c.casillas[124] ?? 0;
+      const manual = (d.descuentos.ivaActivosFijos || 0) + (d.descuentos.otros || 0);
+      const descDiv = Math.max(0, total124 - manual);
+      const items: ItemBreakdown[] = [];
+      if (descDiv > 0) {
+        items.push({
+          label: "Descuento tributario por dividendos (19 % sobre exceso de 1.090 UVT)",
+          value: formatCOP(descDiv),
+          legal: "Art. 254-1 E.T. (Ley 2277 de 2022)",
+        });
+      }
+      if ((d.descuentos.ivaActivosFijos || 0) > 0) {
+        items.push({
+          label: "IVA pagado en activos fijos reales productivos",
+          value: formatCOP(d.descuentos.ivaActivosFijos),
+          legal: "Art. 258-1 del Estatuto Tributario",
+        });
+      }
+      if ((d.descuentos.otros || 0) > 0 || items.length === 0) {
+        items.push({
+          label: "Otros descuentos tributarios aplicados",
+          value: formatCOP(d.descuentos.otros || 0),
+          legal: "Arts. 254-1, 255, 256 y 258-1 del Estatuto Tributario",
+        });
+      }
       return {
-        title: "Otros Descuentos Tributarios (Casilla 124)",
-        description: "Descuentos por becas por impuestos, inversiones en I+D+i y medio ambiente (Arts. 255 a 258 E.T.):",
-        items: [
-          {
-            label: "Otros descuentos tributarios aplicados",
-            value: formatCOP(d.descuentos.otros),
-            legal: "Arts. 255, 256, 257-1 y 258 del Estatuto Tributario",
-          },
-        ],
-        totalLabel: "Total Otros Descuentos (Casilla 124)",
-        totalValue: c.casillas[124] ?? 0,
+        title: "Descuento por Dividendos, Participaciones y Otros (Casilla 124)",
+        description: "Incluye el descuento del 19 % por dividendos que superen 1.090 UVT (Art. 254-1 E.T.), IVA en activos fijos reales productivos (Art. 258-1) y otros descuentos autorizados:",
+        items,
+        totalLabel: "Total Descuento Casilla 124",
+        totalValue: total124,
       };
     }
 
@@ -2047,7 +2085,7 @@ export function getCasillaItemizedBreakdown(
           {
             label: "Anticipo liquidado en el Formulario 210 del año previo",
             value: formatCOP(d.extra.anticipoAnterior),
-            source: "Declaración de renta del año anterior (Casilla 134)",
+            source: "Declaración de renta del año anterior (Casilla 133)",
           },
         ],
         totalLabel: "Total Anticipo Anterior (Casilla 130)",
@@ -2175,39 +2213,41 @@ export function getCasillaItemizedBreakdown(
     }
 
     case 138: {
+      const depCount = c.casillas[138] ?? 0;
       return {
         title: "Número de Dependientes Económicos (Casilla 138)",
         description: "Criterios del Art. 387 del Estatuto Tributario para acreditar dependientes económicos:",
         items: [
           {
             label: "Dependientes económicos registrados a cargo (hasta 4)",
-            value: `${d.trabajo.dependientes} dependiente(s)`,
+            value: `${depCount} dependiente(s)`,
             source: "Hijos menores de 18 años, hijos entre 18 y 23 estudiando, cónyuge o padres dependientes",
           },
         ],
         totalLabel: "Total Dependientes (Casilla 138)",
-        totalValue: d.trabajo.dependientes,
+        totalValue: depCount,
       };
     }
 
     case 139: {
-      const dep = d.trabajo.dependientes;
+      const depCount = c.casillas[138] ?? 0;
+      const val139 = c.casillas[139] ?? 0;
       return {
         title: "Deducción Adicional por Dependientes Económicos (Casilla 139)",
-        description: "Art. 336 numeral 2 del Estatuto Tributario (Ley 2277 de 2022): deducción adicional de 72 UVT anuales por cada dependiente económico (hasta 4), que se resta directamente sin estar sujeta al límite del 40 %.",
+        description: "Art. 336 numeral 2 del Estatuto Tributario (Ley 2277 de 2022): deducción adicional de 72 UVT anuales por cada dependiente económico (hasta 4), sin exceder la renta líquida ordinaria laboral/honorarios y fuera del límite del 40 %.",
         items: [
           {
-            label: "Número de dependientes económicos a cargo",
-            value: `${dep} dependiente(s)`,
+            label: "Número de dependientes económicos a cargo (Casilla 138)",
+            value: `${depCount} dependiente(s)`,
           },
           {
             label: "Deducción legal por cada dependiente (72 UVT)",
             value: formatCOP(uvt * 72),
-            legal: `72 UVT × $${formatNumber(uvt)}`,
+            legal: `72 UVT × $${formatNumber(uvt)} (Decreto 2231 de 2023)`,
           },
         ],
         totalLabel: "Total Adición Dependientes (Casilla 139)",
-        totalValue: dep * uvt * 72,
+        totalValue: val139,
         footnote: "Esta deducción se suma a las rentas exentas en la Casilla 92 y reduce directamente tu base gravable final.",
       };
     }

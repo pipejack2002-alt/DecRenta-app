@@ -417,7 +417,7 @@ export const ARTICLES: LegalArticle[] = [
     citation: "Art. 241 E.T.",
     title: "Tarifa para personas naturales residentes",
     summary: "Tabla marginal 0 %–39 % en UVT (Ley 2277 de 2022): 0–1.090, 19 %, 28 %, 33 %, 35 %, 37 % y 39 %.",
-    text: "El impuesto sobre la renta de las personas naturales residentes se determina de conformidad con la siguiente tabla (rangos en UVT): 0 a 1.090: 0 %; >1.090 a 1.700: 19 %; >1.700 a 4.100: 28 % + 116 UVT; >4.100 a 8.670: 33 % + 786 UVT; >8.670 a 18.970: 35 % + 2.296 UVT; >18.970 a 31.000: 37 % + 5.901 UVT; >31.000: 39 % + 10.352 UVT.",
+    text: "El impuesto sobre la renta de las personas naturales residentes se determina de conformidad con la siguiente tabla (rangos en UVT): 0 a 1.090: 0 %; >1.090 a 1.700: 19 %; >1.700 a 4.100: 28 % + 116 UVT; >4.100 a 8.670: 33 % + 788 UVT; >8.670 a 18.970: 35 % + 2.296 UVT; >18.970 a 31.000: 37 % + 5.901 UVT; >31.000: 39 % + 10.352 UVT.",
     tags: ["tarifa","impuesto"],
     url: "http://www.secretariasenado.gov.co/senado/basedoc/estatuto_tributario.html#241",
     casillas: [116,117],

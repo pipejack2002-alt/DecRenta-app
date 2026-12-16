@@ -101,9 +101,9 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 90, label: "Renta líquida ordinaria no laborales", legal: "Art. 336 E.T.", section: "Cédula General - Rentas No Laborales", formula: "Casilla 87 - Casilla 89" },
 
   // Depuración Cédula General
-  { num: 91, label: "Renta líquida cédula general", legal: "Art. 336 num. 1 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "Casilla 34 + 46 + 61 + 78" },
-  { num: 92, label: "Rentas exentas y deducciones imputables limitadas", legal: "Art. 336 num. 2 y 3 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "Casilla 41 + 53 + 69 + 86" },
-  { num: 93, label: "Renta líquida ordinaria cédula general", legal: "Art. 336 num. 5 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "Casilla 42 + 57 + 73 + 90" },
+  { num: 91, label: "Renta líquida cédula general", legal: "Art. 336 num. 1 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "Casillas 41 + 42 + 53 + 57 + 69 + 73 + 86 + 90" },
+  { num: 92, label: "Rentas exentas y deducciones imputables limitadas", legal: "Art. 336 num. 2 y 3 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "Casillas 28 + 41 + 53 + 69 + 86 + 139" },
+  { num: 93, label: "Renta líquida ordinaria cédula general", legal: "Art. 336 num. 5 E.T.", section: "Depuración Cédula General y Rentas Gravables", formula: "MAX(0, Casilla 91 - Casilla 92)" },
   { num: 94, label: "Compensaciones por pérdidas 2018 y anteriores", legal: "Art. 147 E.T.", section: "Depuración Cédula General y Rentas Gravables" },
   { num: 95, label: "Compensaciones por exceso de renta presuntiva", legal: "Art. 189 par. E.T.", section: "Depuración Cédula General y Rentas Gravables" },
   { num: 96, label: "Rentas gravables", legal: "Art. 336 num. 4 E.T.", section: "Depuración Cédula General y Rentas Gravables" },
@@ -125,7 +125,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 108, label: "2ª subcédula 2017 y siguientes (par. 2 art. 49)", legal: "Art. 242 inc. 2 E.T.", section: "Cédula de Dividendos y Participaciones" },
   { num: 109, label: "Dividendos y participaciones del exterior", legal: "Art. 242 par. 1 E.T.", section: "Cédula de Dividendos y Participaciones" },
   { num: 110, label: "Rentas exentas de la casilla 109", legal: "Dec. 578 CAN / CDI", section: "Cédula de Dividendos y Participaciones" },
-  { num: 111, label: "Renta líquida gravable dividendos (base art. 241)", legal: "Art. 242 E.T.", section: "Cédula de Dividendos y Participaciones", formula: "Casilla 107 + Casilla 109 - Casilla 110" },
+  { num: 111, label: "Renta líquida gravable consolidada (base art. 241)", legal: "Arts. 241 y 242 E.T.", section: "Cédula de Dividendos y Participaciones", formula: "MAX(97, 98) + 103 + 107 + 108 - 118" },
 
   // Ganancias Ocasionales
   { num: 112, label: "Ingresos por ganancias ocasionales", legal: "Arts. 299 a 306 E.T.", section: "Ganancias Ocasionales" },
@@ -389,7 +389,7 @@ export async function generateFormulario210Workbook(
       "",
       ""
     ],
-    ["980. PAGO TOTAL $", c.saldoPagar > 0 ? numVal(136) : 0, "997. Sello Entidad Recaudadora:", "[ CERTIFICADO ELECTRÓNICO MUISCA ]", "", "", "", ""]
+    ["980. PAGO TOTAL $", numVal(980), "997. Sello Entidad Recaudadora:", "[ CERTIFICADO ELECTRÓNICO MUISCA ]", "", "", "", ""]
   ];
 
   const ws1 = wb.addWorksheet("Formulario 210 DIAN");

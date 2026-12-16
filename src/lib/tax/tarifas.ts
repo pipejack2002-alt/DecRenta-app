@@ -13,7 +13,7 @@ export const ART_241: TaxBracket[] = [
   { from: 0, to: 1090, rate: 0, baseUvt: 0, plusUvt: 0 },
   { from: 1090, to: 1700, rate: 0.19, baseUvt: 1090, plusUvt: 0 },
   { from: 1700, to: 4100, rate: 0.28, baseUvt: 1700, plusUvt: 116 },
-  { from: 4100, to: 8670, rate: 0.33, baseUvt: 4100, plusUvt: 786 },
+  { from: 4100, to: 8670, rate: 0.33, baseUvt: 4100, plusUvt: 788 },
   { from: 8670, to: 18970, rate: 0.35, baseUvt: 8670, plusUvt: 2296 },
   { from: 18970, to: 31000, rate: 0.37, baseUvt: 18970, plusUvt: 5901 },
   { from: 31000, to: null, rate: 0.39, baseUvt: 31000, plusUvt: 10352 },
@@ -24,7 +24,7 @@ export const ART_241_2016: TaxBracket[] = [
   { from: 0, to: 1090, rate: 0, baseUvt: 0, plusUvt: 0 },
   { from: 1090, to: 1700, rate: 0.19, baseUvt: 1090, plusUvt: 0 },
   { from: 1700, to: 4100, rate: 0.28, baseUvt: 1700, plusUvt: 116 },
-  { from: 4100, to: null, rate: 0.33, baseUvt: 4100, plusUvt: 786 },
+  { from: 4100, to: null, rate: 0.33, baseUvt: 4100, plusUvt: 788 },
 ];
 
 export function taxFromTable(
