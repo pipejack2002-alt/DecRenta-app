@@ -22,12 +22,12 @@ export function ComparacionPatrimonialCard() {
       <Card className="relative overflow-hidden border-line">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className={`flex size-9 items-center justify-center rounded-lg ${
+            <div className={`flex size-9 items-center justify-center rounded-xl ${
               comp.semaforo === "justificado"
-                ? "bg-emerald-100 text-emerald-800"
+                ? "bg-ok-mist text-ok"
                 : comp.semaforo === "limite"
-                ? "bg-amber-100 text-amber-800"
-                : "bg-red-100 text-red-800"
+                ? "bg-warn-mist text-warn"
+                : "bg-stamp-mist text-stamp"
             }`}>
               <Scale className="size-5" />
             </div>
@@ -60,7 +60,7 @@ export function ComparacionPatrimonialCard() {
           </div>
           <div>
             <span className="text-muted block text-[11px]">Capacidad Justificada</span>
-            <span className="font-semibold text-emerald-700">{formatCOP(comp.totalRentasJustificativas + comp.totalAjustesPatrimoniales)}</span>
+            <span className="font-semibold text-ok">{formatCOP(comp.totalRentasJustificativas + comp.totalAjustesPatrimoniales)}</span>
           </div>
         </div>
 
@@ -232,10 +232,22 @@ export function ComparacionPatrimonialCard() {
 function SemaforoBadge({ semaforo }: { semaforo: "justificado" | "limite" | "descuadre" }) {
   switch (semaforo) {
     case "justificado":
-      return <Badge tone="ok">🟢 Justificado</Badge>;
+      return (
+        <Badge tone="ok">
+          <span className="size-1.5 rounded-full bg-ok" /> Justificado
+        </Badge>
+      );
     case "limite":
-      return <Badge tone="warn">🟡 Límite / Revisar</Badge>;
+      return (
+        <Badge tone="warn">
+          <span className="size-1.5 rounded-full bg-warn" /> Límite / Revisar
+        </Badge>
+      );
     case "descuadre":
-      return <Badge tone="stamp">🔴 Descuadre Patrimonial</Badge>;
+      return (
+        <Badge tone="stamp">
+          <span className="size-1.5 rounded-full bg-stamp" /> Descuadre Patrimonial
+        </Badge>
+      );
   }
 }

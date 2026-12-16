@@ -1,91 +1,198 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* ============================================================================
+   DeclaraPro 210 — Sistema de Diseño Fintech Tributario Colombiano (2026)
+   Paleta Institucional:
+     • Lienzo Alabastro Mineral (#f6f8f7) + Superficie Pura (#ffffff)
+     • Primario: Esmeralda Colombiano (#0c4a3e) / Esmeralda Vivo (#0f766e)
+     • Acento Institucional: Oro Fiscal (#c58a27)
+     • Semánticos: Verde Éxito (#157347) · Ámbar Alerta (#b45309) · Terracota (#b83b32)
+   Modo Oscuro opcional: Esmeralda Obsidiana (#09110f)
+   ============================================================================ */
+
 @theme {
-  --color-bg: #f3eee4;
-  --color-bg-raised: #faf7f1;
-  --color-surface: #fffcf7;
-  --color-ink: #1c241f;
-  --color-ink-soft: #3a433d;
-  --color-muted: #6b6358;
-  --color-faint: #8a8278;
-  --color-line: #d9d0c4;
-  --color-line-strong: #c4b9aa;
-  --color-forest: #1f4f47;
-  --color-forest-deep: #163832;
-  --color-forest-mist: #e4eeeb;
-  --color-paper: #f3eee4;
-  --color-stamp: #8b3a32;
-  --color-warn: #8a6232;
-  --color-ok: #2d5a45;
-  --color-ok-mist: #e6f0ea;
-  --color-warn-mist: #f4ead8;
-  --color-stamp-mist: #f3e4e1;
-  --color-primary: #1f4f47;
-  --color-primary-fg: #f3eee4;
-  --color-fg: #1c241f;
-  --color-border: #d9d0c4;
-  --color-card: #fffcf7;
-  --color-background: #f3eee4;
-  --color-muted-foreground: #6b6358;
-  --color-accent: #1f4f47;
-  --color-destructive: #8b3a32;
-  --color-ring: #1f4f47;
+  --color-bg: #f5f7f6;
+  --color-bg-raised: #eef2f0;
+  --color-surface: #ffffff;
+  --color-ink: #0f1f1c;
+  --color-ink-soft: #314440;
+  --color-muted: #5a6d68;
+  --color-faint: #7e908b;
+  --color-line: #dce4e1;
+  --color-line-strong: #c2d0cb;
 
-  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-  --font-sans: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Source Code Pro", "IBM Plex Mono", ui-monospace, monospace;
+  --color-forest: #0c4a3e;
+  --color-forest-deep: #07332b;
+  --color-forest-bright: #0f766e;
+  --color-forest-mist: #e6f2ef;
 
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --color-gold: #c58a27;
+  --color-gold-mist: #fdf5e4;
+
+  --color-paper: #f5f7f6;
+  --color-stamp: #b83b32;
+  --color-warn: #b45309;
+  --color-ok: #157347;
+  --color-ok-mist: #e6f5ed;
+  --color-warn-mist: #fef3dc;
+  --color-stamp-mist: #fbe9e7;
+  --color-muted-mist: #edf2f0;
+
+  --color-primary: #0c4a3e;
+  --color-primary-fg: #ffffff;
+  --color-fg: #0f1f1c;
+  --color-border: #dce4e1;
+  --color-card: #ffffff;
+  --color-background: #f5f7f6;
+  --color-muted-foreground: #5a6d68;
+  --color-accent: #0f766e;
+  --color-destructive: #b83b32;
+  --color-ring: #0f766e;
+
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 18px;
   --radius-xl: 24px;
-  --radius: 12px;
+  --radius: 14px;
 
-  --shadow-page: 0 1px 0 rgba(28, 36, 31, 0.04), 0 12px 32px -18px rgba(28, 36, 31, 0.18);
-  --shadow-raise: 0 0 0 1px rgba(28, 36, 31, 0.06), 0 1px 2px -1px rgba(28, 36, 31, 0.06),
-    0 8px 24px -16px rgba(28, 36, 31, 0.16);
-  --shadow-gold: 0 4px 20px -2px rgba(245, 158, 11, 0.35);
-  --shadow-emerald: 0 8px 30px -4px rgba(16, 185, 129, 0.3);
+  --shadow-page:
+    0 1px 0 rgba(15, 31, 28, 0.04),
+    0 14px 36px -20px rgba(12, 74, 62, 0.16);
+  --shadow-raise:
+    0 0 0 1px rgba(15, 31, 28, 0.05),
+    0 1px 2px 0 rgba(15, 31, 28, 0.04),
+    0 8px 24px -16px rgba(12, 74, 62, 0.14);
+  --shadow-raise-hover:
+    0 0 0 1px rgba(12, 74, 62, 0.14),
+    0 4px 12px -4px rgba(12, 74, 62, 0.12),
+    0 16px 32px -18px rgba(12, 74, 62, 0.18);
+  --shadow-gold: 0 6px 24px -6px rgba(197, 138, 39, 0.35);
+  --shadow-emerald: 0 12px 32px -10px rgba(12, 74, 62, 0.32);
 }
 
+/* ============================================================================
+   Modo Oscuro Institucional — Esmeralda Obsidiana
+   ============================================================================ */
+:root[data-theme="dark"],
+.dark {
+  --color-bg: #09110f;
+  --color-bg-raised: #101c19;
+  --color-surface: #13221e;
+  --color-ink: #eef5f2;
+  --color-ink-soft: #c5d6d0;
+  --color-muted: #8fa69f;
+  --color-faint: #677e77;
+  --color-line: #1f342e;
+  --color-line-strong: #2d4a41;
+
+  --color-forest: #1f8a75;
+  --color-forest-deep: #34b399;
+  --color-forest-bright: #2dd4bf;
+  --color-forest-mist: #13312a;
+
+  --color-gold: #eab349;
+  --color-gold-mist: #2c2312;
+
+  --color-paper: #09110f;
+  --color-stamp: #f0756b;
+  --color-warn: #f5b349;
+  --color-ok: #46c88a;
+  --color-ok-mist: #112d21;
+  --color-warn-mist: #2d2312;
+  --color-stamp-mist: #311917;
+  --color-muted-mist: #162622;
+
+  --color-primary: #1f8a75;
+  --color-primary-fg: #051612;
+  --color-fg: #eef5f2;
+  --color-border: #1f342e;
+  --color-card: #13221e;
+  --color-background: #09110f;
+  --color-muted-foreground: #8fa69f;
+  --color-accent: #2dd4bf;
+  --color-destructive: #f0756b;
+  --color-ring: #2dd4bf;
+
+  --shadow-page: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
+  --shadow-raise: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 6px 20px -12px rgba(0, 0, 0, 0.5);
+  --shadow-raise-hover: 0 0 0 1px rgba(45, 212, 191, 0.28), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================================================
+   Utilidades Visuales Modernas (Tailwind v4)
+   ============================================================================ */
 @utility bg-gradient-hero {
-  background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #042f2e 100%);
+  background:
+    radial-gradient(900px circle at 92% -10%, rgba(20, 184, 166, 0.22), transparent 55%),
+    radial-gradient(600px circle at 5% 110%, rgba(197, 138, 39, 0.14), transparent 50%),
+    linear-gradient(135deg, #062c25 0%, #0b463b 52%, #072923 100%);
+}
+
+@utility bg-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 @utility bg-gradient-gold {
-  background: linear-gradient(135deg, #fef3c7 0%, #f59e0b 50%, #d97706 100%);
+  background: linear-gradient(135deg, #fef3c7 0%, #e5a93c 50%, #c58a27 100%);
 }
 
 @utility bg-gradient-emerald-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 244, 0.85) 100%);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-forest-mist) 100%);
 }
 
 @utility text-gradient-gold {
-  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%);
+  background: linear-gradient(135deg, #fde68a 0%, #f5b942 50%, #e09924 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @utility text-gradient-emerald {
-  background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+  background: linear-gradient(135deg, #0c4a3e 0%, #0f766e 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 @utility hover-lift {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
   &:hover {
     transform: translateY(-2px);
+    box-shadow: var(--shadow-raise-hover);
   }
 }
 
+@utility surface-glass {
+  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
 
+/* ============================================================================
+   Base & Tipografía
+   ============================================================================ */
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
 
   html,
@@ -95,6 +202,7 @@
     background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   h1,
@@ -103,7 +211,7 @@
   h4 {
     font-family: var(--font-display);
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: var(--color-ink);
   }
 
@@ -126,6 +234,27 @@
     -webkit-appearance: none;
     margin: 0;
   }
+
+  /* Slider moderno y táctil */
+  input[type="range"] {
+    accent-color: var(--color-forest);
+  }
+}
+
+/* Animación sutil de entrada por página */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -135,9 +264,13 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
+/* ============================================================================
+   Estilos de Impresión Oficial (Formulario 210 & Informe Cliente)
+   ============================================================================ */
 @page {
   size: portrait !important;
   margin: 3mm 4mm !important;
@@ -152,13 +285,17 @@
     box-sizing: border-box !important;
   }
 
-  :root {
+  :root,
+  :root[data-theme="dark"],
+  .dark {
     --color-bg: #ffffff !important;
     --color-bg-raised: #ffffff !important;
     --color-surface: #ffffff !important;
     --color-background: #ffffff !important;
     --color-card: #ffffff !important;
     --color-paper: #ffffff !important;
+    --color-ink: #000000 !important;
+    --color-fg: #000000 !important;
   }
 
   html,
@@ -185,13 +322,11 @@
     max-width: 100% !important;
   }
 
-  /* Ocultar el app de fondo cuando se imprime un modal como el Informe para el Cliente */
   body:has(.print-modal-container) #app,
   body:has(#informe-cliente-print) #app {
     display: none !important;
   }
 
-  /* Ocultar ABSOLUTAMENTE todo elemento marcado con no-print o data-print-hide */
   header,
   aside,
   nav,
@@ -223,7 +358,6 @@
     overflow: visible !important;
   }
 
-  /* Reset para modales imprimibles */
   .print-modal-container {
     position: static !important;
     inset: auto !important;
@@ -252,7 +386,6 @@
     overflow: visible !important;
   }
 
-  /* Estilos específicos para el Informe del Cliente */
   #informe-cliente-print {
     display: block !important;
     width: 100% !important;
@@ -267,7 +400,7 @@
 
   #informe-cliente-print h2 {
     font-size: 19px !important;
-    color: #1F4F47 !important;
+    color: #0c4a3e !important;
   }
 
   #informe-cliente-print table {
@@ -280,7 +413,6 @@
     padding: 3.5px 6px !important;
   }
 
-  /* Reset outer container and background wrappers outside the form */
   .overflow-x-auto,
   .dian-form-wrapper {
     padding: 0 !important;
@@ -294,7 +426,6 @@
     width: 100% !important;
   }
 
-  /* Contenedor oficial del Formulario 210 */
   #dian-form-pdf-container {
     width: 100% !important;
     min-width: 0 !important;
@@ -312,7 +443,6 @@
     background: #ffffff !important;
   }
 
-  /* Ajuste vertical para garantizar 1 sola hoja vertical sin espacios muertos */
   #dian-form-pdf-container * {
     line-height: 1.14 !important;
   }

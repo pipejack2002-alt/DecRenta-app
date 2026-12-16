@@ -88,6 +88,8 @@ import { parseDocumentInBrowser } from "@/lib/docs/client-pdf-parser";
 import { formatCOP, formatNumber } from "@/lib/tax/format";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -124,42 +126,48 @@ function DocumentosPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Paso 2 · Procedimiento Probatorio y Soportes (Art. 771-2 E.T.)</p>
-          <h1 className="mt-1 font-display text-4xl font-bold">2. Soportes y Documentos</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Importe la Información Exógena DIAN en Excel, cargue o arrastre cualquier soporte (PDF, fotos con OCR, Word, extractos), audite inconsistencias y genere solicitudes a terceros.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            onClick={() => setExogenaOpen(true)}
-            className="gap-2 bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm"
-          >
-            <FileSpreadsheet className="size-4" />
-            <span>Importar Exógena DIAN (Excel)</span>
-          </Button>
+      <PageHeader
+        eyebrow="Paso 2 · Procedimiento Probatorio · Art. 771-2 E.T."
+        badge={`${docs.length} soportes · ${normas.length} normas`}
+        title="Soportes y Documentos"
+        description="Importa la Información Exógena DIAN en Excel, sube certificados bancarios o Formato 220 (PDF, fotos OCR, Word) para extraer cifras automáticamente y auditar tu expediente."
+        actions={
+          <>
+            <Button size="sm" onClick={() => setExogenaOpen(true)}>
+              <FileSpreadsheet className="size-4" />
+              Importar Exógena (Excel)
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setChecklistOpen(true)}>
+              <FileCheck className="size-4 text-forest" />
+              Checklist Cliente
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setFormatosOpen(true)}>
+              <FileText className="size-4 text-forest" />
+              Formatos y Cartas
+            </Button>
+          </>
+        }
+      />
 
-          <Button
-            variant="outline"
-            onClick={() => setChecklistOpen(true)}
-            className="gap-2 text-ink hover:border-forest hover:bg-forest-mist hover:text-forest"
-          >
-            <FileCheck className="size-4 text-forest" />
-            <span>Lista Documentos Cliente</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => setFormatosOpen(true)}
-            className="gap-2 text-ink hover:border-forest hover:bg-forest-mist hover:text-forest"
-          >
-            <FileText className="size-4 text-forest" />
-            <span>Formatos & Cartas</span>
-          </Button>
-        </div>
-      </header>
+      <GuideBox
+        title="¿Por qué empezar subiendo la Exógena y tus certificados?"
+        summary="La Información Exógena es exactamente lo que bancos, empleadores y empresas ya le reportaron a la DIAN sobre ti."
+        citation="Arts. 631, 771-2 y 771-5 del Estatuto Tributario · Res. 000162 de 2023"
+        points={[
+          {
+            label: "1. Descarga la Exógena en Muisca",
+            detail: "En dian.gov.co → Usuario Registrado → Consultar Información Exógena descarga el archivo Excel y súbelo aquí en 1 clic.",
+          },
+          {
+            label: "2. Contrasta con Formato 220 y bancos",
+            detail: "La Exógena puede tener errores de terceros; los certificados tributarios firmados (Formato 220, bancos, créditos) siempre prevalecen.",
+          },
+          {
+            label: "3. Conserva soportes por 5 años",
+            detail: "Guarda tus certificados y facturas electrónicas con CUFE para responder ante cualquier cruce o requerimiento de la DIAN.",
+          },
+        ]}
+      />
 
       <Suspense fallback={null}>
         {exogenaOpen ? (
@@ -223,7 +231,7 @@ function DocumentosPage() {
         <Button asChild variant="outline">
           <Link to="/topes">← 1. Diagnóstico de Topes</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/declaracion">3. Continuar a Diligenciamiento 210 →</Link>
         </Button>
       </div>

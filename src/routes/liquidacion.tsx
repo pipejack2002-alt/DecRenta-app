@@ -7,6 +7,8 @@ import { AnticipoCard } from "@/components/layout/anticipo-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore, useComputed } from "@/lib/store";
 import { ART_241 } from "@/lib/tax/tarifas";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
@@ -62,50 +64,62 @@ function LiquidacionPage() {
   const ov = d.uvtOverrides;
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Paso 5 · Determinación del Impuesto y Anticipos · Formulario 210</p>
-          <h1 className="mt-1 font-display text-4xl font-bold">5. Liquidación y Anticipos</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Cálculo del impuesto sobre la renta y complementarios según la tabla progresiva del art. 241 E.T. (Ley 2277 de 2022). UVT AG {c.year} = {formatCOP(c.uvt)}. UVT de presentación {c.filingYear} = {formatCOP(c.uvtFiling)}.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Paso 5 · Determinación del Impuesto y Anticipos"
+        badge={`AG ${c.year} · UVT ${formatCOP(c.uvt)}`}
+        title="Liquidación y Anticipos"
+        description={`Cálculo progresivo del impuesto según la tabla del Art. 241 E.T. (UVT AG ${c.year} = ${formatCOP(c.uvt)}; UVT presentación ${c.filingYear} = ${formatCOP(c.uvtFiling)}). Haz clic en cualquier tarjeta para ver su fórmula paso a paso.`}
+        actions={
+          <>
+            <Button
+              size="sm"
+              onClick={() => setInformeOpen(true)}
+              title="Generar certificado e informe ejecutivo para entregar al cliente"
+            >
+              <FileText className="size-3.5" />
+              Informe Cliente (PDF)
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setSimpleOpen(true)}
+              title="Simular conveniencia entre Régimen Ordinario (210) vs Régimen SIMPLE (260)"
+            >
+              <Scale className="size-3.5 text-forest" />
+              Ordinario vs SIMPLE
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setComparativoOpen(true)}
+              title="Ver evolución histórica multianual del contribuyente"
+            >
+              <BarChart3 className="size-3.5 text-forest" />
+              Historial Multianual
+            </Button>
+          </>
+        }
+      />
 
-        {/* Barra de Acciones y Herramientas Pro */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            onClick={() => setInformeOpen(true)}
-            className="bg-forest text-primary-fg hover:bg-forest-deep text-xs font-semibold gap-1.5 shadow-sm"
-            title="Generar certificado e informe ejecutivo para entregar al cliente"
-          >
-            <FileText className="size-3.5" />
-            Informe Cliente (PDF)
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setSimpleOpen(true)}
-            className="text-xs font-semibold gap-1.5 border-line hover:bg-forest-mist"
-            title="Simular conveniencia entre Régimen Ordinario (210) vs Régimen SIMPLE (260)"
-          >
-            <Scale className="size-3.5 text-forest" />
-            Ordinario vs SIMPLE
-          </Button>
-
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setComparativoOpen(true)}
-            className="text-xs font-semibold gap-1.5 border-line hover:bg-forest-mist"
-            title="Ver evolución histórica multianual del contribuyente"
-          >
-            <BarChart3 className="size-3.5 text-forest" />
-            Historial Multianual
-          </Button>
-        </div>
-      </header>
+      <GuideBox
+        title="Cómo interpretar tu liquidación final (Impuesto, Retenciones y Anticipo)"
+        summary="Por qué el impuesto del Art. 241 es marginal por tramos y cómo las retenciones pueden generar saldo a favor."
+        citation="Arts. 241, 236–239, 689-3 y 807 del Estatuto Tributario"
+        points={[
+          {
+            label: "Tarifa marginal (Art. 241 E.T.)",
+            detail: "Las primeras 1.090 UVT de renta gravable siempre pagan 0 %. Las tarifas del 19 % al 39 % solo aplican al excedente de cada tramo.",
+          },
+          {
+            label: "Retenciones ya pagadas (Casilla 132)",
+            detail: "Son pagos anticipados que te descontaron durante el año. Si superan tu impuesto neto + anticipo, obtienes Saldo a Favor (Casilla 137).",
+          },
+          {
+            label: "Anticipo y Conciliación",
+            detail: "Puedes comparar Procedimiento 1 vs. 2 del Art. 807 para pagar el menor anticipo legal y revisar si tu patrimonio creció justificado.",
+          },
+        ]}
+      />
 
       {/* Modales Pro (cargados bajo demanda) */}
       <Suspense fallback={null}>
@@ -220,8 +234,12 @@ function LiquidacionPage() {
           tabIndex={0}
           onClick={() => setTopic("saldo-pagar")}
           onKeyDown={(e) => e.key === "Enter" && setTopic("saldo-pagar")}
-          className={`cursor-pointer group text-left rounded-2xl border border-line p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 ${
-            c.saldoPagar > 0 ? "bg-amber-50/40" : c.saldoFavor > 0 ? "bg-emerald-50/40" : "bg-surface"
+          className={`cursor-pointer group text-left rounded-2xl border p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 ${
+            c.saldoPagar > 0
+              ? "border-stamp/30 bg-stamp-mist/70"
+              : c.saldoFavor > 0
+                ? "border-ok/30 bg-ok-mist/70"
+                : "border-line bg-surface"
           }`}
           title="Haz clic para ver la fórmula de cierre de saldos a pagar / a favor"
         >
@@ -233,7 +251,7 @@ function LiquidacionPage() {
               {c.saldoPagar > 0 ? "Casilla 136" : c.saldoFavor > 0 ? "Casilla 137" : "Casilla 136"}
             </span>
           </div>
-          <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${c.saldoPagar > 0 ? "text-amber-800" : c.saldoFavor > 0 ? "text-emerald-700" : "text-ink"}`}>
+          <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${c.saldoPagar > 0 ? "text-stamp" : c.saldoFavor > 0 ? "text-ok" : "text-ink"}`}>
             {formatCOP(c.saldoPagar || c.saldoFavor)}
           </p>
           <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
@@ -334,7 +352,7 @@ function LiquidacionPage() {
         <Button asChild variant="outline">
           <Link to="/cedulas">← 4. Depuración Cedular</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/formulario">6. Continuar a Formulario 210 DIAN →</Link>
         </Button>
       </div>

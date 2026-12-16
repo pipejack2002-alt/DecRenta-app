@@ -17,7 +17,7 @@ export const Route = createRootRoute({
         content:
           "Plataforma profesional multianual para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN).",
       },
-      { name: "theme-color", content: "#064E3B" },
+      { name: "theme-color", content: "#0c4a3e" },
       { property: "og:title", content: APP_NAME },
       {
         property: "og:description",
@@ -37,7 +37,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Code+Pro:wght@500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),
@@ -57,6 +57,15 @@ export const Route = createRootRoute({
         <script
           dangerouslySetInnerHTML={{
             __html: `
+              (function() {
+                try {
+                  var t = localStorage.getItem('declarapro_theme');
+                  if (t === 'dark') {
+                    document.documentElement.dataset.theme = 'dark';
+                    document.documentElement.classList.add('dark');
+                  }
+                } catch (e) {}
+              })();
               if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
                 navigator.serviceWorker.getRegistrations().then(function(regs) {
                   for (var i = 0; i < regs.length; i++) { regs[i].unregister(); }

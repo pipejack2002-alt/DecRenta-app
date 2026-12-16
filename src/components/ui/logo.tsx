@@ -140,14 +140,19 @@ export function Logo({
               className={cn(
                 "font-display font-extrabold tracking-tight",
                 textSizes[size],
-                variant === "light"
-                  ? "text-white"
-                  : "text-forest-deep"
+                variant === "light" ? "text-white" : "text-ink",
               )}
             >
-              Declara<span className="text-emerald-600">Pro</span>
+              Declara<span className={variant === "light" ? "text-emerald-300" : "text-forest"}>Pro</span>
             </span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-800 border border-emerald-500/30">
+            <span
+              className={cn(
+                "rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider border",
+                variant === "light"
+                  ? "bg-white/10 text-amber-200 border-white/20"
+                  : "bg-forest-mist text-forest border-forest/20",
+              )}
+            >
               210
             </span>
           </div>

@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
 import { GeminiAsistenteModal } from "@/components/layout/gemini-asistente-modal";
 import { useAppStore } from "@/lib/store";
@@ -31,6 +32,7 @@ import {
   ShieldCheck,
   Layers,
   HelpCircle,
+  Landmark,
 } from "lucide-react";
 
 export const Route = createFileRoute("/biblioteca")({
@@ -122,21 +124,12 @@ function BibliotecaPage() {
 
   return (
     <div className="space-y-6">
-      {/* Encabezado */}
-      <header className="space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-forest text-primary-fg shadow-sm">
-            <Scale className="size-4" />
-          </span>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted font-semibold">
-            Marco Legal · DIAN & Congreso de la República
-          </p>
-        </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-ink">Estatuto Tributario y Normativa</h1>
-        <p className="max-w-3xl text-sm text-muted leading-relaxed">
-          Compendio jurídico y normativo oficial para la liquidación del impuesto sobre la renta (Decreto 624 de 1989, DUR 1625 de 2016 y Ley 2277 de 2022). Consulte el articulado interactivo, las casillas que afecta en el Formulario 210 y acceda directamente al texto legal oficial.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Marco Legal · DIAN y Congreso de la República"
+        badge="Decreto 624/1989 · Ley 2277/2022"
+        title="Estatuto Tributario y Normativa"
+        description="Compendio jurídico interactivo para el impuesto sobre la renta Personas Naturales. Busca cualquier artículo, revisa qué casillas del Formulario 210 impacta y consúltalo con el Especialista IA."
+      />
 
       {/* Selector de Pestañas con Explicación Visual */}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -144,19 +137,19 @@ function BibliotecaPage() {
           type="button"
           onClick={() => setView("et")}
           className={cn(
-            "flex flex-col items-start p-4 rounded-xl border text-left transition-all cursor-pointer",
+            "flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer",
             view === "et"
-              ? "border-forest bg-forest-mist/30 ring-1 ring-forest shadow-sm"
-              : "border-line bg-surface hover:border-forest/40 hover:bg-forest-mist/10"
+              ? "border-forest bg-forest-mist/50 ring-1 ring-forest/30 shadow-xs"
+              : "border-line bg-surface hover:border-forest/40",
           )}
         >
-          <div className="flex items-center gap-2">
-            <span className={cn("flex size-6 items-center justify-center rounded-md text-xs font-bold", view === "et" ? "bg-forest text-primary-fg" : "bg-bg-raised text-muted")}>
-              🏛️
+          <div className="flex items-center gap-2.5">
+            <span className={cn("flex size-8 items-center justify-center rounded-xl", view === "et" ? "bg-forest text-primary-fg" : "bg-bg-raised text-forest")}>
+              <Landmark className="size-4" />
             </span>
             <span className="font-bold text-sm text-ink">1. Índice General del E.T. (900+ Artículos)</span>
           </div>
-          <p className="mt-1.5 text-xs text-muted leading-relaxed">
+          <p className="mt-2 text-xs text-muted leading-relaxed">
             Estructura completa del Estatuto Tributario por Libros y Capítulos, con artículos ancla y visor directo de cada norma oficial.
           </p>
         </button>
@@ -165,19 +158,19 @@ function BibliotecaPage() {
           type="button"
           onClick={() => setView("corpus")}
           className={cn(
-            "flex flex-col items-start p-4 rounded-xl border text-left transition-all cursor-pointer",
+            "flex flex-col items-start p-4 rounded-2xl border text-left transition-all cursor-pointer",
             view === "corpus"
-              ? "border-forest bg-forest-mist/30 ring-1 ring-forest shadow-sm"
-              : "border-line bg-surface hover:border-forest/40 hover:bg-forest-mist/10"
+              ? "border-forest bg-forest-mist/50 ring-1 ring-forest/30 shadow-xs"
+              : "border-line bg-surface hover:border-forest/40",
           )}
         >
-          <div className="flex items-center gap-2">
-            <span className={cn("flex size-6 items-center justify-center rounded-md text-xs font-bold", view === "corpus" ? "bg-forest text-primary-fg" : "bg-bg-raised text-muted")}>
-              📋
+          <div className="flex items-center gap-2.5">
+            <span className={cn("flex size-8 items-center justify-center rounded-xl", view === "corpus" ? "bg-forest text-primary-fg" : "bg-bg-raised text-forest")}>
+              <FileText className="size-4" />
             </span>
             <span className="font-bold text-sm text-ink">2. Corpus Operativo del Formulario 210</span>
           </div>
-          <p className="mt-1.5 text-xs text-muted leading-relaxed">
+          <p className="mt-2 text-xs text-muted leading-relaxed">
             Compendio de artículos clave que alimentan directamente las casillas de personas naturales, con notas operativas y fórmulas.
           </p>
         </button>
@@ -637,7 +630,7 @@ function ArticleDetailModal({
                 onClose();
                 onAskAi(`Por favor analiza el ${article.citation} (${article.title}) en el contexto de la declaración de renta AG ${activeYear} del cliente actual.\n\nNota operativa: ${article.for210 || article.summary}`);
               }}
-              className="gap-1.5 text-xs bg-forest hover:bg-forest-deep text-white"
+              className="gap-1.5 text-xs"
             >
               <Sparkles className="size-3.5" />
               Consultar con Asistente IA

@@ -20,6 +20,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint } from "@/components/ui/card";
 import { FormattedMarkdown } from "@/components/ui/formatted-markdown";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   detectAndValidateApiKey,
   GEMINI_MODELS,
@@ -274,38 +276,51 @@ function AsistentePage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
-            Asistente Tributario · Streaming Multi-Turno
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-bold">Asistente IA Google Gemini</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Copiloto conversacional multianual anclado al Estatuto Tributario, la Ley 2277 de 2022, decretos vigentes para AG {d.year} y las cifras en tiempo real de su Formulario 210.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={isAiConnected ? "ok" : "warn"} className="gap-1.5 py-1 text-xs">
-            <Key className="size-3.5" />
-            {hasApiKey
-              ? `Especialista IA (${selectedModel})`
-              : serverAiReady
-                ? `Especialista IA (${selectedModel} · Servidor Seguro)`
-                : "Modo Experto Local (Sin API Key)"}
-          </Badge>
+      <PageHeader
+        eyebrow="Especialista Tributario · Streaming Multi-Turno"
+        badge={
+          hasApiKey
+            ? `Especialista IA (${selectedModel})`
+            : serverAiReady
+              ? `Especialista IA (${selectedModel} · Servidor Seguro)`
+              : "Modo Experto Local"
+        }
+        badgeTone={isAiConnected ? "ok" : "warn"}
+        title="Especialista IA en Renta 210"
+        description={`Copiloto enfocado exclusivamente en Tributación Colombiana, Estatuto Tributario, Ley 2277, normativa vigente AG ${d.year} y tus casillas reales del Formulario 210.`}
+        actions={
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => setConfigOpen((v) => !v)}
-            className="gap-1.5 text-xs"
           >
             <Settings2 className="size-3.5" />
             Configurar API
             {configOpen ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
           </Button>
-        </div>
-      </header>
+        }
+      />
+
+      <GuideBox
+        title="¿Qué puedes preguntarle al Especialista Tributario?"
+        summary="Lee en tiempo real todas las casillas de tu expediente para explicarte cálculos, deducciones y ahorro legal."
+        citation="Estatuto Tributario · Ley 2277 de 2022 · DUR 1625 de 2016"
+        points={[
+          {
+            label: "Cálculos con tus cifras exactas",
+            detail: "Pregunta cuánto cupo te queda del 40 % / 1.340 UVT, cómo se calculó tu Casilla 126 o por qué tienes saldo a favor.",
+          },
+          {
+            label: "Planeación tributaria legal",
+            detail: "Consulta cómo combinar cuentas AFC, dependientes (72 UVT), medicina prepagada y el 1 % de factura electrónica.",
+          },
+          {
+            label: "Auditoría y sanciones DIAN",
+            detail: "Verifica soportes obligatorios (Arts. 771-2 y 771-5), firmeza por beneficio de auditoría o reducción de sanciones (Art. 640).",
+          },
+        ]}
+      />
 
       {/* Caja de Configuración colapsable */}
       {configOpen ? (

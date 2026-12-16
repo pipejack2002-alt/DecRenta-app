@@ -20,6 +20,8 @@ import { MoneyField, ToggleField } from "@/components/layout/money-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { dianRoundThousands, pesosFromUvt, uvtFromPesos } from "@/lib/tax/uvt";
@@ -173,48 +175,60 @@ export function TopesPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
-            Paso 1 · Criterios de Obligación · Arts. 592, 593 y 594-3 E.T.
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-bold">1. Diagnóstico de Topes</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-            Evaluación técnica de topes al 31 de diciembre de {year} con la UVT oficial de{" "}
-            {formatCOP(c.uvt)}. Basta con superar <em>uno</em> de los umbrales legales para estar
-            obligado a presentar el Formulario 210 en el calendario oficial de la DIAN.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {hasDeclarationData && (
+      <PageHeader
+        eyebrow="Paso 1 · Arts. 592, 593 y 594-3 E.T."
+        badge={`AG ${year} · UVT ${formatCOP(c.uvt)}`}
+        title="Diagnóstico de Topes"
+        description={`Evaluación oficial al 31 de diciembre de ${year}. Basta con cruzar uno solo de los 5 umbrales legales para estar obligado a presentar el Formulario 210 ante la DIAN.`}
+        actions={
+          <>
+            {hasDeclarationData && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleSyncFromDeclaration}
+                className="gap-1.5 border-forest/30 text-forest"
+                title="Actualiza los topes con los montos actuales de la declaración o archivo de exógena"
+              >
+                {syncToast ? <Check className="size-3.5 text-ok" /> : <RefreshCw className="size-3.5" />}
+                {syncToast ? "Cifras sincronizadas" : "Sincronizar con 210"}
+              </Button>
+            )}
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
-              onClick={handleSyncFromDeclaration}
-              className="gap-2 text-xs border-forest/30 text-forest hover:bg-forest-mist shadow-2xs"
-              title="Actualiza los topes con los montos actuales de la declaración o archivo de exógena"
+              onClick={() => setShowBreakdown((v) => !v)}
+              className="gap-1.5 text-muted hover:text-ink"
             >
-              {syncToast ? <Check className="size-3.5 text-emerald-600" /> : <RefreshCw className="size-3.5" />}
-              {syncToast ? "¡Cifras sincronizadas!" : "Sincronizar Cifras de la Declaración"}
+              <Layers className="size-3.5" />
+              {showBreakdown ? "Ocultar desglose" : "Ver desglose"}
+              {showBreakdown ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
             </Button>
-          )}
+          </>
+        }
+      />
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowBreakdown((v) => !v)}
-            className="gap-1.5 text-xs text-muted hover:text-ink"
-            title="Ver de dónde provienen los ingresos y patrimonio calculados"
-          >
-            <Layers className="size-3.5" />
-            {showBreakdown ? "Ocultar desglose" : "Ver desglose de partidas"}
-            {showBreakdown ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-          </Button>
-        </div>
-      </header>
+      <GuideBox
+        title="¿Cómo leer estos 5 topes? (Regla práctica DIAN)"
+        summary="Superar cualquiera de los 5 topes activa la obligación de declarar, incluso si tu impuesto final resulta en $ 0."
+        citation="Arts. 592, 593 y 594-3 del Estatuto Tributario"
+        points={[
+          {
+            label: "Patrimonio Bruto (4.500 UVT)",
+            detail: "Suma el valor de tus bienes (casa, carro, ahorros, CDTs) SIN restar deudas ni hipotecas al 31 de diciembre.",
+          },
+          {
+            label: "Ingresos, Compras o Tarjeta (1.400 UVT)",
+            detail: "Aplica sobre ingresos brutos totales, compras con cualquier medio o consumos con tarjeta de crédito en el año.",
+          },
+          {
+            label: "Consignaciones (1.400 UVT)",
+            detail: "Incluye todo dinero que entró a tus cuentas bancarias o billeteras digitales (Nequi/Daviplata), aunque sea de terceros o traslados.",
+          },
+        ]}
+      />
 
       {/* Tarjeta de Control: Sincronización Automática */}
       <div className="rounded-xl border border-forest/30 bg-forest-mist/50 p-4 shadow-2xs transition-all">
@@ -228,8 +242,8 @@ export function TopesPage() {
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   isAutoSync
-                    ? "bg-forest text-white"
-                    : "bg-gray-200 text-gray-700"
+                    ? "bg-forest text-primary-fg"
+                    : "bg-bg-raised text-muted border border-line"
                 }`}
               >
                 {isAutoSync ? "ACTIVA EN TIEMPO REAL" : "MODO MANUAL"}
@@ -258,7 +272,7 @@ export function TopesPage() {
                 })
               }
               className={`text-xs gap-1.5 font-semibold ${
-                isAutoSync ? "bg-forest text-white hover:bg-forest-deep" : ""
+                isAutoSync ? "bg-forest text-primary-fg hover:bg-forest-deep" : ""
               }`}
             >
               <RefreshCw className={`size-3.5 ${isAutoSync ? "animate-spin-slow" : ""}`} />
@@ -506,7 +520,7 @@ export function TopesPage() {
         <Button asChild variant="outline">
           <Link to="/clientes">← Gestor de Clientes</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/documentos">2. Continuar a Soportes y Documentos →</Link>
         </Button>
       </div>

@@ -7,20 +7,21 @@ export function Badge({
   children,
 }: {
   className?: string;
-  tone?: "neutral" | "forest" | "ok" | "warn" | "stamp";
+  tone?: "neutral" | "forest" | "ok" | "warn" | "stamp" | "gold";
   children: ReactNode;
 }) {
   const tones = {
     neutral: "bg-bg-raised text-muted border-line",
-    forest: "bg-forest-mist text-forest-deep border-forest/15",
-    ok: "bg-ok-mist text-ok border-ok/20",
-    warn: "bg-warn-mist text-warn border-warn/20",
-    stamp: "bg-stamp-mist text-stamp border-stamp/20",
+    forest: "bg-forest-mist text-forest border-forest/20",
+    ok: "bg-ok-mist text-ok border-ok/25",
+    warn: "bg-warn-mist text-warn border-warn/25",
+    stamp: "bg-stamp-mist text-stamp border-stamp/25",
+    gold: "bg-gold-mist text-gold border-gold/30",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-tight",
         tones[tone],
         className,
       )}

@@ -252,48 +252,48 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
       {/* Tarjetas de las 4 fuentes normativas resueltas para el año activo */}
       {!compact && (
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-          <div className="rounded-lg border border-line bg-surface p-3 space-y-1">
+          <div className="rounded-xl border border-line bg-surface p-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1">
                 <Scale className="size-3 text-forest" /> UVT {year}
               </span>
-              <span className="font-mono font-bold text-forest-deep">{formatCOP(c.uvt)}</span>
+              <span className="font-mono font-bold text-forest">{formatCOP(c.uvt)}</span>
             </div>
             <p className="text-[11px] text-ink-soft line-clamp-2" title={uvtAgMeta?.resolucion}>
               {uvtAgMeta?.resolucion ?? `Sin resolución registrada para ${year} (editable manualmente)`}
             </p>
           </div>
 
-          <div className="rounded-lg border border-line bg-surface p-3 space-y-1">
+          <div className="rounded-xl border border-line bg-surface p-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1">
                 <Percent className="size-3 text-forest" /> Comp. Inflacionario
               </span>
-              <span className="font-mono font-bold text-forest-deep">{compInf.percentage} %</span>
+              <span className="font-mono font-bold text-forest">{compInf.percentage} %</span>
             </div>
             <p className="text-[11px] text-ink-soft line-clamp-2" title={compInf.decree}>
               {compInf.decree}
             </p>
           </div>
 
-          <div className="rounded-lg border border-line bg-surface p-3 space-y-1">
+          <div className="rounded-xl border border-line bg-surface p-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1">
                 <FileText className="size-3 text-forest" /> Formulario 210
               </span>
-              <span className="font-mono text-[10px] font-bold text-emerald-700">DIAN</span>
+              <span className="font-mono text-[10px] font-bold text-ok">DIAN</span>
             </div>
             <p className="text-[11px] text-ink-soft line-clamp-2" title={form210.resolucion}>
               {form210.resolucion}
             </p>
           </div>
 
-          <div className="rounded-lg border border-line bg-surface p-3 space-y-1">
+          <div className="rounded-xl border border-line bg-surface p-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1">
                 <CalendarCheck2 className="size-3 text-forest" /> Calendario {filingYear}
               </span>
-              <span className="font-mono text-[10px] font-bold text-emerald-700">
+              <span className="font-mono text-[10px] font-bold text-ok">
                 {calInfo.official ? "Oficial" : "D. 2229"}
               </span>
             </div>
@@ -326,12 +326,12 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
       {/* Resultado de la corrida en vivo */}
       {syncResult && (
         <div
-          className={`rounded-lg border p-3 text-xs space-y-2 ${
+          className={`rounded-xl border p-3.5 text-xs space-y-2 ${
             !syncResult.ok
-              ? "border-red-200 bg-red-50/70 text-red-900"
+              ? "border-stamp/30 bg-stamp-mist text-stamp"
               : syncResult.changed
-                ? "border-emerald-300 bg-emerald-50/80 text-emerald-950"
-                : "border-line bg-bg/60 text-ink"
+                ? "border-ok/30 bg-ok-mist text-ok"
+                : "border-line bg-bg/70 text-ink"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">

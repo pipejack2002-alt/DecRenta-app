@@ -70,17 +70,24 @@ export function DeadlineLookup({
       {hit ? (
         <div
           className={cn(
-            "mt-4 rounded-lg px-4 py-4",
-            hit.regime !== "general" ? "bg-warn-mist" : "bg-forest-mist",
+            "mt-4 rounded-xl px-4 py-3.5 border",
+            hit.regime !== "general"
+              ? "bg-warn-mist border-warn/25"
+              : "bg-forest-mist border-forest/20",
           )}
         >
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={hit.regime !== "general" ? "warn" : "forest"}>
               {hit.regimeLabel ?? (hit.regime !== "general" ? "Plazo especial" : "Calendario general")}
             </Badge>
-            <span className="text-xs text-muted">Dígitos {hit.digits.join(" y ")} · su NIT termina en {hit.lastTwo}</span>
+            <span className="text-xs text-muted">
+              Dígitos <strong className="font-mono text-ink">{hit.digits.join(" y ")}</strong> · NIT termina en{" "}
+              <strong className="font-mono text-ink">{hit.lastTwo}</strong>
+            </span>
           </div>
-          <p className="mt-2 font-display text-3xl leading-none tracking-tight sm:text-4xl">{hit.date}</p>
+          <p className="mt-2 font-display text-2xl sm:text-3xl font-extrabold leading-none tracking-tight text-ink">
+            {hit.date}
+          </p>
           <p className="mt-2 text-sm text-ink-soft">
             {days === null
               ? null

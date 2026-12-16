@@ -150,15 +150,15 @@ export function ClientSwitcher() {
       {/* Botón en el Navbar */}
       <button
         onClick={() => setModalOpen(true)}
-        className="flex items-center gap-2 rounded-lg border border-line bg-surface/90 px-3 py-1.5 text-left text-xs transition-all hover:border-forest hover:bg-surface hover:shadow-sm focus:outline-none"
+        className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-line bg-surface/90 px-2 sm:px-3 py-1.5 text-left text-xs transition-all hover:border-forest hover:bg-surface hover:shadow-sm focus:outline-none min-w-0"
         title="Cambiar, editar o crear clientes y declaraciones (Gestor Multi-Cliente)"
       >
         <Users className="size-4 text-forest shrink-0" />
-        <div className="max-w-[130px] sm:max-w-[170px] truncate">
+        <div className="max-w-[118px] sm:max-w-[170px] truncate">
           <span className="block font-semibold leading-tight text-ink truncate">{activeProfile.name || currentName}</span>
           <span className="block text-[10px] text-muted truncate">NIT: {activeProfile.nit || currentNit}</span>
         </div>
-        <StatusPill status={activeProfile.status} />
+        <StatusPill status={activeProfile.status} className="hidden sm:inline-flex" />
         <ChevronDown className="size-3 text-muted shrink-0 ml-0.5" />
       </button>
 
@@ -361,9 +361,9 @@ export function ClientSwitcher() {
                                 setModalOpen(false);
                               }}
                               title={`Crear declaración AG ${p.year + 1} traspasando automáticamente anticipo, saldos a favor y patrimonio líquido`}
-                              className="gap-1 text-xs h-8 px-2.5 border-emerald-500/40 text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100 font-semibold"
+                              className="gap-1 text-xs h-8 px-2.5 border-forest/30 text-forest bg-forest-mist/70 hover:bg-forest-mist font-semibold"
                             >
-                              <Calendar className="size-3 text-emerald-600" />
+                              <Calendar className="size-3 text-forest" />
                               <span>Pasar a AG {p.year + 1}</span>
                             </Button>
 
@@ -410,7 +410,7 @@ export function ClientSwitcher() {
                                   ? "Eliminar este cliente definitivamente"
                                   : "Reiniciar datos a blanco"
                               }
-                              className="gap-1 text-xs h-8 px-2.5 text-red-600 hover:bg-red-50 hover:border-red-300"
+                              className="gap-1 text-xs h-8 px-2.5 text-stamp hover:bg-stamp-mist hover:border-stamp/35"
                             >
                               <Trash2 className="size-3.5" />
                               <span className="hidden sm:inline">
@@ -455,7 +455,7 @@ export function ClientSwitcher() {
               </div>
 
               {importError && (
-                <div className="mx-6 mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-xs flex items-center gap-2 border border-red-200">
+                <div className="mx-6 mb-4 p-3 bg-stamp-mist text-stamp rounded-lg text-xs flex items-center gap-2 border border-stamp/30">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>{importError}</span>
                 </div>
@@ -557,30 +557,31 @@ export function ClientSwitcher() {
   );
 }
 
-function StatusPill({ status }: { status?: ProfileStatus }) {
+function StatusPill({ status, className = "" }: { status?: ProfileStatus; className?: string }) {
+  const base = `inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide ${className}`;
   switch (status) {
     case "presentado":
       return (
-        <span className="flex items-center gap-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-800">
+        <span className={`${base} border-forest/25 bg-forest-mist text-forest`}>
           ✓ Presentado
         </span>
       );
     case "listo":
       return (
-        <span className="flex items-center gap-1 rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-semibold text-blue-800">
+        <span className={`${base} border-ok/25 bg-ok-mist text-ok`}>
           Listo
         </span>
       );
     case "revision":
       return (
-        <span className="flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
+        <span className={`${base} border-warn/25 bg-warn-mist text-warn`}>
           Revisión
         </span>
       );
     case "borrador":
     default:
       return (
-        <span className="flex items-center gap-1 rounded bg-stone-100 px-1.5 py-0.5 text-[9px] font-semibold text-stone-700">
+        <span className={`${base} border-line bg-bg-raised text-muted`}>
           Borrador
         </span>
       );

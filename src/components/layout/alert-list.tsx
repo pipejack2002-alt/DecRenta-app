@@ -1,3 +1,4 @@
+import { ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { TaxAlert } from "@/lib/tax/types";
 import { cn } from "@/lib/utils";
@@ -5,9 +6,12 @@ import { cn } from "@/lib/utils";
 export function AlertList({ alerts, compact }: { alerts: TaxAlert[]; compact?: boolean }) {
   if (!alerts.length) {
     return (
-      <p className="text-sm text-muted">
-        Sin alertas por ahora. A medida que llene casillas, Cedulario le dirá por qué un tope aplica o no.
-      </p>
+      <div className="flex items-center gap-2.5 rounded-2xl border border-ok/25 bg-ok-mist/60 px-4 py-3 text-sm text-ink-soft">
+        <ShieldCheck className="size-4.5 text-ok shrink-0" />
+        <span>
+          Sin alertas por ahora. A medida que diligencies tus casillas, DeclaraPro te indicará qué topes y beneficios aplican.
+        </span>
+      </div>
     );
   }
   return (
@@ -16,7 +20,7 @@ export function AlertList({ alerts, compact }: { alerts: TaxAlert[]; compact?: b
         <li
           key={a.id}
           className={cn(
-            "rounded-lg border px-3 py-3",
+            "rounded-xl border px-4 py-3.5",
             a.level === "ok" && "border-ok/20 bg-ok-mist",
             a.level === "warn" && "border-warn/20 bg-warn-mist",
             a.level === "block" && "border-stamp/25 bg-stamp-mist",

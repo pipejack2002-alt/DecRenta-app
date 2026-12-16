@@ -28,12 +28,12 @@ export function BeneficioAuditoriaCard() {
       <Card className="border-line">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className={`flex size-9 items-center justify-center rounded-lg ${
+            <div className={`flex size-9 items-center justify-center rounded-xl ${
               res.estado === "firme_6m"
-                ? "bg-emerald-100 text-emerald-800"
+                ? "bg-ok-mist text-ok"
                 : res.estado === "firme_12m"
-                ? "bg-blue-100 text-blue-800"
-                : "bg-stone-100 text-stone-800"
+                ? "bg-forest-mist text-forest"
+                : "bg-bg-raised text-muted"
             }`}>
               <ShieldCheck className="size-5" />
             </div>
@@ -73,7 +73,7 @@ export function BeneficioAuditoriaCard() {
           </div>
           <div>
             <span className="text-muted block text-[11px] mb-1">Incremento Fiscal</span>
-            <div className="p-2 rounded border border-line bg-bg/50 font-bold text-sm text-emerald-800">
+            <div className="p-2.5 rounded-xl border border-line bg-bg/60 font-mono font-bold text-sm text-ok tabular-nums">
               {res.incrementoPorcentaje > 0 ? `+${res.incrementoPorcentaje.toFixed(1)} %` : "0 %"}
             </div>
             <span className="text-[10px] text-muted mt-0.5 block">Base mínima 71 UVT: {formatCOP(res.baseMinima71UvtPesos)}</span>

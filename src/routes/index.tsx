@@ -1,51 +1,60 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  AlertTriangle,
   ArrowRight,
   Calculator,
+  CalendarDays,
   CheckCircle2,
   ChevronRight,
-  Download,
   FileCheck,
   FileSpreadsheet,
   FileStack,
-  FileText,
-  HelpCircle,
+  Info,
+  Landmark,
+  Layers,
   Lock,
   Play,
   Scale,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Users,
   Wallet,
   Zap,
-  TrendingUp,
-  AlertTriangle,
 } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { AlertList } from "@/components/layout/alert-list";
 import { DeadlineLookup } from "@/components/layout/deadline-lookup";
 import { UvtPanel } from "@/components/layout/uvt-panel";
 import { Badge } from "@/components/ui/badge";
-
-const ExogenaImportModal = lazy(() =>
-  import("@/components/layout/exogena-import-modal").then((m) => ({ default: m.ExogenaImportModal })),
-);
-const ClientChecklistModal = lazy(() =>
-  import("@/components/layout/client-checklist-modal").then((m) => ({ default: m.ClientChecklistModal })),
-);
-const GeminiAsistenteModal = lazy(() =>
-  import("@/components/layout/gemini-asistente-modal").then((m) => ({ default: m.GeminiAsistenteModal })),
-);
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { MetricCard } from "@/components/ui/metric-card";
 import { auditExpediente, findingsSummary } from "@/lib/docs/audit";
 import { useAppStore, useComputed } from "@/lib/store";
-import { deadlineForNit, daysUntil, getCalendarInfo, isZonaSismo1226 } from "@/lib/tax/calendar";
+import { getCalendarInfo } from "@/lib/tax/calendar";
 import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
 import { getFormulario210Meta } from "@/lib/tax/dian-registry";
-import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
+import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { uvtEntry, uvtFromPesos } from "@/lib/tax/uvt";
+
+const ExogenaImportModal = lazy(() =>
+  import("@/components/layout/exogena-import-modal").then((m) => ({
+    default: m.ExogenaImportModal,
+  })),
+);
+const ClientChecklistModal = lazy(() =>
+  import("@/components/layout/client-checklist-modal").then((m) => ({
+    default: m.ClientChecklistModal,
+  })),
+);
+const GeminiAsistenteModal = lazy(() =>
+  import("@/components/layout/gemini-asistente-modal").then((m) => ({
+    default: m.GeminiAsistenteModal,
+  })),
+);
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -59,40 +68,31 @@ function Home() {
   const [exogenaOpen, setExogenaOpen] = useState(false);
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [geminiOpen, setGeminiOpen] = useState(false);
-  
-  // Mini simulador rápido de topes en el front
-  const [simPatrimonio, setSimPatrimonio] = useState<number>(180000000);
-  const [simIngresos, setSimIngresos] = useState<number>(55000000);
-  const [simCompras, setSimCompras] = useState<number>(30000000);
+
+  const [simPatrimonio, setSimPatrimonio] = useState<number>(180_000_000);
+  const [simIngresos, setSimIngresos] = useState<number>(55_000_000);
+  const [simCompras, setSimCompras] = useState<number>(30_000_000);
 
   const d = useAppStore((s) => s.declaration);
   const docs = useAppStore((s) => s.docs);
   const loadExample = useAppStore((s) => s.loadExample);
-  const loadAndresBernal = useAppStore((s) => s.loadAndresBernal);
   const reset = useAppStore((s) => s.reset);
   const computed = useComputed();
   const findings = auditExpediente(d, computed, docs);
   const sum = findingsSummary(findings);
+
   const calInfo = getCalendarInfo(computed.filingYear);
   const form210Meta = getFormulario210Meta(d.year);
   const compInf = getComponenteInflacionario(d.year);
   const uvtAgMeta = uvtEntry(d.year);
   const uvtFilingMeta = uvtEntry(computed.filingYear);
-  const zona =
-    calInfo.specialRegimes.some((r) => r.id === "decreto-1226") &&
-    isZonaSismo1226(d.identity.dirSeccional, d.identity.zonaSismo1226);
-  const dl = deadlineForNit(d.identity.nit, {
-    zonaSismo1226: zona,
-    seccional: d.identity.dirSeccional,
-    filingYear: computed.filingYear,
-  });
-  const days = dl ? daysUntil(dl.iso) : null;
-  const name = [d.identity.primerNombre, d.identity.primerApellido].filter(Boolean).join(" ") || "Cliente Principal";
+  const name =
+    [d.identity.primerNombre, d.identity.primerApellido].filter(Boolean).join(" ") ||
+    "Cliente Principal";
 
-  // Evaluación rápida de simulador
   const uvtVal = computed.uvt;
-  const topePatrimonio = 4500 * uvtVal; // $224.095.500
-  const topeIngresos = 1400 * uvtVal; // $69.718.600
+  const topePatrimonio = 4500 * uvtVal;
+  const topeIngresos = 1400 * uvtVal;
   const topeCompras = 1400 * uvtVal;
 
   const simObligado =
@@ -100,9 +100,12 @@ function Home() {
     simIngresos >= topeIngresos ||
     simCompras >= topeCompras;
 
+  const patPct = Math.min(100, Math.round((simPatrimonio / Math.max(topePatrimonio, 1)) * 100));
+  const ingPct = Math.min(100, Math.round((simIngresos / Math.max(topeIngresos, 1)) * 100));
+  const comPct = Math.min(100, Math.round((simCompras / Math.max(topeCompras, 1)) * 100));
+
   return (
-    <div className="space-y-10">
-      {/* Modales de Acciones Rápidas (cargados bajo demanda) */}
+    <div className="space-y-8">
       <Suspense fallback={null}>
         {exogenaOpen ? (
           <ExogenaImportModal isOpen={exogenaOpen} onClose={() => setExogenaOpen(false)} />
@@ -115,560 +118,608 @@ function Home() {
         ) : null}
       </Suspense>
 
-      {/* ========================================================================= */}
-      {/* 1. HERO COMERCIAL DE ALTA CONVERSIÓN & CAPTACIÓN */}
-      {/* ========================================================================= */}
-      <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-[#064E3B] via-[#0F4F47] to-[#042F2E] p-6 text-white shadow-2xl sm:p-10 border border-emerald-500/20">
-        {/* Luces y brillos ambientales de fondo */}
-        <div className="absolute -right-24 -top-24 size-96 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
-        <div className="absolute -left-20 -bottom-20 size-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-          {/* Columna Izquierda: Propuesta de Valor y CTAs */}
-          <div className="space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-950/80 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 border border-emerald-500/30 backdrop-blur-md shadow-inner">
-              <span className="flex size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>DIAN AG {d.year} · UVT {formatCOP(computed.uvt)}</span>
-              <span className="text-amber-300">★ Multianual · Bot DIAN</span>
-            </div>
-
-            <h1 className="font-display text-3xl font-extrabold leading-[1.12] sm:text-5xl text-white tracking-tight">
-              Liquida la Renta Persona Natural con{" "}
-              <span className="bg-linear-to-r from-amber-200 via-amber-400 to-yellow-300 bg-clip-text text-transparent">
-                Precisión Blindada
-              </span>
-            </h1>
-
-            <p className="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-              La plataforma colombiana más completa para contadores y declarantes. Importa la <strong>Exógena en Excel</strong> en 1 clic, calcula rentas exentas con los nuevos topes de la Ley 2277 y genera el <strong>Formulario 210, Excel DIAN y XML Muisca</strong> listo para radicar.
-            </p>
-
-            {/* CTAs Comerciales de Acción Inmediata */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Button
-                asChild
-                size="lg"
-                className="bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold shadow-lg shadow-emerald-950/50 hover:shadow-emerald-500/25 border border-emerald-400/30 hover-lift gap-2 text-sm sm:text-base px-6 h-12"
-              >
-                <Link to="/declaracion">
-                  <Zap className="size-5 text-amber-300" />
-                  <span>Iniciar Declaración Ahora</span>
-                  <ArrowRight className="size-4 ml-1" />
-                </Link>
-              </Button>
-
-              <Button
-                onClick={() => setExogenaOpen(true)}
-                size="lg"
-                variant="outline"
-                className="border-emerald-400/40 bg-emerald-900/40 text-emerald-100 hover:bg-emerald-800/60 hover:text-white font-semibold backdrop-blur-sm gap-2 h-12"
-              >
-                <FileSpreadsheet className="size-4 text-emerald-300" />
-                <span>Importar Exógena (Excel)</span>
-              </Button>
-
-              <Button
-                onClick={loadExample}
-                variant="ghost"
-                size="sm"
-                className="text-emerald-200/90 hover:text-white hover:bg-emerald-900/50 gap-1.5 text-xs font-medium"
-                title="Cargar una declaración de prueba para ver el sistema en acción"
-              >
-                <Play className="size-3.5 text-amber-300 fill-amber-300" />
-                <span>Cargar caso de ejemplo</span>
-              </Button>
-
-              <Button
-                onClick={() => setChecklistOpen(true)}
-                variant="ghost"
-                size="sm"
-                className="text-emerald-200/90 hover:text-white hover:bg-emerald-900/50 gap-1.5 text-xs font-medium"
-              >
-                <FileCheck className="size-3.5 text-emerald-300" />
-                <span>Checklist de Documentos</span>
-              </Button>
-            </div>
-
-            {/* Micro-puntos de confianza */}
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-emerald-800/60 text-[11px] text-emerald-200/80">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-emerald-400 shrink-0" />
-                <span>100% Confidencial</span>
+      {/* =========================================================================
+          1. HERO EDITORIAL FINTECH
+         ========================================================================= */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-hero text-white shadow-(--shadow-emerald) border border-white/10">
+        <div className="bg-grid-subtle p-6 sm:p-8 lg:p-10">
+          <div className="grid gap-8 lg:grid-cols-[1.18fr_0.82fr] lg:items-center">
+            {/* Columna Izquierda */}
+            <div className="space-y-5">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 backdrop-blur-md">
+                <span className="size-2 rounded-full bg-emerald-400" />
+                <span className="font-mono">
+                  AG {d.year} · UVT {formatCOP(computed.uvt)}
+                </span>
+                <span className="text-white/30">|</span>
+                <span className="text-amber-300">Multianual · Bot DIAN</span>
               </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-amber-400 shrink-0" />
-                <span>Límite 1.340 UVT Auto</span>
+
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold leading-[1.08] tracking-tight text-white">
+                Tu Declaración de Renta 210,{" "}
+                <span className="text-gradient-gold">clara, guiada y blindada</span> ante la DIAN.
+              </h1>
+
+              <p className="max-w-xl text-sm sm:text-base leading-relaxed text-emerald-50/85">
+                Importa la <strong className="text-white">Exógena en Excel</strong> en segundos, depura tus cédulas automáticamente con los topes de la Ley 2277 y genera el{" "}
+                <strong className="text-white">Formulario 210 oficial en PDF, Excel y XML Muisca</strong> para cualquier año gravable.
+              </p>
+
+              {/* Acciones Principales */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <Button
+                  asChild
+                  size="lg"
+                  className="bg-white text-[#07332b] hover:bg-emerald-50 font-bold shadow-lg gap-2 px-5"
+                >
+                  <Link to="/declaracion">
+                    <Zap className="size-4 text-[#0c4a3e]" />
+                    <span>Iniciar Declaración</span>
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+
+                <Button
+                  onClick={() => setExogenaOpen(true)}
+                  size="lg"
+                  variant="outline"
+                  className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white backdrop-blur-sm gap-2"
+                >
+                  <FileSpreadsheet className="size-4 text-emerald-300" />
+                  <span>Importar Exógena</span>
+                </Button>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="size-4 text-teal-300 shrink-0" />
-                <span>Asistente IA Gemini</span>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-white/12 text-xs text-emerald-100/80">
+                <button
+                  type="button"
+                  onClick={loadExample}
+                  className="inline-flex items-center gap-1.5 font-semibold text-amber-200 hover:text-amber-100 transition-colors"
+                >
+                  <Play className="size-3.5 fill-current" />
+                  Cargar caso de ejemplo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChecklistOpen(true)}
+                  className="inline-flex items-center gap-1.5 font-semibold text-emerald-100 hover:text-white transition-colors"
+                >
+                  <FileCheck className="size-3.5 text-emerald-300" />
+                  Checklist de documentos
+                </button>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="size-3.5 text-emerald-300" />
+                  100 % privado en tu dispositivo
+                </span>
               </div>
             </div>
-          </div>
 
-          {/* Columna Derecha: Widget Interactivo de Plazo y Estado */}
-          <div className="space-y-4">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/60 p-5 backdrop-blur-md shadow-xl">
-              <div className="flex items-center justify-between gap-2 border-b border-emerald-800/60 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-800/80 text-emerald-300">
-                    📅
-                  </span>
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                      Calendario DIAN {computed.filingYear}
-                    </h3>
-                    <p className="text-[11px] text-emerald-200/70">
-                      Presentación AG {d.year} · Personas Naturales
-                    </p>
+            {/* Columna Derecha: Vencimiento + Resumen del Expediente */}
+            <div className="space-y-3.5">
+              <div className="rounded-2xl border border-white/15 bg-black/25 p-4 sm:p-5 backdrop-blur-md">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-8 items-center justify-center rounded-xl bg-white/12 text-emerald-200">
+                      <CalendarDays className="size-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">
+                        Calendario DIAN {computed.filingYear}
+                      </p>
+                      <p className="text-[11px] text-emerald-100/70">
+                        Presentación AG {d.year} · Personas Naturales
+                      </p>
+                    </div>
                   </div>
+                  <Link
+                    to="/calendario"
+                    className="text-xs font-semibold text-amber-300 hover:text-amber-200 hover:underline shrink-0"
+                  >
+                    Ver tabla →
+                  </Link>
                 </div>
-                <Link
-                  to="/calendario"
-                  className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 hover:underline"
-                >
-                  Ver tabla →
-                </Link>
+
+                <div className="pt-3 text-ink">
+                  <DeadlineLookup compact />
+                </div>
               </div>
 
-              <div className="pt-3">
-                <DeadlineLookup />
-              </div>
-            </div>
-
-            {/* Tarjeta de Resumen Rápido del Expediente Actual */}
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-900/30 p-4 backdrop-blur-sm flex items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-300">
-                  Expediente Activo
-                </span>
-                <p className="font-display text-sm font-bold text-white truncate max-w-[180px]">
-                  {name}
-                </p>
-                <p className="text-[10px] text-emerald-200/70">
-                  NIT: {d.identity.nit || "Sin registrar"}
-                </p>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-amber-300">
-                  {computed.saldoPagar > 0 ? "Saldo a Pagar" : computed.saldoFavor > 0 ? "Saldo a Favor" : "Impuesto a Cargo"}
-                </span>
-                <p className="font-display text-base font-extrabold text-white">
-                  {formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
-                </p>
-                <Link
-                  to="/declaracion"
-                  className="text-[11px] font-semibold text-emerald-300 hover:underline inline-flex items-center gap-1"
-                >
-                  Continuar <ChevronRight className="size-3" />
-                </Link>
+              <div className="rounded-2xl border border-white/15 bg-white/8 px-4 py-3.5 backdrop-blur-sm flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] uppercase font-bold tracking-[0.16em] text-emerald-200/80">
+                    Expediente Activo
+                  </span>
+                  <p className="font-display text-sm font-bold text-white truncate">{name}</p>
+                  <p className="font-mono text-[11px] text-emerald-100/70">
+                    NIT: {d.identity.nit || "Sin registrar"}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-amber-300">
+                    {computed.saldoPagar > 0
+                      ? "Saldo a Pagar"
+                      : computed.saldoFavor > 0
+                        ? "Saldo a Favor"
+                        : "Impuesto a Cargo"}
+                  </span>
+                  <p className="font-mono text-base font-bold tabular-nums text-white">
+                    {formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
+                  </p>
+                  <Link
+                    to="/declaracion"
+                    className="text-[11px] font-semibold text-emerald-200 hover:text-white inline-flex items-center gap-0.5"
+                  >
+                    Continuar <ChevronRight className="size-3" />
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 2. SIMULADOR INTERACTIVO RÁPIDO ("¿ESTOY OBLIGADO A DECLARAR?") */}
-      {/* ========================================================================= */}
-      <section className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+      {/* =========================================================================
+          2. INDICADORES FINANCIEROS EN VIVO (KPI BENTO)
+         ========================================================================= */}
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard
+          label="Patrimonio Líquido"
+          value={formatCOP(computed.casillas[31] ?? 0)}
+          hint={formatUvt(uvtFromPesos(computed.casillas[31] ?? 0, d.year, d.uvtOverrides))}
+          casilla="c. 31"
+          icon={Landmark}
+        />
+        <MetricCard
+          label="Renta Gravable"
+          value={formatCOP(computed.rentaLiquidaGravable)}
+          hint={CASILLA_LABELS[97]}
+          casilla="c. 97"
+          icon={Layers}
+        />
+        <MetricCard
+          label="Impuesto Neto"
+          value={formatCOP(computed.impuestoNeto)}
+          hint={`Art. 241 E.T. · UVT AG ${d.year}`}
+          casilla="c. 126"
+          icon={TrendingUp}
+        />
+        <MetricCard
+          label={
+            computed.saldoPagar > 0
+              ? "Saldo a Pagar"
+              : computed.saldoFavor > 0
+                ? "Saldo a Favor"
+                : "Impuesto a Cargo"
+          }
+          value={formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
+          hint={
+            computed.saldoPagar > 0
+              ? "Valor neto a pagar en Formulario 490"
+              : computed.saldoFavor > 0
+                ? "Disponible para imputar o solicitar devolución"
+                : "Sin saldo pendiente por pagar"
+          }
+          casilla={
+            computed.saldoPagar > 0 ? "c. 136" : computed.saldoFavor > 0 ? "c. 137" : "c. 129"
+          }
+          icon={Wallet}
+          tone={computed.saldoPagar > 0 ? "stamp" : computed.saldoFavor > 0 ? "ok" : "forest"}
+        />
+      </section>
+
+      {/* Guía explicativa para quienes declaran por primera vez o buscan claridad */}
+      <GuideBox
+        title="¿Cómo funciona la Declaración de Renta en Colombia? (Explicación en 30 segundos)"
+        summary="Entiende en lenguaje claro qué revisa la DIAN, por qué declarar no siempre es pagar y cómo usar DeclaraPro."
+        citation="Arts. 26, 206, 241, 336, 592 y 594-3 del Estatuto Tributario · Ley 2277 de 2022"
+        points={[
+          {
+            label: "1. Declarar no siempre significa pagar",
+            detail:
+              "Si superas uno de los 5 topes de ley debes presentar el Formulario 210, pero tus deducciones, rentas exentas y retenciones ya pagadas pueden dejar tu saldo en $ 0 o incluso a favor.",
+          },
+          {
+            label: "2. ¿Qué entra al límite del 40 % / 1.340 UVT?",
+            detail:
+              "Intereses de vivienda, medicina prepagada, 50 % del 4x1000, cuentas AFC y el 25 % exento laboral se suman hasta el tope. Los dependientes (72 UVT c/u) y el 1 % de factura electrónica van por fuera.",
+          },
+          {
+            label: "3. Multianual y siempre actualizada",
+            detail:
+              "Puedes guardar expedientes de 2024, 2025, 2030 o cualquier año futuro. El Bot DIAN sincroniza calendarios, UVT y Formulario 210 automáticamente.",
+          },
+        ]}
+      />
+
+      {/* =========================================================================
+          3. SIMULADOR EXPRÉS "¿DEBES DECLARAR RENTA?"
+         ========================================================================= */}
+      <section className="rounded-2xl bg-surface p-5 sm:p-6 shadow-(--shadow-raise) space-y-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-line pb-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
-              <Calculator className="size-3.5" />
+          <div className="space-y-1">
+            <Badge tone="forest">
+              <Calculator className="size-3" />
               Simulador Exprés en Vivo
-            </div>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+            </Badge>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
               ¿Debes declarar renta por el Año Gravable {d.year}?
             </h2>
-            <p className="text-xs text-muted">
-              Mueve los valores para saber al instante si superas los topes de ley (Arts. 592 y 594-3 del Estatuto Tributario con UVT oficial).
+            <p className="text-xs sm:text-sm text-muted">
+              Desliza tus cifras aproximadas para verificar al instante los topes legales con la UVT de {d.year} ({formatCOP(uvtVal)}).
             </p>
           </div>
 
-          <div className="shrink-0">
-            <div className={`px-4 py-3 rounded-xl border flex items-center gap-3 transition-all ${
+          <div
+            className={`shrink-0 rounded-2xl border px-4 py-3 flex items-center gap-3 transition-colors ${
               simObligado
-                ? "bg-amber-50 border-amber-300 text-amber-900"
-                : "bg-emerald-50 border-emerald-300 text-emerald-900"
-            }`}>
-              <span className="text-2xl">{simObligado ? "⚠️" : "✅"}</span>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider">
-                  {simObligado ? "Estás Obligado a Declarar" : "No obligado por estos topes"}
-                </p>
-                <p className="text-[11px] opacity-80">
-                  {simObligado
-                    ? "Superas al menos 1 umbral de la DIAN"
-                    : "Tus cifras están por debajo de los topes"}
-                </p>
+                ? "bg-warn-mist border-warn/30 text-warn"
+                : "bg-ok-mist border-ok/30 text-ok"
+            }`}
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface/80">
+              {simObligado ? (
+                <AlertTriangle className="size-5" />
+              ) : (
+                <CheckCircle2 className="size-5" />
+              )}
+            </span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider">
+                {simObligado ? "Estás obligado a declarar" : "No obligado por estos topes"}
+              </p>
+              <p className="text-[11px] opacity-85">
+                {simObligado
+                  ? "Superas al menos 1 umbral legal DIAN"
+                  : "Tus cifras están debajo de los umbrales"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              label: "Patrimonio Bruto (Bienes)",
+              value: simPatrimonio,
+              setValue: setSimPatrimonio,
+              max: 500_000_000,
+              step: 5_000_000,
+              tope: topePatrimonio,
+              uvtLabel: "4.500 UVT",
+              pct: patPct,
+              exceeded: simPatrimonio >= topePatrimonio,
+            },
+            {
+              label: "Ingresos Brutos Anuales",
+              value: simIngresos,
+              setValue: setSimIngresos,
+              max: 200_000_000,
+              step: 2_000_000,
+              tope: topeIngresos,
+              uvtLabel: "1.400 UVT",
+              pct: ingPct,
+              exceeded: simIngresos >= topeIngresos,
+            },
+            {
+              label: "Compras / Consignaciones",
+              value: simCompras,
+              setValue: setSimCompras,
+              max: 200_000_000,
+              step: 2_000_000,
+              tope: topeCompras,
+              uvtLabel: "1.400 UVT",
+              pct: comPct,
+              exceeded: simCompras >= topeCompras,
+            },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="rounded-xl border border-line bg-bg/60 p-4 space-y-2.5"
+            >
+              <div className="flex justify-between items-baseline gap-2 text-xs">
+                <span className="font-semibold text-ink">{item.label}</span>
+                <span className="font-mono font-bold tabular-nums text-forest">
+                  {formatCOP(item.value)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max={item.max}
+                step={item.step}
+                value={item.value}
+                onChange={(e) => item.setValue(Number(e.target.value))}
+                aria-label={item.label}
+                className="w-full cursor-pointer"
+              />
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-raised">
+                <div
+                  className={`h-full rounded-full transition-[width] duration-150 ${
+                    item.exceeded ? "bg-warn" : "bg-ok"
+                  }`}
+                  style={{ width: `${item.pct}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[11px] text-muted">
+                <span>
+                  Tope: {formatCOP(item.tope)} ({item.uvtLabel})
+                </span>
+                <span className={item.exceeded ? "text-warn font-bold" : "text-ok font-semibold"}>
+                  {item.exceeded ? "Supera tope" : "Bajo el tope"}
+                </span>
               </div>
             </div>
-          </div>
+          ))}
         </div>
 
-        {/* Sliders / Entradas del simulador */}
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {/* Patrimonio Bruto */}
-          <div className="space-y-2 rounded-xl bg-bg/50 p-4 border border-line/60">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink">Patrimonio Bruto (Bienes)</span>
-              <span className="font-mono text-emerald-800 font-bold">{formatCOP(simPatrimonio)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="500000000"
-              step="5000000"
-              value={simPatrimonio}
-              onChange={(e) => setSimPatrimonio(Number(e.target.value))}
-              className="w-full accent-emerald-700 cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-muted">
-              <span>Tope: {formatCOP(topePatrimonio)} (4.500 UVT)</span>
-              <span className={simPatrimonio >= topePatrimonio ? "text-amber-600 font-bold" : "text-emerald-700"}>
-                {simPatrimonio >= topePatrimonio ? "¡Supera tope!" : "Bajo el tope"}
-              </span>
-            </div>
-          </div>
-
-          {/* Ingresos Brutos */}
-          <div className="space-y-2 rounded-xl bg-bg/50 p-4 border border-line/60">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink">Ingresos Brutos Anuales</span>
-              <span className="font-mono text-emerald-800 font-bold">{formatCOP(simIngresos)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="200000000"
-              step="2000000"
-              value={simIngresos}
-              onChange={(e) => setSimIngresos(Number(e.target.value))}
-              className="w-full accent-emerald-700 cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-muted">
-              <span>Tope: {formatCOP(topeIngresos)} (1.400 UVT)</span>
-              <span className={simIngresos >= topeIngresos ? "text-amber-600 font-bold" : "text-emerald-700"}>
-                {simIngresos >= topeIngresos ? "¡Supera tope!" : "Bajo el tope"}
-              </span>
-            </div>
-          </div>
-
-          {/* Compras / Consumos */}
-          <div className="space-y-2 rounded-xl bg-bg/50 p-4 border border-line/60">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-semibold text-ink">Compras / Consignaciones</span>
-              <span className="font-mono text-emerald-800 font-bold">{formatCOP(simCompras)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="200000000"
-              step="2000000"
-              value={simCompras}
-              onChange={(e) => setSimCompras(Number(e.target.value))}
-              className="w-full accent-emerald-700 cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-muted">
-              <span>Tope: {formatCOP(topeCompras)} (1.400 UVT)</span>
-              <span className={simCompras >= topeCompras ? "text-amber-600 font-bold" : "text-emerald-700"}>
-                {simCompras >= topeCompras ? "¡Supera tope!" : "Bajo el tope"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted border-t border-line/60 pt-3">
-          <span>
-            💡 ¿Necesitas el informe detallado con los 5 topes oficiales?
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <Info className="size-4 text-forest shrink-0" />
+            ¿Necesitas verificar los 5 topes oficiales (incluyendo tarjeta de crédito y compras totales)?
           </span>
-          <Button asChild size="sm" variant="outline" className="gap-1 text-xs">
+          <Button asChild size="sm" variant="outline">
             <Link to="/topes">
-              Ver Diagnóstico Completo de Topes <ArrowRight className="size-3.5" />
+              Diagnóstico Completo de Topes <ArrowRight className="size-3.5" />
             </Link>
           </Button>
         </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 3. FLUJO INTERACTIVO EN 4 PASOS (EL EMBUDO TRIBUTARIO) */}
-      {/* ========================================================================= */}
+      {/* =========================================================================
+          4. FLUJO GUIADO EN 4 ETAPAS CLARAS
+         ========================================================================= */}
       <section className="space-y-4">
-        <div>
-          <h2 className="font-display text-2xl font-bold text-ink">
-            Flujo Guiado de Liquidación
-          </h2>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-forest">
+              Paso a paso sin enredos
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
+              Ruta Guiada de Liquidación
+            </h2>
+          </div>
           <p className="text-xs text-muted">
-            Todo lo que necesitas para culminar tu declaración de forma segura y sin errores.
+            Sigue este orden para preparar tu Formulario 210 con respaldo documental.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Paso 1 */}
-          <Link to="/documentos" className="group">
-            <Card className="h-full border border-line bg-surface hover:border-emerald-500/50 hover:shadow-md transition-all duration-200">
-              <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">
-                  01
-                </span>
-                <Badge tone="ok">Exógena & Docs</Badge>
-              </div>
-              <h3 className="mt-3 font-display text-base font-bold group-hover:text-emerald-700 transition-colors">
-                Carga de Información
-              </h3>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
-                Sube el Excel de Exógena DIAN y certificados bancarios. El sistema extrae y clasifica automáticamente.
-              </p>
-              <div className="mt-4 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Cargar archivos →
-              </div>
-            </Card>
-          </Link>
-
-          {/* Paso 2 */}
-          <Link to="/declaracion" className="group">
-            <Card className="h-full border border-line bg-surface hover:border-emerald-500/50 hover:shadow-md transition-all duration-200">
-              <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">
-                  02
-                </span>
-                <Badge tone="neutral">Formulario 210</Badge>
-              </div>
-              <h3 className="mt-3 font-display text-base font-bold group-hover:text-emerald-700 transition-colors">
-                Captura y Cédulas
-              </h3>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
-                Diligencia rentas de trabajo, honorarios, capital, dividendos y ganancias ocasionales con validación instantánea.
-              </p>
-              <div className="mt-4 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Diligenciar casillas →
-              </div>
-            </Card>
-          </Link>
-
-          {/* Paso 3 */}
-          <Link to="/cedulas" className="group">
-            <Card className="h-full border border-line bg-surface hover:border-emerald-500/50 hover:shadow-md transition-all duration-200">
-              <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">
-                  03
-                </span>
-                <Badge tone="warn">Depuración Ley 2277</Badge>
-              </div>
-              <h3 className="mt-3 font-display text-base font-bold group-hover:text-emerald-700 transition-colors">
-                Exenciones y Límites
-              </h3>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
-                Aplica la exención del 25%, dependientes económicos (hasta 4 de 72 UVT), medicina prepagada y tope del 40%.
-              </p>
-              <div className="mt-4 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Ver depuración cedular →
-              </div>
-            </Card>
-          </Link>
-
-          {/* Paso 4 */}
-          <Link to="/formulario" className="group">
-            <Card className="h-full border border-line bg-surface hover:border-emerald-500/50 hover:shadow-md transition-all duration-200">
-              <div className="flex items-center justify-between">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">
-                  04
-                </span>
-                <Badge tone="stamp">Radicación</Badge>
-              </div>
-              <h3 className="mt-3 font-display text-base font-bold group-hover:text-emerald-700 transition-colors">
-                Descarga Oficial DIAN
-              </h3>
-              <p className="mt-1 text-xs text-muted leading-relaxed">
-                Exporta el Excel DIAN 210, XML Muisca, PDF del Formulario y el Informe Ejecutivo listo para enviar al cliente.
-              </p>
-              <div className="mt-4 text-[11px] font-semibold text-emerald-700 flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                Generar descargables →
-              </div>
-            </Card>
-          </Link>
+          {[
+            {
+              step: "01",
+              to: "/documentos",
+              badge: "Exógena & Docs",
+              tone: "ok" as const,
+              title: "Carga de Soportes",
+              desc: "Sube el Excel de Exógena DIAN o certificados. El motor clasifica ingresos, cuentas, deudas y retenciones.",
+              cta: "Cargar archivos",
+            },
+            {
+              step: "02",
+              to: "/declaracion",
+              badge: "Formulario 210",
+              tone: "forest" as const,
+              title: "Captura y Cédulas",
+              desc: "Diligencia patrimonio, trabajo, honorarios, capital, dividendos y ganancias ocasionales con ayudas por casilla.",
+              cta: "Diligenciar casillas",
+            },
+            {
+              step: "03",
+              to: "/cedulas",
+              badge: "Ley 2277",
+              tone: "gold" as const,
+              title: "Exenciones y Límites",
+              desc: "Visualiza la depuración del 25 % laboral, dependientes (72 UVT), 1 % FE y el tope del 40 % / 1.340 UVT.",
+              cta: "Ver depuración",
+            },
+            {
+              step: "04",
+              to: "/formulario",
+              badge: "Radicación",
+              tone: "stamp" as const,
+              title: "Descarga Oficial DIAN",
+              desc: "Exporta tu PDF oficial 210, Excel formulado, XML Muisca e Informe Ejecutivo listo para entregar.",
+              cta: "Generar descargables",
+            },
+          ].map((card) => (
+            <Link key={card.step} to={card.to} className="group block">
+              <Card className="h-full hover-lift flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex size-8 items-center justify-center rounded-xl bg-forest-mist font-mono text-xs font-bold text-forest">
+                      {card.step}
+                    </span>
+                    <Badge tone={card.tone}>{card.badge}</Badge>
+                  </div>
+                  <h3 className="mt-3.5 font-display text-base font-bold text-ink group-hover:text-forest transition-colors">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs text-muted leading-relaxed">{card.desc}</p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-line/60 text-xs font-semibold text-forest inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span>{card.cta}</span>
+                  <ArrowRight className="size-3.5" />
+                </div>
+              </Card>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 4. PANEL UVT OFICIAL Y ESTADÍSTICAS DEL EXPEDIENTE */}
-      {/* ========================================================================= */}
+      {/* =========================================================================
+          5. PANEL UVT MULTIANUAL & BOT NORMATIVO DIAN
+         ========================================================================= */}
       <UvtPanel />
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        <Stat
-          label="Patrimonio líquido"
-          value={formatCOP(computed.casillas[31] ?? 0)}
-          hint={formatUvt(uvtFromPesos(computed.casillas[31] ?? 0, d.year, d.uvtOverrides))}
-        />
-        <Stat
-          label="Renta líquida gravable"
-          value={formatCOP(computed.rentaLiquidaGravable)}
-          hint={`Casilla 97 · ${CASILLA_LABELS[97]}`}
-        />
-        <Stat
-          label={computed.saldoPagar > 0 ? "Saldo a pagar" : computed.saldoFavor > 0 ? "Saldo a favor" : "Impuesto a cargo"}
-          value={formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
-          hint={computed.saldoPagar > 0 ? "Casilla 136" : computed.saldoFavor > 0 ? "Casilla 137" : "Casilla 129"}
-        />
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 5. AUDITORÍA PREVENTIVA Y CENTRO DE EXPEDIENTE */}
-      {/* ========================================================================= */}
-      <section className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-        <Card>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Expediente de {name}</CardTitle>
-              <CardHint>
-                {computed.obligado
-                  ? `Obligado a declarar por AG ${d.year} (Supera topes del Estatuto Tributario).`
-                  : "Con los datos actuales no se activa un tope de obligación. Puede declarar de forma voluntaria."}
-              </CardHint>
+      {/* =========================================================================
+          6. EXPEDIENTE ACTIVO + ESPECIALISTA IA GEMINI
+         ========================================================================= */}
+      <section className="grid gap-4 lg:grid-cols-[1.18fr_0.82fr]">
+        <Card className="flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle>Expediente de {name}</CardTitle>
+                <CardHint>
+                  {computed.obligado
+                    ? `Obligado a declarar por AG ${d.year} al cruzar al menos un tope legal.`
+                    : "Con los datos actuales no se cruza ningún tope de obligación. Puedes declarar voluntariamente."}
+                </CardHint>
+              </div>
+              <Badge tone={computed.obligado ? "stamp" : "ok"}>
+                {computed.obligado ? "Obligado" : "Revise topes"}
+              </Badge>
             </div>
-            <Badge tone={computed.obligado ? "stamp" : "ok"}>
-              {computed.obligado ? "Obligado" : "Revise topes"}
-            </Badge>
+            <ul className="mt-4 space-y-2 text-sm text-ink-soft">
+              {(computed.razonesObligado.length
+                ? computed.razonesObligado
+                : [
+                    "Ingresos, patrimonio, consignaciones, compras y consumos con tarjeta aún no cruzan un umbral legal.",
+                  ]
+              ).map((r) => (
+                <li
+                  key={r}
+                  className="rounded-lg bg-bg/70 px-3 py-2 text-xs border-l-2 border-forest"
+                >
+                  {r}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-4 space-y-2 text-sm text-ink-soft">
-            {computed.razonesObligado.length
-              ? computed.razonesObligado.map((r) => (
-                  <li key={r} className="border-l-2 border-emerald-600 pl-3">
-                    {r}
-                  </li>
-                ))
-              : [
-                  "Ingresos, patrimonio, consignaciones, compras y consumos con tarjeta aún no cruzan un umbral legal.",
-                ].map((r) => (
-                  <li key={r} className="border-l-2 border-line pl-3">
-                    {r}
-                  </li>
-                ))}
-          </ul>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button asChild size="sm" className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-line/70">
+            <Button asChild size="sm">
               <Link to="/declaracion">Continuar declaración</Link>
             </Button>
             <Button asChild size="sm" variant="secondary">
               <Link to="/documentos">
-                <FileStack /> {sum.block + sum.warn > 0 ? `${sum.block + sum.warn} en el expediente` : "Soportes"}
+                <FileStack className="size-3.5" />
+                {sum.block + sum.warn > 0 ? `${sum.block + sum.warn} hallazgos` : "Soportes"}
               </Link>
             </Button>
             <Button size="sm" variant="ghost" onClick={reset}>
-              Borrar datos
+              Limpiar expediente
             </Button>
           </div>
         </Card>
 
-        {/* Asistente IA Gemini & Herramientas */}
-        <Card className="bg-linear-to-br from-emerald-950/5 to-teal-900/10 border-emerald-500/20 flex flex-col justify-between">
+        <Card className="bg-gradient-emerald-card border border-forest/20 flex flex-col justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-emerald-800">
-              <Sparkles className="size-5 text-amber-500 animate-spin" style={{ animationDuration: '6s' }} />
-              <CardTitle className="text-lg">Copiloto Tributario con IA</CardTitle>
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-forest text-primary-fg">
+                <Sparkles className="size-4.5" />
+              </span>
+              <div>
+                <Badge tone="gold" className="mb-1">
+                  Especialista Tributario IA
+                </Badge>
+                <CardTitle className="text-lg leading-tight">
+                  Copiloto Experto en Renta 210
+                </CardTitle>
+              </div>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-ink-soft">
-              ¿Dudas sobre cómo deducir dependientes económicos, aplicar el beneficio de auditoría del Art. 689-3, o cómo declarar cuentas en el exterior? Pregúntale a nuestro asistente entrenado en el Estatuto Tributario.
+            <p className="mt-3 text-xs sm:text-sm leading-relaxed text-ink-soft">
+              Entrenado estrictamente en el Estatuto Tributario colombiano, la Ley 2277 y las cifras reales de tu Formulario 210. Pregunta sobre deducciones, dependientes, beneficio de auditoría o cómo bajar legalmente tu impuesto.
             </p>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between gap-2">
-            <span className="text-[11px] text-muted">Google Gemini AI Integrado</span>
-            <Button
-              onClick={() => setGeminiOpen(true)}
-              size="sm"
-              className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold gap-1.5 text-xs"
-            >
+          <div className="pt-3 border-t border-forest/15 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-muted">
+              Gemini 3.5 · Respuestas con artículos E.T.
+            </span>
+            <Button onClick={() => setGeminiOpen(true)} size="sm" className="gap-1.5">
               <Sparkles className="size-3.5" />
-              <span>Consultar IA (Ctrl + K)</span>
+              <span>Consultar Especialista (⌘K)</span>
             </Button>
           </div>
         </Card>
       </section>
 
-      {/* ========================================================================= */}
-      {/* 6. HERRAMIENTAS ADICIONALES DE NAVEGACIÓN */}
-      {/* ========================================================================= */}
+      {/* =========================================================================
+          7. ACCESOS DIRECTOS A MÓDULOS CLAVE
+         ========================================================================= */}
       <section className="grid gap-4 md:grid-cols-3">
-        <Link to="/biblioteca" className="group">
-          <Card className="h-full transition-[transform,box-shadow] duration-150 group-hover:-translate-y-0.5 hover:border-emerald-500/40">
-            <Scale className="size-5 text-emerald-700" />
-            <CardTitle className="mt-3 text-lg">Estatuto Tributario & Normas</CardTitle>
-            <CardHint>
-              Índice completo de libros, artículos oficiales de la DIAN, DUR 1625 y Ley 2277 con búsqueda instantánea.
-            </CardHint>
-          </Card>
-        </Link>
-        <Link to="/liquidacion" className="group">
-          <Card className="h-full transition-[transform,box-shadow] duration-150 group-hover:-translate-y-0.5 hover:border-emerald-500/40">
-            <Wallet className="size-5 text-emerald-700" />
-            <CardTitle className="mt-3 text-lg">Liquidación Privada & Anticipos</CardTitle>
-            <CardHint>
-              Impuesto neto {formatCOP(computed.impuestoNeto)}, anticipo para el año siguiente y retenciones aplicadas.
-            </CardHint>
-          </Card>
-        </Link>
-        <Link to="/clientes" className="group">
-          <Card className="h-full transition-[transform,box-shadow] duration-150 group-hover:-translate-y-0.5 hover:border-emerald-500/40">
-            <Users className="size-5 text-emerald-700" />
-            <CardTitle className="mt-3 text-lg">Gestor de Clientes y Portafolio</CardTitle>
-            <CardHint>
-              Crea y administra múltiples expedientes de clientes con almacenamiento seguro en tu navegador.
-            </CardHint>
-          </Card>
-        </Link>
+        {[
+          {
+            to: "/biblioteca",
+            icon: Scale,
+            title: "Estatuto Tributario y Normas",
+            desc: "Índice completo de artículos oficiales DIAN, DUR 1625 y Ley 2277 con buscador instantáneo.",
+          },
+          {
+            to: "/liquidacion",
+            icon: Wallet,
+            title: "Liquidación Privada y Anticipos",
+            desc: `Impuesto neto ${formatCOP(computed.impuestoNeto)}, comparación patrimonial, beneficio de auditoría y anticipo.`,
+          },
+          {
+            to: "/clientes",
+            icon: Users,
+            title: "Portafolio Multi-Cliente",
+            desc: "Administra múltiples contribuyentes y años gravables con traspaso automático al año siguiente.",
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link key={item.to} to={item.to} className="group block">
+              <Card className="h-full hover-lift">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-forest-mist text-forest">
+                  <Icon className="size-4.5" />
+                </span>
+                <CardTitle className="mt-3.5 text-base group-hover:text-forest transition-colors">
+                  {item.title}
+                </CardTitle>
+                <CardHint>{item.desc}</CardHint>
+              </Card>
+            </Link>
+          );
+        })}
       </section>
 
-      {/* ========================================================================= */}
-      {/* 7. ALERTAS Y HALLAZGOS DEL EXPEDIENTE */}
-      {/* ========================================================================= */}
-      <section>
-        <div className="flex items-center justify-between gap-3 mb-3">
+      {/* =========================================================================
+          8. AUDITORÍA PREVENTIVA ANTI-SANCIONES
+         ========================================================================= */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold text-ink">Auditoría Preventiva Anti-Sanciones</h2>
-            <p className="text-xs text-muted">Reglas automáticas de consistencia patrimonial y límites legales.</p>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-ink">
+              Auditoría Preventiva Anti-Sanciones
+            </h2>
+            <p className="text-xs text-muted">
+              Validaciones automáticas de consistencia patrimonial, soportes y límites legales antes de radicar.
+            </p>
           </div>
           <Badge tone={findings.length > 0 ? "warn" : "ok"}>
             {findings.length > 0 ? `${findings.length} Alertas` : "Expediente Limpio"}
           </Badge>
         </div>
-        <div className="mt-3">
-          <AlertList
-            alerts={(findings.length ? findings : computed.alerts).slice(0, 6).map((a) => ({
-              id: a.id,
-              level: a.level,
-              title: a.title,
-              detail: a.detail,
-              source: a.source,
-            }))}
-          />
-        </div>
+        <AlertList
+          alerts={(findings.length ? findings : computed.alerts).slice(0, 6).map((a) => ({
+            id: a.id,
+            level: a.level,
+            title: a.title,
+            detail: a.detail,
+            source: a.source,
+          }))}
+        />
       </section>
 
-      {/* ========================================================================= */}
-      {/* 8. BARRA DE GARANTÍA, AUTORIDAD Y AVISO LEGAL */}
-      {/* ========================================================================= */}
-      <section className="rounded-xl border border-line bg-bg-raised p-5 text-xs leading-relaxed text-muted space-y-2">
-        <div className="flex items-center gap-2 text-ink font-semibold">
-          <Lock className="size-4 text-emerald-700" />
-          <span>Privacidad y Fuentes Oficiales Garantizadas</span>
+      {/* =========================================================================
+          9. BARRA DE AUTORIDAD NORMATIVA DINÁMICA
+         ========================================================================= */}
+      <section className="rounded-2xl border border-line bg-bg-raised/80 p-5 text-xs leading-relaxed text-muted space-y-2">
+        <div className="flex items-center gap-2 text-ink font-bold">
+          <Lock className="size-4 text-forest" />
+          <span>Privacidad Local y Fuentes Oficiales DIAN</span>
         </div>
         <p>
-          <strong>DeclaraPro</strong> opera como un sistema profesional multianual de liquidación y orientación tributaria basado en la estructura oficial del Formulario 210 de la DIAN (<strong>{form210Meta.resolucion}</strong>), el Estatuto Tributario compilado y el DUR 1625 de 2016. Normativa activa para <strong>AG {d.year}</strong> (presentación {computed.filingYear}): UVT {d.year} = <strong>{formatCOP(computed.uvt)}</strong>{uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (valor parametrizado)"}; UVT {computed.filingYear} = <strong>{formatCOP(computed.uvtFiling)}</strong>{uvtFilingMeta ? ` (${uvtFilingMeta.resolucion})` : ""}; Componente inflacionario = <strong>{compInf.percentage} %</strong> ({compInf.decree}). Calendario de vencimientos {computed.filingYear}: <strong>{calInfo.rangeLabel}</strong> ({calInfo.decree}).
+          <strong>DeclaraPro 210</strong> opera como sistema profesional multianual basado en la estructura oficial del Formulario 210 (<strong>{form210Meta.resolucion}</strong>), el Estatuto Tributario compilado y el DUR 1625 de 2016. Normativa activa para <strong>AG {d.year}</strong> (presentación {computed.filingYear}): UVT {d.year} = <strong>{formatCOP(computed.uvt)}</strong>
+          {uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (valor parametrizado)"}; UVT {computed.filingYear} ={" "}
+          <strong>{formatCOP(computed.uvtFiling)}</strong>
+          {uvtFilingMeta ? ` (${uvtFilingMeta.resolucion})` : ""}; Componente inflacionario ={" "}
+          <strong>{compInf.percentage} %</strong> ({compInf.decree}). Calendario {computed.filingYear}:{" "}
+          <strong>{calInfo.rangeLabel}</strong> ({calInfo.decree}).
         </p>
       </section>
     </div>
-  );
-}
-
-function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <Card className="hover-lift border border-line bg-surface hover:border-emerald-500/40">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-muted font-bold">{label}</p>
-      <p className="mt-2 font-display text-2xl tabular-nums tracking-tight font-extrabold text-ink">{value}</p>
-      <p className="mt-1 text-xs text-faint">{hint}</p>
-    </Card>
   );
 }

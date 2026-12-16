@@ -2,6 +2,8 @@ import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Download, FileCode, FileSpreadsheet, FileText, Printer, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { OfficialDian210 } from "@/components/tax/official-dian-210";
 import { useAppStore, useComputed } from "@/lib/store";
 
@@ -61,94 +63,106 @@ function FormularioPage() {
 
   return (
     <div className="space-y-6 pb-12 print:space-y-0 print:p-0 print:m-0">
-      {/* Encabezado Principal */}
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4 print:hidden no-print" data-print-hide>
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Link
-              to="/declaracion"
-              className="inline-flex items-center text-xs font-semibold text-forest hover:text-forest-deep transition-colors"
-            >
-              <ArrowLeft className="mr-1 size-3.5" /> Volver a Cédulas de Trabajo
-            </Link>
-            <span className="text-muted">·</span>
-            <span className="text-[11px] uppercase tracking-[0.18em] text-muted">
-              Paso 6 · DIAN MUISCA Oficial · AG {d.year}
-            </span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-            6. Formulario 210 DIAN
-          </h1>
-          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-muted">
-            Declaración de Renta y Complementario para Personas Naturales Residentes. Formato fiel e interactivo con casillas oficiales, fundamento legal del Estatuto Tributario y exportación a Excel, XML y PDF.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="default"
-            onClick={exportPdfOfficial}
-            className="bg-forest hover:bg-forest-deep text-white text-xs font-semibold shadow-xs"
-            title="Descargar el PDF Oficial 1:1 de 1 sola página del Formulario 210 DIAN"
-          >
-            <FileText className="mr-1.5 size-4" />
-            Descargar PDF Oficial 210
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => setInformeOpen(true)}
-            className="text-xs font-semibold border border-line"
-            title="Generar informe ejecutivo membretado con dictamen y firmas para entregar al cliente"
-          >
-            <FileText className="mr-1.5 size-4 text-forest" />
-            Informe Cliente
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={exportXlsx}
-            className="text-xs font-semibold border border-line"
-            title="Descargar Formulario 210 en Excel (.xlsx) estructurado con fórmulas oficiales"
-          >
-            <FileSpreadsheet className="mr-1.5 size-4 text-forest" />
-            Excel (.xlsx)
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={exportXml}
-            className="text-xs"
-            title="Exportar archivo XML oficial compatible con el prevalidador de la DIAN"
-          >
-            <FileCode className="mr-1.5 size-4 text-forest" />
-            XML DIAN
-          </Button>
-          <Button
-            variant="outline"
-            onClick={exportCsv}
-            className="text-xs"
-            title="Descargar archivo CSV compatible con Excel"
-          >
-            CSV
-          </Button>
-          <Button
-            variant="outline"
-            onClick={exportJson}
-            className="text-xs"
-            title="Exportar respaldo de casillas en formato JSON"
-          >
-            <Download className="mr-1.5 size-3.5" />
-            JSON
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => window.print()}
-            className="text-xs"
-            title="Imprimir o vista previa del Formulario 210 en 1 sola hoja vertical"
-          >
-            <Printer className="mr-1.5 size-3.5" />
-            Imprimir 210
-          </Button>
-        </div>
-      </header>
+      <div className="print:hidden no-print space-y-4" data-print-hide>
+        <Link
+          to="/declaracion"
+          className="inline-flex items-center text-xs font-semibold text-forest hover:text-forest-deep transition-colors"
+        >
+          <ArrowLeft className="mr-1 size-3.5" /> Volver a Diligenciamiento 210
+        </Link>
+        <PageHeader
+          eyebrow={`Paso 6 · DIAN Muisca Oficial · AG ${d.year}`}
+          badge="Borrador Listo para Radicar"
+          badgeTone="ok"
+          title="Formulario 210 DIAN"
+          description="Réplica fiel e interactiva con las casillas oficiales de Personas Naturales Residentes. Haz clic en cualquier casilla para inspeccionar su soporte y descarga en PDF, Excel, XML o Informe Ejecutivo."
+          actions={
+            <>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={exportPdfOfficial}
+                title="Descargar el PDF Oficial 1:1 de 1 sola página del Formulario 210 DIAN"
+              >
+                <FileText className="size-3.5" />
+                PDF Oficial 210
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setInformeOpen(true)}
+                title="Generar informe ejecutivo membretado con dictamen y firmas para entregar al cliente"
+              >
+                <FileText className="size-3.5 text-forest" />
+                Informe Cliente
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={exportXlsx}
+                title="Descargar Formulario 210 en Excel (.xlsx) estructurado con fórmulas oficiales"
+              >
+                <FileSpreadsheet className="size-3.5 text-forest" />
+                Excel (.xlsx)
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportXml}
+                title="Exportar archivo XML oficial compatible con el prevalidador de la DIAN"
+              >
+                <FileCode className="size-3.5 text-forest" />
+                XML DIAN
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportCsv}
+                title="Descargar archivo CSV compatible con Excel"
+              >
+                CSV
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportJson}
+                title="Exportar respaldo de casillas en formato JSON"
+              >
+                <Download className="size-3.5" />
+                JSON
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.print()}
+                title="Imprimir o vista previa del Formulario 210 en 1 sola hoja vertical"
+              >
+                <Printer className="size-3.5" />
+                Imprimir 210
+              </Button>
+            </>
+          }
+        />
+        <GuideBox
+          title="¿Cómo pasar este borrador al portal Muisca de la DIAN?"
+          summary="Verifica tus casillas aquí y transcríbelas en el Servicio Informático de Diligenciamiento de la DIAN antes de tu vencimiento."
+          citation="Portal Transaccional DIAN · Formulario 210 Personas Naturales Residentes"
+          points={[
+            {
+              label: "1. Revisa el PDF o Excel casilla por casilla",
+              detail: "Cada valor ya está redondeado al múltiplo de mil más cercano (Art. 577 E.T.) tal como lo exige la DIAN.",
+            },
+            {
+              label: "2. Firma electrónica y presentación en Muisca",
+              detail: "Ingresa a dian.gov.co → Usuario Registrado → Diligenciar y Presentar → Formulario 210, ingresa las casillas y firma electrónicamente.",
+            },
+            {
+              label: "3. Pago con Formulario 490 (si hay saldo)",
+              detail: "Si tu Casilla 136 es mayor a $ 0, genera el Recibo Oficial de Pago 490 en Muisca (PSE o bancos) y conserva el acuse.",
+            },
+          ]}
+        />
+      </div>
 
       {/* Modal del Informe Ejecutivo para el Cliente */}
       <Suspense fallback={null}>
@@ -217,7 +231,7 @@ function FormularioPage() {
         <Button asChild variant="outline">
           <Link to="/liquidacion">← 5. Liquidación y Anticipos</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/clientes">Gestor de Clientes →</Link>
         </Button>
       </div>

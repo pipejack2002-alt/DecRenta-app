@@ -5,7 +5,9 @@ import { DianBotPanel } from "@/components/layout/dian-bot-panel";
 import { ToggleField } from "@/components/layout/money-field";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore } from "@/lib/store";
 import {
   deadlineForNit,
@@ -66,63 +68,72 @@ function CalendarioPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+      <PageHeader
+        eyebrow={`Calendario Tributario DIAN · Presentación ${activeFilingYear} (AG ${info.gravableYear})`}
+        badge={info.official ? "Calendario oficial verificado" : "Regla permanente Decreto 2229"}
+        badgeTone={info.official ? "ok" : "forest"}
+        title="Vencimientos Declaración de Renta"
+        description={`Plazos de presentación y pago del Formulario 210 (Personas Naturales, AG ${info.gravableYear}) según los dos últimos dígitos del NIT sin dígito de verificación (${info.rangeLabel}). Base: ${info.decree}.`}
+        actions={
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-muted">
-              Calendario Tributario DIAN · Presentación {activeFilingYear} (AG {info.gravableYear})
-            </p>
-            <Badge tone={info.official ? "ok" : "forest"} className="text-[10px]">
-              {info.official ? "Calendario oficial verificado" : "Regla permanente Decreto 2229"}
-            </Badge>
+            <div className="inline-flex rounded-xl border border-line bg-surface p-1 shadow-2xs">
+              {quickFilingYears.map((fy) => (
+                <button
+                  key={fy}
+                  type="button"
+                  onClick={() => setSelectedFilingYear(fy)}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                    activeFilingYear === fy
+                      ? "bg-forest text-primary-fg shadow-2xs"
+                      : "text-muted hover:text-ink",
+                  )}
+                >
+                  {fy} (AG {fy - 1})
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 py-1 shadow-2xs">
+              <span className="text-[11px] font-medium text-muted">Otro año:</span>
+              <Input
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                placeholder="Ej: 2031"
+                value={customYearInput}
+                onChange={(e) => handleCustomYear(e.target.value)}
+                onBlur={() => {
+                  const num = Number(customYearInput);
+                  if (num >= 2024 && num <= 2099) setSelectedFilingYear(num);
+                  else setCustomYearInput(String(activeFilingYear));
+                }}
+                className="h-7 w-18 border-0 bg-transparent px-1 text-center font-mono text-xs font-bold focus-visible:ring-0"
+                aria-label="Año de presentación personalizado"
+              />
+            </div>
           </div>
-          <h1 className="mt-1 font-display text-4xl font-bold">Vencimientos Declaración de Renta</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Plazos de presentación y pago del Formulario 210 (Personas Naturales, AG {info.gravableYear}) según los dos últimos dígitos del NIT del RUT, sin dígito de verificación ({info.rangeLabel}).
-          </p>
-          <p className="mt-1 text-xs text-faint">
-            Base normativa: {info.decree}.
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-line bg-surface p-1 shadow-2xs">
-            {quickFilingYears.map((fy) => (
-              <button
-                key={fy}
-                type="button"
-                onClick={() => setSelectedFilingYear(fy)}
-                className={cn(
-                  "rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors",
-                  activeFilingYear === fy
-                    ? "bg-forest text-primary-fg shadow-2xs"
-                    : "text-muted hover:text-ink",
-                )}
-              >
-                {fy} (AG {fy - 1})
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 shadow-2xs">
-            <span className="text-[11px] font-medium text-muted">Otro año:</span>
-            <Input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              placeholder="Ej: 2031"
-              value={customYearInput}
-              onChange={(e) => handleCustomYear(e.target.value)}
-              onBlur={() => {
-                const num = Number(customYearInput);
-                if (num >= 2024 && num <= 2099) setSelectedFilingYear(num);
-                else setCustomYearInput(String(activeFilingYear));
-              }}
-              className="h-7 w-18 border-0 bg-transparent px-1 text-center font-mono text-xs font-bold focus-visible:ring-0"
-              aria-label="Año de presentación personalizado"
-            />
-          </div>
-        </div>
-      </header>
+      <GuideBox
+        title="¿Cómo se determina tu fecha límite ante la DIAN?"
+        summary="Usa los dos últimos dígitos de tu cédula/NIT sin el dígito de verificación (DV). Funciona incluso para años futuros."
+        citation="Decreto 2229 de 2023 (Art. 1.6.1.13.2.15 del DUR 1625 de 2016) y Ley 51 de 1983"
+        points={[
+          {
+            label: "Sin dígito de verificación (DV)",
+            detail: "Si tu NIT es 72.123.456-8, tus dos últimos dígitos son 56 (nunca cuentes el número después del guion).",
+          },
+          {
+            label: "Regla permanente de días hábiles",
+            detail: "El Decreto 2229 fijó fechas permanentes en días hábiles de agosto a octubre; por eso puedes consultar 2030 o 2040 con exactitud.",
+          },
+          {
+            label: "Puedes presentar antes",
+            detail: "La fecha indicada es el plazo máximo para presentar y pagar sin sanción de extemporaneidad (mínimo 10 UVT).",
+          },
+        ]}
+      />
 
       <DeadlineLookup filingYearOverride={activeFilingYear} />
 

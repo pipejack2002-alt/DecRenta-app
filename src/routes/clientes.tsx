@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore, getComputedDeclaration, type ClientProfile, type ProfileStatus } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
 import { downloadFile } from "@/lib/tax/export-dian";
@@ -224,100 +225,81 @@ function ClientesRoute() {
 
   return (
     <div className="space-y-8 animate-in fade-in pb-12">
-      {/* Encabezado Principal */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-forest-mist text-forest">
-              <Users className="size-5" />
-            </span>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
-              Gestor de Declaraciones y Clientes
-            </h1>
-          </div>
-          <p className="mt-1 text-sm text-muted">
-            Portafolio centralizado: administra, busca, duplica y respalda los expedientes y declaraciones de renta de todos tus clientes.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            onClick={() => setShowCreateModal(true)}
-            className="bg-forest text-primary-fg hover:bg-forest-deep shadow-sm text-xs font-semibold gap-1.5"
-          >
-            <UserPlus className="size-4" />
-            Nueva Declaración / Cliente
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowComparativoModal(true)}
-            className="text-xs border-line hover:bg-forest-mist gap-1.5"
-            title="Comparar evolución multianual entre años gravables del contribuyente"
-          >
-            <BarChart3 className="size-3.5 text-forest" />
-            Comparativo Multianual
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportAll}
-            className="text-xs border-line hover:bg-forest-mist gap-1.5"
-            title="Descargar copia de seguridad JSON con todos los clientes y declaraciones"
-          >
-            <Download className="size-3.5 text-forest" />
-            Exportar Respaldo
-          </Button>
-
-          <label
-            htmlFor="import-profiles-input"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink cursor-pointer hover:bg-forest-mist transition-colors shadow-xs"
-            title="Restaurar o importar clientes desde archivo JSON"
-          >
-            <Upload className="size-3.5 text-forest" />
-            Importar
-            <input
-              id="import-profiles-input"
-              type="file"
-              accept=".json"
-              className="hidden"
-              onChange={handleImportFile}
-            />
-          </label>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Portafolio Multianual · Expedientes Locales"
+        badge={`${stats.total} expediente(s)`}
+        title="Gestor de Declaraciones y Clientes"
+        description="Administra múltiples contribuyentes y años gravables (2023–2099), traspasa datos al año siguiente con Rollover y exporta copias de seguridad JSON."
+        actions={
+          <>
+            <Button size="sm" onClick={() => setShowCreateModal(true)}>
+              <UserPlus className="size-4" />
+              Nueva Declaración
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowComparativoModal(true)}
+              title="Comparar evolución multianual entre años gravables del contribuyente"
+            >
+              <BarChart3 className="size-3.5 text-forest" />
+              Comparativo
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportAll}
+              title="Descargar copia de seguridad JSON con todos los clientes y declaraciones"
+            >
+              <Download className="size-3.5 text-forest" />
+              Respaldo JSON
+            </Button>
+            <label
+              htmlFor="import-profiles-input"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-semibold text-ink cursor-pointer hover:bg-forest-mist hover:text-forest transition-colors"
+              title="Restaurar o importar clientes desde archivo JSON"
+            >
+              <Upload className="size-3.5 text-forest" />
+              Importar
+              <input
+                id="import-profiles-input"
+                type="file"
+                accept=".json"
+                className="hidden"
+                onChange={handleImportFile}
+              />
+            </label>
+          </>
+        }
+      />
 
       {/* Banner de Seguridad y Persistencia Multi-Año */}
-      <div className="rounded-2xl border border-emerald-200 bg-linear-to-r from-emerald-50 via-teal-50/70 to-emerald-50/40 p-4 shadow-xs">
+      <div className="rounded-2xl border border-forest/20 bg-forest-mist/50 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm shrink-0">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-forest text-primary-fg shadow-xs shrink-0">
               <ShieldCheck className="size-5" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-emerald-950 flex items-center gap-2">
-                Persistencia Segura y Base de Datos Local Permanente (IndexedDB)
-                <Badge tone="ok" className="bg-emerald-100/80 text-emerald-800 border-emerald-300 text-[10px]">
-                  ✓ Doble Respaldo Activo
-                </Badge>
+              <h2 className="text-sm font-bold text-ink flex flex-wrap items-center gap-2">
+                Base de Datos Local Permanente (IndexedDB)
+                <Badge tone="ok">Doble Respaldo Activo</Badge>
               </h2>
-              <p className="text-xs text-emerald-800/90 mt-0.5">
-                Tus expedientes y clientes quedan guardados en la base de datos no volátil de tu navegador. Puedes traspasar cualquier cliente al <strong>Año Siguiente (Rollover)</strong> para arrastrar automáticamente patrimonios, anticipos y saldos a favor.
+              <p className="text-xs text-muted mt-0.5 leading-relaxed">
+                Tus expedientes quedan guardados de forma privada en tu navegador. Usa{" "}
+                <strong className="text-ink">Pasar al Año Siguiente (Rollover)</strong> para arrastrar automáticamente patrimonios, anticipos y saldos a favor a 2027, 2030 o cualquier año futuro.
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               onClick={handleExportAll}
-              className="bg-white/80 border-emerald-300 hover:bg-white text-emerald-900 text-xs font-semibold shadow-2xs gap-1.5"
               title="Descargar archivo .JSON para respaldar en Google Drive, USB o tu computador"
             >
-              <Download className="size-3.5 text-emerald-700" />
+              <Download className="size-3.5 text-forest" />
               Descargar Respaldo Total
             </Button>
           </div>

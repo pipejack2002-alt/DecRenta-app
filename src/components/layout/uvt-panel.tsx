@@ -92,7 +92,7 @@ export function UvtPanel() {
               }}
               className={`h-9 px-3.5 rounded-lg font-mono text-xs font-bold transition-all ${
                 year === y
-                  ? "bg-forest text-white shadow-xs"
+                  ? "bg-forest text-primary-fg shadow-xs"
                   : "bg-surface border border-line text-ink-soft hover:bg-forest-mist hover:text-ink"
               }`}
             >
@@ -129,34 +129,26 @@ export function UvtPanel() {
       {/* Inputs de UVT Gravable y de Presentación */}
       <div className="grid gap-4 sm:grid-cols-2">
         {/* UVT Año Gravable */}
-        <div className="p-3.5 rounded-xl border border-line bg-surface space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="p-4 rounded-xl border border-line bg-bg/50 space-y-2">
+          <div className="flex items-center justify-between gap-2">
             <Label htmlFor="uvt-ag" className="text-xs font-bold text-ink">
               UVT {year} (Año Gravable a Liquidar)
             </Label>
             {overrides[year] ? (
-              <span className="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Personalizada
-              </span>
+              <Badge tone="warn">Personalizada</Badge>
             ) : !gravableOfficial ? (
-              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Pendiente DIAN
-              </span>
+              <Badge tone="warn">Pendiente DIAN</Badge>
             ) : UVT_BY_YEAR[year]?.provisional ? (
-              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Proyecto DIAN
-              </span>
+              <Badge tone="warn">Proyecto DIAN</Badge>
             ) : (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">
-                Oficial
-              </span>
+              <Badge tone="ok">Oficial</Badge>
             )}
           </div>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">$</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">$</span>
             <Input
               id="uvt-ag"
-              className="pl-7 font-mono text-sm font-bold text-forest-deep"
+              className="pl-7 font-mono text-sm font-bold text-forest"
               inputMode="numeric"
               placeholder="Ej: 55.000"
               value={gravableValue ? formatNumber(gravableValue) : ""}
@@ -166,46 +158,38 @@ export function UvtPanel() {
               }}
             />
           </div>
-          <p className="text-[11px] text-muted leading-tight">
+          <p className="text-[11px] text-muted leading-snug">
             {gravableOfficial ? (
               <>Resolución oficial: <strong className="text-ink">{UVT_BY_YEAR[year]?.resolucion}</strong> ({formatCOP(gravableOfficial)})</>
             ) : (
-              <span className="text-amber-800 font-medium">
-                Año futuro/sin resolución registrada. Digita aquí el valor que fije la DIAN para liquidar topes y tablas.
+              <span className="text-warn font-medium">
+                Año futuro sin resolución registrada. Digita aquí el valor que fije la DIAN para liquidar topes y tablas.
               </span>
             )}
           </p>
         </div>
 
         {/* UVT Año de Presentación */}
-        <div className="p-3.5 rounded-xl border border-line bg-surface space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="p-4 rounded-xl border border-line bg-bg/50 space-y-2">
+          <div className="flex items-center justify-between gap-2">
             <Label htmlFor="uvt-fil" className="text-xs font-bold text-ink">
               UVT {filing} (Año de Presentación / Sanciones)
             </Label>
             {overrides[filing] ? (
-              <span className="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Personalizada
-              </span>
+              <Badge tone="warn">Personalizada</Badge>
             ) : !filingOfficial ? (
-              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Pendiente DIAN
-              </span>
+              <Badge tone="warn">Pendiente DIAN</Badge>
             ) : UVT_BY_YEAR[filing]?.provisional ? (
-              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
-                Proyecto DIAN
-              </span>
+              <Badge tone="warn">Proyecto DIAN</Badge>
             ) : (
-              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">
-                Oficial
-              </span>
+              <Badge tone="ok">Oficial</Badge>
             )}
           </div>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">$</span>
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted">$</span>
             <Input
               id="uvt-fil"
-              className="pl-7 font-mono text-sm font-bold text-forest-deep"
+              className="pl-7 font-mono text-sm font-bold text-forest"
               inputMode="numeric"
               placeholder="Ej: 58.000"
               value={filingValue ? formatNumber(filingValue) : ""}
@@ -215,14 +199,14 @@ export function UvtPanel() {
               }}
             />
           </div>
-          <p className="text-[11px] text-muted leading-tight">
+          <p className="text-[11px] text-muted leading-snug">
             {filingOfficial ? (
               <>
                 {UVT_BY_YEAR[filing]?.provisional ? "Proyecto DIAN: " : "Resolución oficial: "}
                 <strong className="text-ink">{UVT_BY_YEAR[filing]?.resolucion}</strong> ({formatCOP(filingOfficial)})
               </>
             ) : (
-              <span className="text-amber-800 font-medium">
+              <span className="text-warn font-medium">
                 Aplica para la sanción mínima legal (10 UVT ≈ {formatCOP((filingValue || c.uvtFiling) * 10)}) y extemporaneidad.
               </span>
             )}

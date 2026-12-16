@@ -5,6 +5,8 @@ import { MoneyField, TextField, ToggleField } from "@/components/layout/money-fi
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 
 const CatalogManagerModal = lazy(() =>
   import("@/components/layout/catalog-manager-modal").then((m) => ({
@@ -90,36 +92,54 @@ function DeclaracionPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Paso 3 · Formulario 210 · Año Gravable {d.year}</p>
-          <h1 className="mt-1 font-display text-4xl font-bold">3. Diligenciamiento 210</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
-            Diligencie la información patrimonial y cedular con soporte normativo por casilla. Las rentas exentas (25 % laboral, AFC), deducciones imputables (vivienda, dependientes, GMF) y el límite conjunto del 40 % o 1.340 UVT se aplican automáticamente.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant={splitScreen ? "default" : "outline"}
-            size="sm"
-            onClick={() => setSplitScreen(!splitScreen)}
-            title="Alternar vista dividida con el Formulario 210 en tiempo real"
-            className={cn(splitScreen ? "bg-forest text-white" : "")}
-          >
-            <Columns2 className="mr-1.5 size-4" />
-            {splitScreen ? "Modo dividido activo" : "Modo dividido (210 en vivo)"}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPreviewModalOpen(true)}
-            title="Previsualizar el Formulario 210 en ventana flotante"
-          >
-            <Maximize2 className="mr-1.5 size-4" />
-            Previsualizar 210
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={`Paso 3 · Formulario 210 · Año Gravable ${d.year}`}
+        badge={`UVT ${formatCOP(c.uvt)}`}
+        title="Diligenciamiento 210"
+        description="Completa las pestañas en orden. El motor aplica automáticamente el 25 % exento laboral, dependientes, intereses de vivienda, GMF 50 %, 1 % factura electrónica y el límite conjunto del 40 % o 1.340 UVT."
+        actions={
+          <>
+            <Button
+              variant={splitScreen ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSplitScreen(!splitScreen)}
+              title="Alternar vista dividida con el Formulario 210 en tiempo real"
+            >
+              <Columns2 className="size-4" />
+              {splitScreen ? "Modo dividido activo" : "Modo dividido (210 en vivo)"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPreviewModalOpen(true)}
+              title="Previsualizar el Formulario 210 en ventana flotante"
+            >
+              <Maximize2 className="size-4" />
+              Previsualizar 210
+            </Button>
+          </>
+        }
+      />
+
+      <GuideBox
+        title="Consejos rápidos para diligenciar sin errores"
+        summary="No necesitas llenar todas las pestañas: ingresa solo las cédulas en las que tuviste ingresos o bienes."
+        citation="Estructura oficial Formulario 210 DIAN · Art. 336 E.T."
+        points={[
+          {
+            label: "Trabajo vs. Honorarios con costos",
+            detail: "Si eres independiente y NO restas costos directos, entra por Rentas de Trabajo para aprovechar el 25 % exento (hasta 790 UVT).",
+          },
+          {
+            label: "Vista dividida en tiempo real",
+            detail: "Activa «Modo dividido (210 en vivo)» arriba para ver cómo cada dato llena instantáneamente su casilla en el Formulario 210.",
+          },
+          {
+            label: "Guardado automático local",
+            detail: "Cada cifra se guarda al instante en tu navegador y con Ctrl + S puedes forzar respaldo en IndexedDB.",
+          },
+        ]}
+      />
 
       {/* Barra de control de proporción de pantalla para modo dividido */}
       {splitScreen && (
@@ -2800,7 +2820,7 @@ function DeclaracionPage() {
         <Button asChild variant="outline">
           <Link to="/documentos">← 2. Soportes y Documentos</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/cedulas">4. Continuar a Depuración Cedular →</Link>
         </Button>
       </div>

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { GuideBox } from "@/components/ui/guide-box";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore, useComputed } from "@/lib/store";
 import {
   CAPITAL_CATS,
@@ -48,13 +50,32 @@ function CedulasPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-muted">Paso 4 · Sistema Cedular · Estatuto Tributario · AG {y}</p>
-        <h1 className="mt-1 font-display text-4xl font-bold">4. Depuración Cedular</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Matriz legal de depuración para la Cédula General (Trabajo, Honorarios, Capital y No Laborales), Pensiones y Dividendos. Consolida ingresos no constitutivos de renta (aportes obligatorios), rentas exentas y deducciones imputables con el límite conjunto del 40 % o 1.340 UVT (Art. 336 E.T.).
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Paso 4 · Sistema Cedular · Ley 2277"
+        badge={`AG ${y}`}
+        title="Depuración Cedular"
+        description="Matriz oficial de depuración para la Cédula General (Trabajo, Honorarios, Capital y No Laborales), Pensiones y Dividendos. Aplica aportes obligatorios, rentas exentas, deducciones y el límite conjunto del 40 % o 1.340 UVT."
+      />
+
+      <GuideBox
+        title="¿Qué significan las 4 pestañas de depuración cedular?"
+        summary="Sigue el orden exacto con el que la DIAN reduce tus ingresos brutos hasta llegar a la base sobre la que se calcula el impuesto."
+        citation="Art. 336, Art. 206 num. 10, Art. 387 y Art. 55-56 del Estatuto Tributario"
+        points={[
+          {
+            label: "1. No Constitutivos (Salud y Pensión)",
+            detail: "Aportes obligatorios de nómina o PILA y componente inflacionario. Se restan primero y NO consumen el tope del 40 %.",
+          },
+          {
+            label: "2. Exentas y Deducciones (Tope 40 % / 1.340 UVT)",
+            detail: "Incluye 25 % laboral (hasta 790 UVT), vivienda (1.200 UVT), prepagada (192 UVT), GMF 50 % y cuentas AFC/FVP.",
+          },
+          {
+            label: "3. Beneficios por fuera del límite",
+            detail: "Hasta 4 dependientes (72 UVT c/u) y el 1 % de compras con factura electrónica (hasta 240 UVT) se restan adicionalmente.",
+          },
+        ]}
+      />
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {TABS.map((t) => (
@@ -205,7 +226,7 @@ function CedulasPage() {
         <Button asChild variant="outline">
           <Link to="/declaracion">← 3. Diligenciamiento 210</Link>
         </Button>
-        <Button asChild className="gap-2 bg-forest hover:bg-forest-deep text-white">
+        <Button asChild className="gap-2">
           <Link to="/liquidacion">5. Continuar a Liquidación y Anticipos →</Link>
         </Button>
       </div>
