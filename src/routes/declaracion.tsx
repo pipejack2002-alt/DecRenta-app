@@ -75,13 +75,50 @@ const SECTIONS = [
   { id: "dsc", label: "Descuentos y cierre" },
 ] as const;
 
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+const DEFAULT_CASILLA_BY_SECTION: Record<SectionId, number> = {
+  id: 5,
+  pat: 29,
+  tr: 32,
+  hon: 43,
+  cap: 58,
+  nl: 74,
+  pen: 99,
+  div: 107,
+  go: 112,
+  dsc: 132,
+};
+
+function sectionForCasilla(num: number): SectionId | null {
+  if (num >= 1 && num <= 28) return "id";
+  if (num >= 29 && num <= 31) return "pat";
+  if (num >= 32 && num <= 42) return "tr";
+  if (num >= 43 && num <= 57) return "hon";
+  if (num >= 58 && num <= 73) return "cap";
+  if (num >= 74 && num <= 90) return "nl";
+  if (num >= 91 && num <= 98) return "tr";
+  if (num >= 99 && num <= 103) return "pen";
+  if (num >= 104 && num <= 111) return "div";
+  if (num >= 112 && num <= 115) return "go";
+  if ((num >= 116 && num <= 141) || num === 980) return "dsc";
+  return null;
+}
+
 function DeclaracionPage() {
-  const [sec, setSec] = useState<(typeof SECTIONS)[number]["id"]>("id");
-  const [splitScreen, setSplitScreen] = useState(false);
+  const [sec, setSec] = useState<SectionId>("id");
+  const [splitScreen, setSplitScreen] = useState(true);
+  const [activeCasilla, setActiveCasilla] = useState<number | null>(null);
   const [splitRatio, setSplitRatio] = useState<number>(46);
   const [isDesktop, setIsDesktop] = useState(true);
   const splitGroupRef = useGroupRef();
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+
+  function handleLiveCasillaClick(num: number) {
+    setActiveCasilla(num);
+    const target = sectionForCasilla(num);
+    if (target) setSec(target);
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -142,7 +179,7 @@ function DeclaracionPage() {
               title="Alternar vista dividida con el Formulario 210 en tiempo real"
             >
               <Columns2 className="size-4" />
-              {splitScreen ? "Modo dividido activo" : "Modo dividido (210 en vivo)"}
+              {splitScreen ? "210 en vivo activo" : "Mostrar 210 en vivo"}
             </Button>
             <Button
               variant="outline"
@@ -167,8 +204,8 @@ function DeclaracionPage() {
             detail: "Si eres independiente y NO restas costos directos, entra por Rentas de Trabajo para aprovechar el 25 % exento (hasta 790 UVT).",
           },
           {
-            label: "Vista dividida en tiempo real",
-            detail: "Activa «Modo dividido (210 en vivo)» arriba para ver cómo cada dato llena instantáneamente su casilla en el Formulario 210.",
+            label: "Vista dividida 210 en tiempo real",
+            detail: "Cada cifra que escribas llena y resalta al instante su casilla oficial en el Formulario 210 DIAN de la derecha. Haz clic en cualquier casilla del 210 para saltar a su sección.",
           },
           {
             label: "Guardado automático local",
@@ -226,7 +263,10 @@ function DeclaracionPage() {
           <button
             key={s.id}
             type="button"
-            onClick={() => setSec(s.id)}
+            onClick={() => {
+              setSec(s.id);
+              setActiveCasilla(DEFAULT_CASILLA_BY_SECTION[s.id]);
+            }}
             className={cn(
               "h-9 shrink-0 rounded-lg px-3.5 text-xs font-semibold transition-all",
               sec === s.id
@@ -241,7 +281,17 @@ function DeclaracionPage() {
 
       {(() => {
         const formSections = (
-          <div className="w-full min-w-0 space-y-4">
+          <div
+            className="w-full min-w-0 space-y-4"
+            onFocusCapture={(e) => {
+              const target = e.target as HTMLElement | null;
+              const attr = target?.closest("[data-field-casilla]")?.getAttribute("data-field-casilla");
+              if (attr) {
+                const parsed = Number(attr);
+                if (Number.isFinite(parsed) && parsed > 0) setActiveCasilla(parsed);
+              }
+            }}
+          >
               {sec === "id" && (
                 <Card className="space-y-4">
                   <CardTitle>Datos del declarante y encabezado</CardTitle>
@@ -249,7 +299,7 @@ function DeclaracionPage() {
 
                   {/* Año gravable y Número de formulario */}
                   <div className={cn("grid gap-4 p-4 bg-muted-mist/40 rounded-xl border border-line", splitScreen ? "grid-cols-1" : "md:grid-cols-2")}>
-                    <div className="space-y-1.5 min-w-0">
+                    <div className="space-y-1.5 min-w-0" data-field-casilla={1}>
                       <div className="flex items-center justify-between gap-2">
                         <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink block">
                           1. Año Gravable (Formulario 210)
@@ -304,6 +354,7 @@ function DeclaracionPage() {
                     </div>
                     <TextField
                       label="4. Número de formulario (Autogenerado o Manual)"
+                      casilla={4}
                       value={d.identity.numeroFormulario || ""}
                       placeholder={`210${d.year}000${d.identity.nit ? d.identity.nit.slice(-5) : "41029"}`}
                       onChange={(v) => patch((x) => (x.identity.numeroFormulario = v))}
@@ -315,6 +366,7 @@ function DeclaracionPage() {
                   <div className={fieldGrid}>
                     <TextField
                       label="5. Cédula / NIT (sin DV)"
+                      casilla={5}
                       value={d.identity.nit}
                       inputMode="numeric"
                       onChange={(v) => patch((x) => (x.identity.nit = v.replace(/\D/g, "")))}
@@ -322,13 +374,14 @@ function DeclaracionPage() {
                     />
                     <TextField
                       label="6. DV (Dígito de verificación)"
+                      casilla={6}
                       value={d.identity.dv}
                       onChange={(v) => patch((x) => (x.identity.dv = v.slice(0, 1)))}
                     />
-                    <TextField label="7. Primer apellido" value={d.identity.primerApellido} onChange={(v) => patch((x) => (x.identity.primerApellido = v))} />
-                    <TextField label="8. Segundo apellido" value={d.identity.segundoApellido} onChange={(v) => patch((x) => (x.identity.segundoApellido = v))} />
-                    <TextField label="9. Primer nombre" value={d.identity.primerNombre} onChange={(v) => patch((x) => (x.identity.primerNombre = v))} />
-                    <TextField label="10. Otros nombres" value={d.identity.otrosNombres} onChange={(v) => patch((x) => (x.identity.otrosNombres = v))} />
+                    <TextField label="7. Primer apellido" casilla={7} value={d.identity.primerApellido} onChange={(v) => patch((x) => (x.identity.primerApellido = v))} />
+                    <TextField label="8. Segundo apellido" casilla={8} value={d.identity.segundoApellido} onChange={(v) => patch((x) => (x.identity.segundoApellido = v))} />
+                    <TextField label="9. Primer nombre" casilla={9} value={d.identity.primerNombre} onChange={(v) => patch((x) => (x.identity.primerNombre = v))} />
+                    <TextField label="10. Otros nombres" casilla={10} value={d.identity.otrosNombres} onChange={(v) => patch((x) => (x.identity.otrosNombres = v))} />
                   </div>
 
                   <DeadlineInline
@@ -340,7 +393,7 @@ function DeclaracionPage() {
 
                   {/* Seccional y Actividad CIIU */}
                   <div className={fieldGrid}>
-                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden">
+                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden" data-field-casilla={12}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink truncate">12. Dirección seccional</p>
                     <button
@@ -359,7 +412,7 @@ function DeclaracionPage() {
                     <input
                       type="text"
                       maxLength={3}
-                      className="w-14 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-white shadow-2xs shrink-0"
+                      className="w-14 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-surface text-ink shadow-2xs shrink-0"
                       value={d.identity.dirSeccional || "02"}
                       onChange={(e) => patch((x) => (x.identity.dirSeccional = e.target.value.replace(/\D/g, "").slice(0, 3)))}
                       placeholder="02"
@@ -379,7 +432,7 @@ function DeclaracionPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden">
+                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden" data-field-casilla={24}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink truncate">24. Actividad económica CIIU</p>
                     <button
@@ -398,7 +451,7 @@ function DeclaracionPage() {
                     <input
                       type="text"
                       maxLength={4}
-                      className="w-18 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-white shadow-2xs shrink-0"
+                      className="w-18 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-surface text-ink shadow-2xs shrink-0"
                       value={d.identity.actividadCiiu || "0010"}
                       onChange={(e) => patch((x) => (x.identity.actividadCiiu = e.target.value.replace(/\D/g, "").slice(0, 4)))}
                       placeholder="0010"
@@ -444,6 +497,7 @@ function DeclaracionPage() {
                     </div>
                     <TextField
                       label="26. No. Formulario anterior"
+                      casilla={26}
                       value={d.identity.formAnterior}
                       placeholder={`Ej. 210${d.year - 1}00041029`}
                       onChange={(v) => patch((x) => (x.identity.formAnterior = v))}
@@ -2547,56 +2601,65 @@ function DeclaracionPage() {
 
         if (splitScreen && isDesktop) {
           return (
-            <Group
-              orientation="horizontal"
-              groupRef={splitGroupRef}
-              onLayoutChanged={(layout) => {
-                if (typeof layout.form === "number" && layout.form >= 20 && layout.form <= 80) {
-                  setSplitRatio(Math.round(layout.form));
-                }
-              }}
-              className="h-[calc(100vh-11rem)] min-h-[600px] w-full items-stretch"
-            >
-              <Panel
-                id="form"
-                defaultSize="46%"
-                minSize="25%"
-                maxSize="75%"
-                className="min-w-0 overflow-y-auto pr-2 scrollbar-subtle"
-              >
-                {formSections}
-              </Panel>
-
-              <Separator
-                id="split-divider"
-                data-testid="split-resize-handle"
-                title="Arrastra para ajustar el ancho de los paneles · Doble clic para restablecer"
-                className="group relative mx-1 flex w-3.5 shrink-0 cursor-col-resize items-center justify-center rounded-md transition-colors hover:bg-forest-mist/70 active:bg-forest-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
-              >
-                <span className="h-full w-[2px] rounded-full bg-line group-hover:bg-forest/70 group-active:bg-forest transition-colors" />
-                <span className="absolute flex h-9 w-5 items-center justify-center rounded-md border border-line bg-surface text-muted shadow-xs group-hover:border-forest group-hover:bg-forest group-hover:text-primary-fg group-active:border-forest group-active:bg-forest group-active:text-primary-fg transition-all">
-                  <GripVertical className="size-3.5" />
-                </span>
-              </Separator>
-
-              <Panel
-                id="preview"
-                defaultSize="54%"
-                minSize="25%"
-                maxSize="75%"
-                className="min-w-0 pl-1"
-              >
-                <Suspense
-                  fallback={
-                    <div className="flex h-full items-center justify-center rounded-xl border border-line bg-surface p-8 text-xs text-muted">
-                      Cargando Formulario 210 en vivo…
-                    </div>
+            <div className="h-[calc(100vh-8.5rem)] min-h-[580px] max-h-[960px] w-full overflow-hidden">
+              <Group
+                orientation="horizontal"
+                groupRef={splitGroupRef}
+                onLayoutChanged={(layout) => {
+                  if (typeof layout.form === "number" && layout.form >= 20 && layout.form <= 80) {
+                    setSplitRatio(Math.round(layout.form));
                   }
+                }}
+                className="h-full w-full items-stretch"
+              >
+                <Panel
+                  id="form"
+                  defaultSize="46%"
+                  minSize="25%"
+                  maxSize="75%"
+                  className="min-w-0 h-full"
                 >
-                  <LiveFormPreview />
-                </Suspense>
-              </Panel>
-            </Group>
+                  <div className="h-full overflow-y-auto pr-2 pb-6 scrollbar-subtle">
+                    {formSections}
+                  </div>
+                </Panel>
+
+                <Separator
+                  id="split-divider"
+                  data-testid="split-resize-handle"
+                  title="Arrastra para ajustar el ancho de los paneles · Doble clic para restablecer"
+                  className="group relative mx-1 flex w-3.5 shrink-0 cursor-col-resize items-center justify-center rounded-md transition-colors hover:bg-forest-mist/70 active:bg-forest-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+                >
+                  <span className="h-full w-[2px] rounded-full bg-line group-hover:bg-forest/70 group-active:bg-forest transition-colors" />
+                  <span className="absolute flex h-9 w-5 items-center justify-center rounded-md border border-line bg-surface text-muted shadow-xs group-hover:border-forest group-hover:bg-forest group-hover:text-primary-fg group-active:border-forest group-active:bg-forest group-active:text-primary-fg transition-all">
+                    <GripVertical className="size-3.5" />
+                  </span>
+                </Separator>
+
+                <Panel
+                  id="preview"
+                  defaultSize="54%"
+                  minSize="25%"
+                  maxSize="75%"
+                  className="min-w-0 h-full pl-1"
+                >
+                  <div className="h-full overflow-hidden">
+                    <Suspense
+                      fallback={
+                        <div className="flex h-full items-center justify-center rounded-xl border border-line bg-surface p-8 text-xs text-muted">
+                          Cargando Formulario 210 en vivo…
+                        </div>
+                      }
+                    >
+                      <LiveFormPreview
+                        activeCasilla={activeCasilla}
+                        onCasillaClick={handleLiveCasillaClick}
+                      />
+                    </Suspense>
+                  </div>
+                </Panel>
+              </Group>
+            </div>
           );
         }
 
@@ -2612,7 +2675,10 @@ function DeclaracionPage() {
                     </div>
                   }
                 >
-                  <LiveFormPreview />
+                  <LiveFormPreview
+                    activeCasilla={activeCasilla}
+                    onCasillaClick={handleLiveCasillaClick}
+                  />
                 </Suspense>
               </div>
             </div>
@@ -2868,7 +2934,12 @@ function DeclaracionPage() {
 
       <Suspense fallback={null}>
         {previewModalOpen ? (
-          <LiveFormPreview isModal onClose={() => setPreviewModalOpen(false)} />
+          <LiveFormPreview
+            isModal
+            activeCasilla={activeCasilla}
+            onCasillaClick={handleLiveCasillaClick}
+            onClose={() => setPreviewModalOpen(false)}
+          />
         ) : null}
 
         {compensacionesOpen ? (

@@ -24,9 +24,13 @@ import { formatCOP } from "@/lib/tax/format";
 export function LiveFormPreview({
   isModal = false,
   onClose,
+  activeCasilla = null,
+  onCasillaClick,
 }: {
   isModal?: boolean;
   onClose?: () => void;
+  activeCasilla?: number | null;
+  onCasillaClick?: (num: number) => void;
 }) {
   const d = useAppStore((s) => s.declaration);
   const c = useComputed();
@@ -60,6 +64,7 @@ export function LiveFormPreview({
 
   return (
     <div
+      data-testid="live-form-preview"
       className={
         isModal
           ? "fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-md animate-in fade-in duration-200"
@@ -82,7 +87,16 @@ export function LiveFormPreview({
             <Badge tone="forest" className="font-mono text-[10px] uppercase tracking-wider shrink-0">
               210 DIAN
             </Badge>
-            <span className="font-display text-xs sm:text-sm font-bold text-ink truncate max-w-[160px] xl:max-w-[260px]">
+            {activeCasilla ? (
+              <Badge
+                tone="warn"
+                className="font-mono text-[10px] tracking-tight shrink-0"
+                data-testid="live-active-casilla-badge"
+              >
+                Casilla {activeCasilla}
+              </Badge>
+            ) : null}
+            <span className="font-display text-xs sm:text-sm font-bold text-ink truncate max-w-[150px] xl:max-w-[240px]">
               AG {d.year} · {name}
             </span>
           </div>
@@ -152,7 +166,13 @@ export function LiveFormPreview({
 
         {/* Contenido scrolleable con el Formulario Oficial DIAN */}
         <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-bg-raised/70 scrollbar-subtle">
-          <OfficialDian210 hideHeaderActions={false} hideExportActions compact={!isModal} />
+          <OfficialDian210
+            hideHeaderActions={false}
+            hideExportActions
+            compact={!isModal}
+            activeCasilla={activeCasilla}
+            onCasillaClick={onCasillaClick}
+          />
         </div>
 
         {/* Barra inferior de resumen de saldos */}

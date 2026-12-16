@@ -33,7 +33,7 @@ export function MoneyField({
   const resolvedYear = year ?? activeYear ?? getDefaultTaxYear();
   const uvt = uvtFromPesos(value, resolvedYear, overrides);
   return (
-    <div className="space-y-1.5 min-w-0 w-full">
+    <div className="space-y-1.5 min-w-0 w-full" data-field-casilla={casilla ?? undefined}>
       <div className="flex items-start justify-between gap-2">
         <label htmlFor={id} className="text-xs font-semibold text-ink leading-snug block wrap-anywhere flex-1 min-w-0">
           {label}
@@ -74,6 +74,7 @@ export function TextField({
   placeholder,
   hint,
   inputMode,
+  casilla,
 }: {
   label: string;
   value: string;
@@ -81,10 +82,11 @@ export function TextField({
   placeholder?: string;
   hint?: string;
   inputMode?: "none" | "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+  casilla?: number;
 }) {
   const id = useId();
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-field-casilla={casilla ?? undefined}>
       <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}

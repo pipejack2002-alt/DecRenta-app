@@ -49,6 +49,8 @@ interface OfficialDian210Props {
   compact?: boolean;
   hideHeaderActions?: boolean;
   hideExportActions?: boolean;
+  activeCasilla?: number | null;
+  onCasillaClick?: (num: number) => void;
   className?: string;
 }
 
@@ -58,6 +60,8 @@ export function OfficialDian210({
   compact = false,
   hideHeaderActions = false,
   hideExportActions = false,
+  activeCasilla = null,
+  onCasillaClick,
   className = "",
 }: OfficialDian210Props) {
   const d = useAppStore((s) => s.declaration);
@@ -77,6 +81,7 @@ export function OfficialDian210({
   const [sheetHeight, setSheetHeight] = useState<number>(0);
   const [isDraggingWidth, setIsDraggingWidth] = useState(false);
   const [selectedCasilla, setSelectedCasilla] = useState<number | null>(null);
+  const [changedCasillas, setChangedCasillas] = useState<Set<number>>(() => new Set());
   const [isEditingDeclarante, setIsEditingDeclarante] = useState(false);
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
   const [catalogModalTab, setCatalogModalTab] = useState<"seccionales" | "ciiu">("seccionales");
@@ -84,11 +89,60 @@ export function OfficialDian210({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
+  const prevCasillasRef = useRef<Record<number, number> | null>(null);
 
   const [modalYearInput, setModalYearInput] = useState(String(d.year));
   useEffect(() => {
     setModalYearInput(String(d.year));
   }, [d.year]);
+
+  // Detectar en vivo qué casillas cambiaron al diligenciar para resaltarlas instantáneamente
+  useEffect(() => {
+    const prev = prevCasillasRef.current;
+    const nextSnapshot: Record<number, number> = { ...c.casillas };
+    prevCasillasRef.current = nextSnapshot;
+    if (!prev) return;
+
+    const changed: number[] = [];
+    const keys = new Set([...Object.keys(prev), ...Object.keys(nextSnapshot)]);
+    for (const k of keys) {
+      const n = Number(k);
+      if ((prev[n] ?? 0) !== (nextSnapshot[n] ?? 0)) {
+        changed.push(n);
+      }
+    }
+    if (changed.length === 0) return;
+
+    setChangedCasillas(new Set(changed));
+    const timer = window.setTimeout(() => {
+      setChangedCasillas(new Set());
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [c.casillas]);
+
+  // Auto-desplazar suavemente SOLO el contenedor del Formulario 210 (sin mover la ventana principal)
+  useEffect(() => {
+    if (!activeCasilla || !sheetRef.current) return;
+    const target = sheetRef.current.querySelector<HTMLElement>(`[data-casilla="${activeCasilla}"]`);
+    if (!target) return;
+
+    let scrollParent: HTMLElement | null = sheetRef.current.parentElement;
+    while (scrollParent && scrollParent !== document.body && scrollParent !== document.documentElement) {
+      const style = window.getComputedStyle(scrollParent);
+      if (
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        scrollParent.scrollHeight > scrollParent.clientHeight + 4
+      ) {
+        const parentRect = scrollParent.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const relativeTop = targetRect.top - parentRect.top + scrollParent.scrollTop;
+        const desiredTop = Math.max(0, relativeTop - parentRect.height / 2 + targetRect.height / 2);
+        scrollParent.scrollTo({ top: desiredTop, behavior: "smooth" });
+        return;
+      }
+      scrollParent = scrollParent.parentElement;
+    }
+  }, [activeCasilla]);
 
   // ResizeObserver moderno para autoadaptar el Formulario 210 a cualquier ancho de pantalla o panel
   useEffect(() => {
@@ -203,33 +257,61 @@ export function OfficialDian210({
     downloadFile(`formulario-210-ag${d.year}-${id.nit || "dian"}.csv`, csv, "text/csv");
   }
 
+  function handleCasillaActivate(num: number) {
+    setSelectedCasilla(num);
+    onCasillaClick?.(num);
+  }
+
   function Cell({
     num,
     className = "",
+    bold = false,
   }: {
     num: number;
     className?: string;
+    bold?: boolean;
   }) {
     const valStr = v(num);
     const highlighted = isMatch(num);
+    const isActive = activeCasilla === num;
+    const isFlashing = changedCasillas.has(num);
+    const isSelected = selectedCasilla === num;
+    const hasValue = valStr !== "" && valStr !== "0";
     const meta = CASILLAS_OFICIALES_210.find((x) => x.num === num);
 
     return (
       <div
-        onClick={() => setSelectedCasilla(num)}
+        data-casilla={num}
+        onClick={() => handleCasillaActivate(num)}
         title={meta ? `Casilla ${num}: ${meta.label} (${meta.legal})` : `Casilla ${num}`}
-        className={`relative flex items-center justify-end px-1.5 py-0.5 cursor-pointer font-mono text-[11px] leading-none transition-colors select-text ${
-          highlighted
-            ? "bg-[#ffeb99] ring-2 ring-amber-500 z-10 font-bold"
-            : valStr
-            ? "bg-white text-black font-semibold hover:bg-amber-100/60"
-            : "bg-white text-black hover:bg-amber-50"
+        className={`relative flex items-stretch cursor-pointer font-mono text-[10.5px] leading-none transition-all duration-200 select-text ${
+          isActive
+            ? "bg-[#fff3b0] ring-2 ring-[#d97706] z-20 font-bold shadow-xs"
+            : isFlashing
+              ? "bg-[#d1fae5] ring-1 ring-[#059669] z-10 font-bold"
+              : highlighted || isSelected
+                ? "bg-[#ffeb99] ring-2 ring-amber-500 z-10 font-bold"
+                : "bg-white text-black hover:bg-[#eef5fa]"
         } ${className}`}
       >
-        <span className="absolute left-1 top-0.5 font-sans text-[8px] text-gray-500 select-none pointer-events-none print:text-[6px] print:left-0.5 print:top-0">
+        <span
+          className={`flex items-center justify-center w-[22px] shrink-0 border-r border-[#8da3b8] font-sans text-[8px] font-bold select-none pointer-events-none print:text-[6.5px] print:w-[16px] ${
+            isActive
+              ? "bg-[#f59e0b]/25 text-[#78350f]"
+              : isFlashing
+                ? "bg-[#10b981]/20 text-[#065f46]"
+                : "bg-[#f2f6fa] text-[#1e3a52]"
+          }`}
+        >
           {num}
         </span>
-        <span className="tabular-nums text-right w-full pl-3 whitespace-nowrap print:text-[7.5px] print:pl-1.5">{valStr || "0"}</span>
+        <span
+          className={`flex items-center justify-end flex-1 px-1.5 py-0.5 tabular-nums text-right whitespace-nowrap print:text-[7.5px] print:px-1 ${
+            bold || hasValue ? "font-bold text-black" : "font-normal text-[#4b5563]"
+          }`}
+        >
+          {num === 140 ? valStr || "" : valStr || "0"}
+        </span>
       </div>
     );
   }
@@ -417,66 +499,94 @@ export function OfficialDian210({
                 fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
               }}
             >
-          {/* Marca de agua de fondo */}
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.035] overflow-hidden">
-            <svg viewBox="0 0 500 500" className="size-[850px] text-black fill-current">
-              <circle cx="250" cy="250" r="230" fill="none" stroke="currentColor" strokeWidth="8" />
-              <path d="M250 50 A200 200 0 0 1 450 250 A200 200 0 0 1 250 450 A200 200 0 0 1 50 250 A200 200 0 0 1 250 50 Z" fill="none" stroke="currentColor" strokeWidth="6" />
-              <text x="250" y="270" textAnchor="middle" fontSize="48" fontWeight="bold" letterSpacing="4">DIAN · 210</text>
-            </svg>
+          {/* Marca de agua oficial sutil diagonal */}
+          <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden opacity-[0.045] print:hidden">
+            <span className="-rotate-35 font-sans text-[92px] font-black uppercase tracking-[0.22em] text-[#2b5d82] select-none whitespace-nowrap">
+              BORRADOR · DIAN 210
+            </span>
           </div>
 
           {/* ———————————————————————————————————————————————————————————
-              1. ENCABEZADO OFICIAL DIAN (Idéntico a Formulario_210_2024.pdf)
+              1. ENCABEZADO OFICIAL DIAN (Réplica 1:1 del Formulario 210 PDF)
               ——————————————————————————————————————————————————————————— */}
           <div className="grid grid-cols-12 border-b border-black">
-            {/* Logo DIAN y Casilla 1 */}
+            {/* Logo DIAN y Casilla 1 (4 cajillas individuales de año) */}
             <div
-              className={`col-span-3 border-r border-black p-2 flex flex-col justify-between cursor-pointer transition-colors ${
-                selectedCasilla === 1 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
+              data-casilla={1}
+              className={`col-span-3 border-r border-black flex flex-col justify-between cursor-pointer transition-colors ${
+                selectedCasilla === 1 || activeCasilla === 1
+                  ? "bg-[#fff3b0] ring-2 ring-[#d97706]"
+                  : "hover:bg-[#eef5fa]"
               }`}
-              onClick={() => setSelectedCasilla(1)}
+              onClick={() => handleCasillaActivate(1)}
               onDoubleClick={() => setIsEditingDeclarante(true)}
               title="Casilla 1: Año gravable (Art. 596 E.T.) - Clic para instructivo / Doble clic para editar"
             >
-              <div className="flex items-center gap-1.5">
-                {/* Logotipo DIAN oficial */}
-                <div className="font-sans text-2xl font-black tracking-tight text-black flex items-baseline uppercase">
-                  <span>D</span>
-                  <span className="text-[#2D6187]">I</span>
-                  <span>AN</span>
-                </div>
+              {/* Logotipo DIAN geométrico oficial */}
+              <div className="border-b border-black px-3 py-1.5 flex items-center justify-center bg-white">
+                <svg viewBox="0 0 180 34" className="h-7 w-auto" aria-label="DIAN">
+                  <path d="M6 5h22c9 0 15 5 15 12s-6 12-15 12H6V5zm4.5 3.6v16.8H27.5c6.5 0 10.6-3.4 10.6-8.4s-4.1-8.4-10.6-8.4H10.5z" fill="#1e293b" />
+                  <rect x="57" y="5" width="4.5" height="24" fill="#2b5d82" />
+                  <path d="M92 5h4.5l18 24h-5.3l-4.5-6.2H83.5L79 29h-5L92 5zm2.1 5.4L86 20.1h16.2l-8.1-9.7z" fill="#1e293b" />
+                  <path d="M126 5h4.6l22.4 18.2V5h4.4v24h-4.4L130.4 10.8V29H126V5z" fill="#1e293b" />
+                </svg>
               </div>
-              <div className="mt-2 text-[9px] leading-tight">
-                <span className="font-bold">1. Año:</span>
-                <span className="ml-2 font-mono text-sm font-black text-forest-deep">{d.year}</span>
-                <p className="text-[8px] text-gray-500 mt-1">Espacio reservado para la DIAN (Clic para editar)</p>
+              <div className="px-2.5 py-1.5 flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[9.5px] font-bold text-black shrink-0">1. Año</span>
+                  <div className="inline-flex border border-black divide-x divide-black bg-white">
+                    {String(d.year)
+                      .padStart(4, "0")
+                      .slice(0, 4)
+                      .split("")
+                      .map((digit, idx) => (
+                        <span
+                          key={idx}
+                          className="flex h-5 w-5 items-center justify-center font-mono text-xs font-bold text-black"
+                        >
+                          {digit}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+                <p className="text-[8px] text-[#374151] leading-none">
+                  Espacio reservado para la DIAN
+                </p>
               </div>
             </div>
 
             {/* Título Central y Casilla 4 */}
-            <div className="col-span-7 border-r border-black p-2 flex flex-col justify-between text-center">
-              <h1 className="font-sans text-[13px] font-bold uppercase tracking-tight leading-snug px-4">
-                Declaración de renta y complementario personas naturales y asimiladas residentes y sucesiones ilíquidas de causantes residentes
-              </h1>
+            <div className="col-span-7 border-r border-black flex flex-col justify-between bg-white">
+              <div className="px-4 pt-2 pb-1.5 text-center border-b border-[#cbd5e1]">
+                <h1 className="font-sans text-[13px] font-bold tracking-tight leading-snug text-black">
+                  Declaración de renta y complementario
+                  <br />
+                  personas naturales y asimiladas residentes
+                  <br />
+                  y sucesiones ilíquidas de causantes residentes
+                </h1>
+              </div>
               <div
-                className={`mt-2 inline-flex items-center justify-center gap-2 text-[10px] cursor-pointer rounded p-1 transition-colors self-center ${
-                  selectedCasilla === 4 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
+                data-casilla={4}
+                className={`px-3 py-1.5 flex items-center justify-between gap-2 text-[10px] cursor-pointer transition-colors ${
+                  selectedCasilla === 4 || activeCasilla === 4
+                    ? "bg-[#fff3b0] ring-2 ring-[#d97706]"
+                    : "hover:bg-[#eef5fa]"
                 }`}
-                onClick={() => setSelectedCasilla(4)}
+                onClick={() => handleCasillaActivate(4)}
                 onDoubleClick={() => setIsEditingDeclarante(true)}
                 title="Casilla 4: Número de formulario único (Art. 578 E.T.) - Clic para instructivo / Doble clic para editar"
               >
-                <span className="font-bold">4. Número de formulario:</span>
-                <span className="font-mono font-bold text-xs bg-gray-50 px-2 py-0.5 border border-gray-300">
+                <span className="text-[9px] font-semibold text-black">4. Número de formulario</span>
+                <span className="font-mono font-bold text-xs tracking-wider bg-[#f8fafc] px-2.5 py-0.5 border border-[#64748b] text-black">
                   {id.numeroFormulario || `210${d.year}000${id.nit ? id.nit.slice(-5) : "41029"}`}
                 </span>
               </div>
             </div>
 
             {/* Caja Azul Oficial 210 */}
-            <div className="col-span-2 bg-[#2D6187] text-white flex items-center justify-center p-2 print:bg-[#2D6187]! print:text-white!">
-              <span className="font-sans text-5xl font-black tracking-normal print:text-white!">
+            <div className="col-span-2 bg-[#2b5d82] text-white flex items-center justify-center p-2 print:bg-[#2b5d82]! print:text-white!">
+              <span className="font-sans text-[52px] leading-none font-bold tracking-tight print:text-white!">
                 210
               </span>
             </div>
@@ -485,193 +595,201 @@ export function OfficialDian210({
           {/* ———————————————————————————————————————————————————————————
               2. DATOS DEL DECLARANTE (Casillas 5 a 28)
               ——————————————————————————————————————————————————————————— */}
-          <div className="border-b border-black text-[10px]">
-            {/* Fila NIT, DV, Nombres y Seccional */}
-            <div className="flex border-b border-black">
-              <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7.5px] font-bold tracking-tight text-gray-700 py-1">
+          <div className="border-b border-black text-[9.5px]">
+            <div className="flex">
+              <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7.5px] font-bold tracking-tight text-black py-1 text-center leading-none">
                   Datos del declarante
                 </span>
               </div>
 
-              <div className="flex-1 grid grid-cols-12 divide-x divide-black">
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 5 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(5)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 5: Número de Identificación Tributaria (NIT) - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">5. Número de Identificación Tributaria (NIT)</span>
-                  <span className="font-mono font-bold text-xs">{id.nit || "—"}</span>
+              <div className="flex-1">
+                {/* Fila 1: 5 a 12 */}
+                <div className="grid grid-cols-12 divide-x divide-black border-b border-black">
+                  <div
+                    data-casilla={5}
+                    className={`col-span-3 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 5 || activeCasilla === 5 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(5)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 5: Número de Identificación Tributaria (NIT)"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">
+                      5. Número de Identificación Tributaria (NIT)
+                    </span>
+                    <span className="mt-0.5 block font-mono font-bold text-xs tracking-[0.14em] text-black">
+                      {id.nit || "—"}
+                    </span>
+                  </div>
+                  <div
+                    data-casilla={6}
+                    className={`col-span-1 px-1 py-1 text-center cursor-pointer transition-colors ${
+                      selectedCasilla === 6 || activeCasilla === 6 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(6)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 6: Dígito de Verificación (DV)"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">6.DV</span>
+                    <span className="mt-0.5 block font-mono font-bold text-xs text-black">{id.dv || "0"}</span>
+                  </div>
+                  <div
+                    data-casilla={7}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 7 || activeCasilla === 7 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(7)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 7: Primer apellido"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">7. Primer apellido</span>
+                    <span className="mt-0.5 block font-bold uppercase text-[10.5px] truncate text-black">{id.primerApellido || "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={8}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 8 || activeCasilla === 8 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(8)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 8: Segundo apellido"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">8. Segundo apellido</span>
+                    <span className="mt-0.5 block font-bold uppercase text-[10.5px] truncate text-black">{id.segundoApellido || "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={9}
+                    className={`col-span-1 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 9 || activeCasilla === 9 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(9)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 9: Primer nombre"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">9. Primer nombre</span>
+                    <span className="mt-0.5 block font-bold uppercase text-[10.5px] truncate text-black">{id.primerNombre || "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={10}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 10 || activeCasilla === 10 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(10)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 10: Otros nombres"
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-tight">10. Otros nombres</span>
+                    <span className="mt-0.5 block font-bold uppercase text-[10.5px] truncate text-black">{id.otrosNombres || "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={12}
+                    className={`col-span-1 px-1 py-1 text-center cursor-pointer transition-colors ${
+                      selectedCasilla === 12 || activeCasilla === 12 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "bg-white hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(12)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                    title="Casilla 12: Código Dirección Seccional"
+                  >
+                    <span className="block text-[7px] text-[#1f2937] leading-none">12. Cód. Dir. secc.</span>
+                    <span className="mt-0.5 block font-mono font-bold text-xs text-black">{id.dirSeccional || "03"}</span>
+                  </div>
                 </div>
-                <div
-                  className={`col-span-1 p-1 text-center cursor-pointer transition-colors ${
-                    selectedCasilla === 6 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(6)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 6: Dígito de Verificación (DV) - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">6.DV</span>
-                  <span className="font-mono font-bold text-xs">{id.dv || "0"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 7 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(7)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 7: Primer apellido - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">7. Primer apellido</span>
-                  <span className="font-semibold uppercase text-[11px] whitespace-nowrap block">{id.primerApellido || "—"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 8 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(8)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 8: Segundo apellido - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">8. Segundo apellido</span>
-                  <span className="font-semibold uppercase text-[11px] whitespace-nowrap block">{id.segundoApellido || "—"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 9 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(9)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 9: Primer nombre - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">9. Primer nombre</span>
-                  <span className="font-semibold uppercase text-[11px] whitespace-nowrap block">{id.primerNombre || "—"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 10 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(10)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 10: Otros nombres - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">10. Otros nombres</span>
-                  <span className="font-semibold uppercase text-[11px] whitespace-nowrap block">{id.otrosNombres || "—"}</span>
-                </div>
-                <div
-                  className={`col-span-1 p-1 text-center cursor-pointer transition-colors ${
-                    selectedCasilla === 12 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(12)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 12: Código Dirección Seccional DIAN - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[7.5px] text-gray-600 leading-none">12.Cód.Secc</span>
-                  <span className="font-mono font-bold text-xs">{id.dirSeccional || "03"}</span>
-                </div>
-              </div>
-            </div>
 
-            {/* Fila Actividad CIIU, Correcciones y Casilla 28 */}
-            <div className="flex bg-[#f4f7f9]">
-              <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center shrink-0" />
-              <div className="flex-1 grid grid-cols-12 divide-x divide-black">
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 24 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(24)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 24: Actividad económica principal CIIU - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">24. Actividad económica principal</span>
-                  <span className="font-mono font-bold text-xs">{id.actividadCiiu || "0010"}</span>
-                </div>
-                <div
-                  className={`col-span-1 p-1 text-center cursor-pointer transition-colors ${
-                    selectedCasilla === 25 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(25)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 25: Código de corrección (1, 2, 3) - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[7.5px] text-gray-600 leading-none">25. Cód</span>
-                  <span className="font-mono font-bold text-xs">{id.esCorreccion ? (id.codCorreccion || "1") : "—"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 cursor-pointer transition-colors ${
-                    selectedCasilla === 26 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(26)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 26: Número de formulario anterior - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[8px] text-gray-600">26. No. Formulario anterior</span>
-                  <span className="font-mono text-xs">{id.esCorreccion ? (id.formAnterior || "—") : "—"}</span>
-                </div>
-                <div
-                  className={`col-span-2 p-1 text-center cursor-pointer transition-colors ${
-                    selectedCasilla === 27 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-50"
-                  }`}
-                  onClick={() => setSelectedCasilla(27)}
-                  onDoubleClick={() => setIsEditingDeclarante(true)}
-                  title="Casilla 27: Fracción año gravable siguiente - Clic para instructivo / Doble clic para editar"
-                >
-                  <span className="block text-[7.5px] text-gray-600 leading-none">27. Fracción año gravable sig.</span>
-                  <span className="font-semibold text-xs">{id.fraccionAnioSiguiente ? "SÍ" : "NO"}</span>
-                </div>
-                <div
-                  className={`col-span-5 p-1 bg-white flex items-center justify-between gap-1.5 cursor-pointer px-2 ${
-                    selectedCasilla === 28 ? "bg-[#ffeb99] ring-2 ring-amber-500" : ""
-                  }`}
-                  onClick={() => setSelectedCasilla(28)}
-                  title="Casilla 28: 1% compras factura electrónica (Tope 240 UVT) - Clic para ver instructivo"
-                >
-                  <span className="text-[7.5px] text-gray-700 leading-tight">
-                    28. Uno por ciento (1%) de compras con factura electrónica
-                  </span>
-                  <Cell num={28} className="w-28 shrink-0 border border-gray-300" />
+                {/* Fila 2: 24 a 28 */}
+                <div className="grid grid-cols-12 divide-x divide-black bg-[#f4f7fa]">
+                  <div
+                    data-casilla={24}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 24 || activeCasilla === 24 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(24)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-none">24. Actividad económica principal</span>
+                    <span className="mt-0.5 block font-mono font-bold text-xs tracking-widest text-black">{id.actividadCiiu || "0010"}</span>
+                  </div>
+                  <div
+                    data-casilla={25}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 25 || activeCasilla === 25 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(25)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                  >
+                    <span className="block text-[7px] text-[#1f2937] leading-none">Si es una corrección indique: 25. Cód.</span>
+                    <span className="mt-0.5 block font-mono font-bold text-xs text-black">{id.esCorreccion ? (id.codCorreccion || "1") : "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={26}
+                    className={`col-span-2 px-1.5 py-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 26 || activeCasilla === 26 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(26)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                  >
+                    <span className="block text-[7.5px] text-[#1f2937] leading-none">26. No. Formulario anterior</span>
+                    <span className="mt-0.5 block font-mono text-xs text-black">{id.esCorreccion ? (id.formAnterior || "—") : "—"}</span>
+                  </div>
+                  <div
+                    data-casilla={27}
+                    className={`col-span-2 px-1.5 py-1 flex items-center justify-between gap-1 cursor-pointer transition-colors ${
+                      selectedCasilla === 27 || activeCasilla === 27 ? "bg-[#fff3b0] ring-2 ring-[#d97706]" : "hover:bg-[#eef5fa]"
+                    }`}
+                    onClick={() => handleCasillaActivate(27)}
+                    onDoubleClick={() => setIsEditingDeclarante(true)}
+                  >
+                    <span className="text-[7px] text-[#1f2937] leading-tight">27. Fracción año gravable siguiente</span>
+                    <span className="flex size-4 shrink-0 items-center justify-center border border-black bg-white font-mono text-[10px] font-bold">
+                      {id.fraccionAnioSiguiente ? "X" : ""}
+                    </span>
+                  </div>
+                  <div className="col-span-4 flex items-stretch bg-white">
+                    <div className="flex-1 px-1.5 py-1 flex items-center text-[7.5px] text-[#1f2937] leading-tight">
+                      28. Uno por ciento (1%) de compras con factura electrónica
+                    </div>
+                    <Cell num={28} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* ———————————————————————————————————————————————————————————
-              3. SECCIÓN PATRIMONIO (Casillas 29 a 31)
+              3. SECCIÓN PATRIMONIO (Casillas 29 a 31 — Horizontal 1:1 DIAN PDF)
               ——————————————————————————————————————————————————————————— */}
-          <div className="flex border-b border-black bg-[#dbe7f0] text-[10px] font-bold">
-            <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center shrink-0">
-              <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7px] font-bold uppercase tracking-tight text-gray-700 py-1">
-                Patrimonio
-              </span>
+          <div className="grid grid-cols-12 divide-x divide-black border-b border-black bg-[#eaf1f7] text-[9.5px]">
+            <div className="col-span-1 bg-[#dbe7f0] flex items-center justify-center px-1 py-1 font-bold text-[9.5px] text-black">
+              Patrimonio
             </div>
-            <div className="flex-1 grid grid-cols-12 divide-x divide-black items-center">
-              <div className="col-span-4 flex items-center justify-between px-2 py-0.5 bg-white">
-                <span className="text-[9px] font-normal">Total patrimonio bruto</span>
-                <Cell num={29} className="w-28 border border-gray-300" />
+            <div className="col-span-4 flex items-stretch bg-white">
+              <div className="flex-1 px-2 py-1 flex items-center text-[9px] font-medium text-black">
+                Total patrimonio bruto
               </div>
-              <div className="col-span-4 flex items-center justify-between px-2 py-0.5 bg-white">
-                <span className="text-[9px] font-normal">Deudas</span>
-                <Cell num={30} className="w-28 border border-gray-300" />
+              <Cell num={29} className="w-[140px] shrink-0 border-l border-black" bold />
+            </div>
+            <div className="col-span-3 flex items-stretch bg-white">
+              <div className="flex-1 px-2 py-1 flex items-center text-[9px] font-medium text-black">
+                Deudas
               </div>
-              <div className="col-span-4 flex items-center justify-between px-2 py-0.5 bg-[#eaf1f7]">
-                <span className="text-[9px] font-bold">Total patrimonio líquido</span>
-                <Cell num={31} className="w-32 border border-black font-bold" />
+              <Cell num={30} className="w-[132px] shrink-0 border-l border-black" />
+            </div>
+            <div className="col-span-4 flex items-stretch bg-[#eaf1f7]">
+              <div className="flex-1 px-2 py-1 flex items-center text-[9px] font-bold text-black">
+                Total patrimonio líquido
               </div>
+              <Cell num={31} className="w-[142px] shrink-0 border-l border-black" bold />
             </div>
           </div>
 
           {/* ———————————————————————————————————————————————————————————
               4. CÉDULA GENERAL: TABLA MULTICOLUMNA (32 a 90)
               ——————————————————————————————————————————————————————————— */}
-          <div className="border-b border-black text-[9.5px]">
+          <div className="border-b border-black text-[9px] text-black">
             <div className="flex">
-              {/* Etiqueta vertical izquierda: Cédula General */}
-              <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[8px] font-bold uppercase tracking-wider text-gray-800 py-4">
+              {/* Etiqueta vertical izquierda: Cédula general */}
+              <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[8px] font-bold tracking-wider text-black py-4">
                   Cédula general
                 </span>
               </div>
@@ -679,159 +797,198 @@ export function OfficialDian210({
               {/* Contenedor de la Matriz Cedular */}
               <div className="flex-1">
                 {/* Cabecera de Columnas */}
-                <div className="grid grid-cols-12 border-b border-black bg-[#dbe7f0] text-[9px] font-bold text-center divide-x divide-black">
-                  <div className="col-span-4 p-1 text-left pl-2">Conceptos/rentas</div>
-                  <div className="col-span-2 p-1">Rentas de trabajo</div>
-                  <div className="col-span-2 p-1 leading-tight">
-                    Rentas de trabajo que no provengan de una relación laboral
+                <div className="grid grid-cols-12 border-b border-black bg-[#dbe7f0] text-[8.5px] font-bold text-center divide-x divide-black items-stretch">
+                  <div className="col-span-4 px-2 py-1 text-left flex items-center">Conceptos/rentas</div>
+                  <div className="col-span-2 px-1 py-1 flex items-center justify-center">Rentas de trabajo</div>
+                  <div className="col-span-2 px-1 py-1 leading-tight flex items-center justify-center text-[7.5px]">
+                    Rentas de trabajo que no provengan de una relación laboral o legal y reglamentaria
                   </div>
-                  <div className="col-span-2 p-1">Rentas de capital</div>
-                  <div className="col-span-2 p-1">Rentas no laborales</div>
+                  <div className="col-span-2 px-1 py-1 flex items-center justify-center">Rentas de capital</div>
+                  <div className="col-span-2 px-1 py-1 flex items-center justify-center">Rentas no laborales</div>
                 </div>
 
                 {/* Filas de la Cédula General */}
-                <div className="divide-y divide-gray-300">
+                <div className="divide-y divide-[#9fb2c2]">
                   {/* Ingresos brutos */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd]">Ingresos brutos</div>
+                  <div className="grid grid-cols-12 divide-x divide-black min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] flex items-center">Ingresos brutos</div>
                     <Cell num={32} className="col-span-2" />
                     <Cell num={43} className="col-span-2" />
                     <Cell num={58} className="col-span-2" />
                     <Cell num={74} className="col-span-2" />
                   </div>
 
-                  {/* Devoluciones, rebajas y descuentos (Bloque continuo deshabilitado en Trabajo, Honorarios y Capital) */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd]">Devoluciones, rebajas y descuentos</div>
-                    <div className="col-span-6 bg-[#b4c6d4]" />
+                  {/* Devoluciones, rebajas y descuentos */}
+                  <div className="grid grid-cols-12 divide-x divide-black min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] flex items-center">
+                      Devoluciones, rebajas y descuentos
+                    </div>
+                    <div className="col-span-6 bg-[#c8d5e0]" />
                     <Cell num={75} className="col-span-2" />
                   </div>
 
                   {/* Ingresos no constitutivos de renta */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd]">Ingresos no constitutivos de renta</div>
+                  <div className="grid grid-cols-12 divide-x divide-black min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] flex items-center">
+                      Ingresos no constitutivos de renta
+                    </div>
                     <Cell num={33} className="col-span-2" />
                     <Cell num={44} className="col-span-2" />
                     <Cell num={59} className="col-span-2" />
                     <Cell num={76} className="col-span-2" />
                   </div>
 
-                  {/* Costos y deducciones procedentes (Deshabilitado en Trabajo) */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd]">Costos y deducciones procedentes</div>
-                    <div className="col-span-2 bg-[#b4c6d4]" />
+                  {/* Costos y deducciones procedentes */}
+                  <div className="grid grid-cols-12 divide-x divide-black min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] flex items-center">
+                      Costos y deducciones procedentes
+                    </div>
+                    <div className="col-span-2 bg-[#c8d5e0]" />
                     <Cell num={45} className="col-span-2" />
                     <Cell num={60} className="col-span-2" />
                     <Cell num={77} className="col-span-2" />
                   </div>
 
                   {/* Renta líquida */}
-                  <div className="grid grid-cols-12 divide-x divide-black bg-[#eef4f8] font-semibold">
-                    <div className="col-span-4 px-2 py-0.5">Renta líquida</div>
-                    <Cell num={34} className="col-span-2 font-bold" />
-                    <Cell num={46} className="col-span-2 font-bold" />
-                    <Cell num={61} className="col-span-2 font-bold" />
-                    <Cell num={78} className="col-span-2 font-bold" />
+                  <div className="grid grid-cols-12 divide-x divide-black bg-[#eaf1f7] font-semibold min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 flex items-center">Renta líquida</div>
+                    <Cell num={34} className="col-span-2" bold />
+                    <Cell num={46} className="col-span-2" bold />
+                    <Cell num={61} className="col-span-2" bold />
+                    <Cell num={78} className="col-span-2" bold />
                   </div>
 
-                  {/* Rentas líquidas pasivas - ECE (Bloque continuo deshabilitado en Trabajo y Honorarios) */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd]">Rentas líquidas pasivas - ECE</div>
-                    <div className="col-span-4 bg-[#b4c6d4]" />
+                  {/* Rentas líquidas pasivas - ECE */}
+                  <div className="grid grid-cols-12 divide-x divide-black min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] flex items-center">
+                      Rentas líquidas pasivas - ECE
+                    </div>
+                    <div className="col-span-4 bg-[#c8d5e0]" />
                     <Cell num={62} className="col-span-2" />
                     <Cell num={79} className="col-span-2" />
                   </div>
 
-                  {/* Bloque Rentas Exentas */}
+                  {/* Sub-bloque anidado: Rentas exentas (con barra vertical oficial) */}
                   <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] pl-4 italic">
-                      • Aportes voluntarios AFC, FVP y AVC
+                    <div className="col-span-4 flex">
+                      <div className="w-[18px] bg-[#edf3f8] border-r border-black flex items-center justify-center shrink-0">
+                        <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.5px] font-bold tracking-tight text-black py-1 text-center leading-none">
+                          Rentas exentas
+                        </span>
+                      </div>
+                      <div className="flex-1 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                        <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                          Aportes voluntarios AFC, FVP y/o AVC
+                        </div>
+                        <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                          Otras rentas exentas
+                        </div>
+                        <div className="px-2 py-0.5 bg-[#eef4f8] font-semibold flex items-center min-h-[21px]">
+                          Total rentas exentas
+                        </div>
+                      </div>
                     </div>
-                    <Cell num={35} className="col-span-2" />
-                    <Cell num={47} className="col-span-2" />
-                    <Cell num={63} className="col-span-2" />
-                    <Cell num={80} className="col-span-2" />
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={35} />
+                      <Cell num={36} />
+                      <Cell num={37} bold />
+                    </div>
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={47} />
+                      <Cell num={48} />
+                      <Cell num={49} bold />
+                    </div>
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={63} />
+                      <Cell num={64} />
+                      <Cell num={65} bold />
+                    </div>
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={80} />
+                      <Cell num={81} />
+                      <Cell num={82} bold />
+                    </div>
                   </div>
 
+                  {/* Sub-bloque anidado: Deducciones imputables (con barra vertical oficial) */}
                   <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] pl-4 italic">
-                      • Otras rentas exentas
+                    <div className="col-span-4 flex">
+                      <div className="w-[18px] bg-[#edf3f8] border-r border-black flex items-center justify-center shrink-0">
+                        <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.5px] font-bold tracking-tight text-black py-1 text-center leading-none">
+                          Deducciones imputables
+                        </span>
+                      </div>
+                      <div className="flex-1 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                        <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                          Intereses de vivienda
+                        </div>
+                        <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                          Otras deducciones imputables
+                        </div>
+                        <div className="px-2 py-0.5 bg-[#eef4f8] font-semibold flex items-center min-h-[21px]">
+                          Total deducciones imputables
+                        </div>
+                      </div>
                     </div>
-                    <Cell num={36} className="col-span-2" />
-                    <Cell num={48} className="col-span-2" />
-                    <Cell num={64} className="col-span-2" />
-                    <Cell num={81} className="col-span-2" />
-                  </div>
-
-                  <div className="grid grid-cols-12 divide-x divide-black bg-[#f0f5f9] font-medium">
-                    <div className="col-span-4 px-2 py-0.5 pl-2 font-semibold">Total rentas exentas</div>
-                    <Cell num={37} className="col-span-2" />
-                    <Cell num={49} className="col-span-2" />
-                    <Cell num={65} className="col-span-2" />
-                    <Cell num={82} className="col-span-2" />
-                  </div>
-
-                  {/* Bloque Deducciones Imputables */}
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] pl-4 italic">
-                      • Intereses de vivienda
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={38} />
+                      <Cell num={39} />
+                      <Cell num={40} bold />
                     </div>
-                    <Cell num={38} className="col-span-2" />
-                    <Cell num={50} className="col-span-2" />
-                    <Cell num={66} className="col-span-2" />
-                    <Cell num={83} className="col-span-2" />
-                  </div>
-
-                  <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 px-2 py-0.5 bg-[#f9fbfd] pl-4 italic">
-                      • Otras deducciones imputables
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={50} />
+                      <Cell num={51} />
+                      <Cell num={52} bold />
                     </div>
-                    <Cell num={39} className="col-span-2" />
-                    <Cell num={51} className="col-span-2" />
-                    <Cell num={67} className="col-span-2" />
-                    <Cell num={84} className="col-span-2" />
-                  </div>
-
-                  <div className="grid grid-cols-12 divide-x divide-black bg-[#f0f5f9] font-medium">
-                    <div className="col-span-4 px-2 py-0.5 pl-2 font-semibold">Total deducciones imputables</div>
-                    <Cell num={40} className="col-span-2" />
-                    <Cell num={52} className="col-span-2" />
-                    <Cell num={68} className="col-span-2" />
-                    <Cell num={85} className="col-span-2" />
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={66} />
+                      <Cell num={67} />
+                      <Cell num={68} bold />
+                    </div>
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <Cell num={83} />
+                      <Cell num={84} />
+                      <Cell num={85} bold />
+                    </div>
                   </div>
 
                   {/* Rentas exentas y/o deduc. imputables (Limitadas) */}
-                  <div className="grid grid-cols-12 divide-x divide-black bg-[#e9f0f6] font-semibold">
-                    <div className="col-span-4 px-2 py-0.5">
+                  <div className="grid grid-cols-12 divide-x divide-black bg-[#e8f0f7] font-semibold min-h-[21px]">
+                    <div className="col-span-4 px-2 py-0.5 flex items-center">
                       Rentas exentas y/o deduc. imputables (Limitadas)
                     </div>
-                    <Cell num={41} className="col-span-2" />
-                    <Cell num={53} className="col-span-2" />
-                    <Cell num={69} className="col-span-2" />
-                    <Cell num={86} className="col-span-2" />
+                    <Cell num={41} className="col-span-2" bold />
+                    <Cell num={53} className="col-span-2" bold />
+                    <Cell num={69} className="col-span-2" bold />
+                    <Cell num={86} className="col-span-2" bold />
                   </div>
 
-                  {/* Bloque de 3 filas con columna de trabajo unificada continua (sin líneas divisorias interiores) */}
+                  {/* Bloque de 3 filas con columna de trabajo bloqueada continua */}
                   <div className="grid grid-cols-12 divide-x divide-black">
-                    <div className="col-span-4 divide-y divide-gray-300">
-                      <div className="px-2 py-0.5 bg-[#f9fbfd]">Renta líquida ordinaria del ejercicio</div>
-                      <div className="px-2 py-0.5 bg-[#f9fbfd]">Pérdida líquida del ejercicio</div>
-                      <div className="px-2 py-0.5 bg-[#f9fbfd]">Compensaciones por pérdidas</div>
+                    <div className="col-span-4 grid grid-rows-3 divide-y divide-[#9fb2c2]">
+                      <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                        Renta líquida ordinaria del ejercicio
+                      </div>
+                      <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                        Pérdida líquida del ejercicio
+                      </div>
+                      <div className="px-2 py-0.5 bg-[#f9fbfd] flex items-center min-h-[21px]">
+                        Compensaciones por pérdidas
+                      </div>
                     </div>
                     {/* Columna Rentas de Trabajo bloqueada 100% continua */}
-                    <div className="col-span-2 bg-[#b4c6d4]" />
-                    {/* Columnas Honorarios, Capital y No Laborales con sus casillas */}
-                    <div className="col-span-2 divide-y divide-gray-300">
+                    <div className="col-span-2 bg-[#c8d5e0]" />
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
                       <Cell num={54} />
                       <Cell num={55} />
                       <Cell num={56} />
                     </div>
-                    <div className="col-span-2 divide-y divide-gray-300">
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
                       <Cell num={70} />
                       <Cell num={71} />
                       <Cell num={72} />
                     </div>
-                    <div className="col-span-2 divide-y divide-gray-300">
+                    <div className="col-span-2 grid grid-rows-3 divide-y divide-[#9fb2c2]">
                       <Cell num={87} />
                       <Cell num={88} />
                       <Cell num={89} />
@@ -839,12 +996,12 @@ export function OfficialDian210({
                   </div>
 
                   {/* Renta líquida ordinaria */}
-                  <div className="grid grid-cols-12 divide-x divide-black bg-[#dbe7f0] font-bold">
-                    <div className="col-span-4 px-2 py-0.5">Renta líquida ordinaria</div>
-                    <Cell num={42} className="col-span-2 font-bold" />
-                    <Cell num={57} className="col-span-2 font-bold" />
-                    <Cell num={73} className="col-span-2 font-bold" />
-                    <Cell num={90} className="col-span-2 font-bold" />
+                  <div className="grid grid-cols-12 divide-x divide-black bg-[#dbe7f0] font-bold min-h-[22px]">
+                    <div className="col-span-4 px-2 py-0.5 flex items-center">Renta líquida ordinaria</div>
+                    <Cell num={42} className="col-span-2" bold />
+                    <Cell num={57} className="col-span-2" bold />
+                    <Cell num={73} className="col-span-2" bold />
+                    <Cell num={90} className="col-span-2" bold />
                   </div>
                 </div>
               </div>
@@ -852,51 +1009,60 @@ export function OfficialDian210({
           </div>
 
           {/* ———————————————————————————————————————————————————————————
-              5. DEPURACIÓN CÉDULA GENERAL (Casillas 91 a 98)
+              5. DEPURACIÓN CÉDULA GENERAL (Casillas 91 a 98 — 2×4 ancho completo oficial)
               ——————————————————————————————————————————————————————————— */}
-          <div className="flex border-b border-black bg-[#eef4f8] text-[9px]">
-            <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center shrink-0">
-              <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.5px] font-bold uppercase tracking-tight text-gray-700 py-1">
-                Depuración
-              </span>
-            </div>
-            <div className="flex-1">
-              <div className="grid grid-cols-12 divide-x divide-black border-b border-gray-300">
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Ren. líquida céd. gen.</span>
-                  <Cell num={91} className="w-24 border border-gray-300" />
+          <div className="border-b border-black bg-[#eef4f8] text-[8.5px] text-black">
+            <div className="grid grid-cols-12 divide-x divide-black border-b border-black">
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Renta líquida cédula general
                 </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Ren. ex. y ded. imp. li.</span>
-                  <Cell num={92} className="w-24 border border-gray-300" />
-                </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5 font-bold">
-                  <span>R. líq. ord. cédula gen.</span>
-                  <Cell num={93} className="w-24 border border-gray-300 font-bold" />
-                </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Comp. pérdidas año 2018 y ant.</span>
-                  <Cell num={94} className="w-24 border border-gray-300" />
-                </div>
+                <Cell num={91} className="w-[106px] shrink-0 border-l border-black" bold />
               </div>
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Rentas exentas y deducciones imputables limitadas
+                </div>
+                <Cell num={92} className="w-[106px] shrink-0 border-l border-black" bold />
+              </div>
+              <div className="col-span-3 flex items-stretch bg-[#eaf1f7] font-semibold">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Renta líquida ordinaria cédula general
+                </div>
+                <Cell num={93} className="w-[106px] shrink-0 border-l border-black" bold />
+              </div>
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Compensaciones por pérdidas año gravable 2018 y anteriores
+                </div>
+                <Cell num={94} className="w-[106px] shrink-0 border-l border-black" />
+              </div>
+            </div>
 
-              <div className="grid grid-cols-12 divide-x divide-black">
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Comp. exc. ren. presuntiva</span>
-                  <Cell num={95} className="w-24 border border-gray-300" />
+            <div className="grid grid-cols-12 divide-x divide-black">
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Compensaciones por exceso de renta presuntiva
                 </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Rentas gravables</span>
-                  <Cell num={96} className="w-24 border border-gray-300" />
+                <Cell num={95} className="w-[106px] shrink-0 border-l border-black" />
+              </div>
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Rentas gravables
                 </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5 bg-[#dbe7f0] font-black">
-                  <span>R. líq. grav. cédula gen.</span>
-                  <Cell num={97} className="w-24 border border-black font-black" />
+                <Cell num={96} className="w-[106px] shrink-0 border-l border-black" />
+              </div>
+              <div className="col-span-3 flex items-stretch bg-[#dbe7f0] font-bold">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Renta líquida gravable cédula general
                 </div>
-                <div className="col-span-3 flex items-center justify-between px-1.5 py-0.5">
-                  <span>Renta presuntiva</span>
-                  <Cell num={98} className="w-24 border border-gray-300" />
+                <Cell num={97} className="w-[106px] shrink-0 border-l border-black" bold />
+              </div>
+              <div className="col-span-3 flex items-stretch bg-white">
+                <div className="flex-1 px-1.5 py-1 flex items-center leading-tight">
+                  Renta presuntiva
                 </div>
+                <Cell num={98} className="w-[106px] shrink-0 border-l border-black" />
               </div>
             </div>
           </div>
@@ -904,114 +1070,113 @@ export function OfficialDian210({
           {/* ———————————————————————————————————————————————————————————
               6. DIVISIÓN INFERIOR EN 2 COLUMNAS (PENSIONES/DIVIDENDOS/GO + LIQUIDACIÓN)
               ——————————————————————————————————————————————————————————— */}
-          <div className="grid grid-cols-12 divide-x divide-black border-b border-black text-[9px]">
+          <div className="grid grid-cols-12 divide-x divide-black border-b border-black text-[8.5px] text-black">
             {/* ==================== COLUMNA IZQUIERDA ==================== */}
             <div className="col-span-6 flex flex-col justify-between">
               {/* CÉDULA DE PENSIONES (99 a 103) */}
               <div className="border-b border-black">
                 <div className="flex">
-                  <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7.5px] font-bold uppercase text-gray-700 py-1">
+                  <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7px] font-bold text-black py-1 text-center leading-none">
                       Cédula de pensiones
                     </span>
                   </div>
-                  <div className="flex-1 divide-y divide-gray-300">
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Ingresos brutos por rentas de pensiones del país y del exterior</span>
-                      <Cell num={99} className="w-24 border border-gray-300" />
+                  <div className="flex-1 divide-y divide-[#9fb2c2]">
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Ingresos brutos por rentas de pensiones del país y del exterior</span>
+                      <Cell num={99} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Ingresos no constitutivos de renta</span>
-                      <Cell num={100} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Ingresos no constitutivos de renta</span>
+                      <Cell num={100} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5 bg-[#f4f7f9]">
-                      <span>Renta líquida</span>
-                      <Cell num={101} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between bg-[#eef4f8] font-semibold min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Renta líquida</span>
+                      <Cell num={101} className="w-[126px] shrink-0 border-l border-black" bold />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Rentas exentas de pensiones</span>
-                      <Cell num={102} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Rentas exentas de pensiones</span>
+                      <Cell num={102} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5 bg-[#dbe7f0] font-bold">
-                      <span>Renta líquida gravable cédula de pensiones</span>
-                      <Cell num={103} className="w-24 border border-black font-bold" />
+                    <div className="flex items-stretch justify-between bg-[#dbe7f0] font-bold min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Renta líquida gravable cédula de pensiones</span>
+                      <Cell num={103} className="w-[126px] shrink-0 border-l border-black" bold />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* CÉDULA DE DIVIDENDOS Y PARTICIPACIONES (104 a 111) */}
+              {/* CÉDULA DE DIVIDENDOS Y PARTICIPACIONES (104 a 110 + fila 111 ancho completo) */}
               <div className="border-b border-black">
-                <div className="flex">
-                  <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7px] font-bold uppercase text-gray-700 py-2">
+                <div className="flex border-b border-black">
+                  <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.5px] font-bold text-black py-1.5 text-center leading-none">
                       Cédula de dividendos y/o participaciones
                     </span>
                   </div>
-                  <div className="flex-1 divide-y divide-gray-300">
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Dividendos y participaciones año 2016 y anteriores, y otros</span>
-                      <Cell num={104} className="w-24 border border-gray-300" />
+                  <div className="flex-1 divide-y divide-[#9fb2c2]">
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Dividendos y participaciones año 2016 y anteriores, y otros</span>
+                      <Cell num={104} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Ingresos no constitutivos de renta</span>
-                      <Cell num={105} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Ingresos no constitutivos de renta</span>
+                      <Cell num={105} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5 bg-[#f4f7f9]">
-                      <span>Renta líquida ordinaria año 2016 y anteriores</span>
-                      <Cell num={106} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between bg-[#eef4f8] font-semibold min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Renta líquida ordinaria año 2016 y anteriores</span>
+                      <Cell num={106} className="w-[126px] shrink-0 border-l border-black" bold />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>1a. Subcédula años 2017 y siguientes numeral 3 art. 49 del E.T.</span>
-                      <Cell num={107} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">1a. Subcédula años 2017 y siguientes numeral 3 art. 49 del E.T.</span>
+                      <Cell num={107} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>2a. Subcédula años 2017 y siguientes parágrafo 2 art. 49 del E.T.</span>
-                      <Cell num={108} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">2a. Subcédula años 2017 y siguientes parágrafo 2 art. 49 del E.T.</span>
+                      <Cell num={108} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Dividendos y participaciones recibidas del exterior</span>
-                      <Cell num={109} className="w-24 border border-gray-300" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Dividendos y participaciones recibidas del exterior</span>
+                      <Cell num={109} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Rentas exentas de la casilla 109</span>
-                      <Cell num={110} className="w-24 border border-gray-300" />
-                    </div>
-                    <div className="flex items-center justify-between px-2 py-0.5 bg-[#dbe7f0] font-bold">
-                      <span className="text-[8px] leading-tight">
-                        Renta líquida gravable (Cédula general o Renta presuntiva, pensiones y dividendos art. 241)
-                      </span>
-                      <Cell num={111} className="w-24 border border-black font-bold" />
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Rentas exentas de la casilla 109</span>
+                      <Cell num={110} className="w-[126px] shrink-0 border-l border-black" />
                     </div>
                   </div>
+                </div>
+                {/* Fila 111 a ancho completo de la columna izquierda (tal como en el PDF DIAN) */}
+                <div className="flex items-stretch justify-between bg-[#dbe7f0] font-bold min-h-[24px]">
+                  <span className="px-2 py-0.5 text-[7.8px] leading-tight flex items-center">
+                    Renta líquida gravable (Cédula general o Renta presuntiva, de pensiones y de dividendos y participaciones art. 241 E.T.)
+                  </span>
+                  <Cell num={111} className="w-[126px] shrink-0 border-l border-black" bold />
                 </div>
               </div>
 
               {/* GANANCIAS OCASIONALES (112 a 115) */}
-              <div>
-                <div className="flex">
-                  <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7px] font-bold uppercase text-gray-700 py-1">
-                      Ganancias ocasionales
-                    </span>
+              <div className="flex-1 flex">
+                <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                  <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[7px] font-bold text-black py-1 text-center leading-none">
+                    Ganancias ocasionales
+                  </span>
+                </div>
+                <div className="flex-1 divide-y divide-[#9fb2c2] flex flex-col justify-between">
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Ingresos por ganancias ocasionales del país y del exterior</span>
+                    <Cell num={112} className="w-[126px] shrink-0 border-l border-black" />
                   </div>
-                  <div className="flex-1 divide-y divide-gray-300">
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Ingresos por ganancias ocasionales del país y del exterior</span>
-                      <Cell num={112} className="w-24 border border-gray-300" />
-                    </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Costos por ganancias ocasionales</span>
-                      <Cell num={113} className="w-24 border border-gray-300" />
-                    </div>
-                    <div className="flex items-center justify-between px-2 py-0.5">
-                      <span>Ganancias ocasionales no gravadas y exentas</span>
-                      <Cell num={114} className="w-24 border border-gray-300" />
-                    </div>
-                    <div className="flex items-center justify-between px-2 py-0.5 bg-[#dbe7f0] font-bold">
-                      <span>Ganancias ocasionales gravables</span>
-                      <Cell num={115} className="w-24 border border-black font-bold" />
-                    </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Costos por ganancias ocasionales</span>
+                    <Cell num={113} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Ganancias ocasionales no gravadas y exentas</span>
+                    <Cell num={114} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 bg-[#dbe7f0] font-bold min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Ganancias ocasionales gravables</span>
+                    <Cell num={115} className="w-[126px] shrink-0 border-l border-black" bold />
                   </div>
                 </div>
               </div>
@@ -1019,93 +1184,125 @@ export function OfficialDian210({
 
             {/* ==================== COLUMNA DERECHA: LIQUIDACIÓN PRIVADA ==================== */}
             <div className="col-span-6 flex">
-              <div className="w-5 bg-gray-200 border-r border-black flex items-center justify-center">
-                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[8px] font-bold uppercase tracking-wider text-gray-800 py-4">
+              <div className="w-[22px] bg-[#e2e8f0] border-r border-black flex items-center justify-center shrink-0">
+                <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[8px] font-bold tracking-wider text-black py-4">
                   Liquidación privada
                 </span>
               </div>
 
-              <div className="flex-1 divide-y divide-gray-300 flex flex-col justify-between">
-                {/* Sub-bloque Impuesto */}
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Cédula general, de pensiones y de dividendos y participaciones</span>
-                  <Cell num={116} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Renta presuntiva, de pensiones y de dividendos y participaciones</span>
-                  <Cell num={117} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Por dividendos y participaciones año 2017 y siguientes, 2a subcédula (Art. 240)</span>
-                  <Cell num={118} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Por dividendos y participaciones año 2016</span>
-                  <Cell num={119} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Por dividendos y participaciones recibidas del exterior</span>
-                  <Cell num={120} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5 bg-[#eef4f8] font-bold">
-                  <span>Total impuesto sobre las rentas líquidas gravables</span>
-                  <Cell num={121} className="w-24 border border-black font-bold" />
-                </div>
-
-                {/* Sub-bloque Descuentos */}
-                <div className="grid grid-cols-2 divide-x divide-black border-y border-black bg-[#f9fbfd]">
-                  <div className="flex items-center justify-between px-1.5 py-0.5">
-                    <span className="text-[8px]">Imp. pagados exterior</span>
-                    <Cell num={122} className="w-16 border border-gray-300" />
+              <div className="flex-1 flex flex-col justify-between">
+                {/* Sub-bloque anidado: Impuesto sobre las rentas líquidas gravables (116 a 121) */}
+                <div className="flex border-b border-black">
+                  <div className="w-[18px] bg-[#edf3f8] border-r border-black flex items-center justify-center shrink-0">
+                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.2px] font-bold text-black py-1 text-center leading-none">
+                      Impuesto sobre las rentas líquidas gravables
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between px-1.5 py-0.5">
-                    <span className="text-[8px]">Donaciones</span>
-                    <Cell num={123} className="w-16 border border-gray-300" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 divide-x divide-black border-b border-black bg-[#f9fbfd]">
-                  <div className="flex items-center justify-between px-1.5 py-0.5">
-                    <span className="text-[8px]">Dividendos, partic. y otros</span>
-                    <Cell num={124} className="w-16 border border-gray-300" />
-                  </div>
-                  <div className="flex items-center justify-between px-1.5 py-0.5 bg-[#eef4f8] font-bold">
-                    <span className="text-[8px]">Total desctos trib.</span>
-                    <Cell num={125} className="w-16 border border-black font-bold" />
+                  <div className="flex-1 divide-y divide-[#9fb2c2]">
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Cédula general, de pensiones y de dividendos y participaciones</span>
+                      <Cell num={116} className="w-[124px] shrink-0 border-l border-black" />
+                    </div>
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Renta presuntiva, de pensiones y de dividendos y participaciones</span>
+                      <Cell num={117} className="w-[124px] shrink-0 border-l border-black" />
+                    </div>
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Por dividendos y participaciones año 2017 y sig., 2a subcédula (Art. 240)</span>
+                      <Cell num={118} className="w-[124px] shrink-0 border-l border-black" />
+                    </div>
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Por dividendos y participaciones año 2016</span>
+                      <Cell num={119} className="w-[124px] shrink-0 border-l border-black" />
+                    </div>
+                    <div className="flex items-stretch justify-between min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Por dividendos y participaciones recibidas del exterior</span>
+                      <Cell num={120} className="w-[124px] shrink-0 border-l border-black" />
+                    </div>
+                    <div className="flex items-stretch justify-between bg-[#eef4f8] font-bold min-h-[21px]">
+                      <span className="px-2 py-0.5 flex items-center">Total impuesto sobre las rentas líquidas gravables</span>
+                      <Cell num={121} className="w-[124px] shrink-0 border-l border-black" bold />
+                    </div>
                   </div>
                 </div>
 
-                {/* Totales y Liquidación Final */}
-                <div className="flex items-center justify-between px-2 py-0.5 font-semibold bg-[#f4f7f9]">
-                  <span>Impuesto neto de renta</span>
-                  <Cell num={126} className="w-24 border border-gray-300 font-bold" />
+                {/* Sub-bloque anidado: Descuentos tributarios (122 a 125 en matriz 2×2) */}
+                <div className="flex border-b border-black bg-[#f9fbfd]">
+                  <div className="w-[18px] bg-[#edf3f8] border-r border-black flex items-center justify-center shrink-0">
+                    <span className="[writing-mode:vertical-lr] rotate-180 font-sans text-[6.2px] font-bold text-black py-1 text-center leading-none">
+                      Descuentos tributarios
+                    </span>
+                  </div>
+                  <div className="flex-1 divide-y divide-black">
+                    <div className="grid grid-cols-2 divide-x divide-black min-h-[22px]">
+                      <div className="flex items-stretch justify-between">
+                        <span className="px-1.5 py-0.5 text-[7.5px] leading-tight flex items-center">
+                          Impuestos pagados en el exterior
+                        </span>
+                        <Cell num={122} className="w-[92px] shrink-0 border-l border-black" />
+                      </div>
+                      <div className="flex items-stretch justify-between">
+                        <span className="px-1.5 py-0.5 text-[7.5px] leading-tight flex items-center">
+                          Donaciones
+                        </span>
+                        <Cell num={123} className="w-[92px] shrink-0 border-l border-black" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 divide-x divide-black min-h-[22px]">
+                      <div className="flex items-stretch justify-between">
+                        <span className="px-1.5 py-0.5 text-[7.5px] leading-tight flex items-center">
+                          Dividendos, participaciones y otros
+                        </span>
+                        <Cell num={124} className="w-[92px] shrink-0 border-l border-black" />
+                      </div>
+                      <div className="flex items-stretch justify-between bg-[#eef4f8] font-bold">
+                        <span className="px-1.5 py-0.5 text-[7.5px] leading-tight flex items-center">
+                          Total descuentos tributarios
+                        </span>
+                        <Cell num={125} className="w-[92px] shrink-0 border-l border-black" bold />
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Impuesto de ganancias ocasionales</span>
-                  <Cell num={127} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Descuento por impuestos pagados en el exterior por ganancias ocasionales</span>
-                  <Cell num={128} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5 bg-[#dbe7f0] font-black">
-                  <span>Total impuesto a cargo</span>
-                  <Cell num={129} className="w-24 border border-black font-black" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Anticipo renta liquidado año gravable anterior</span>
-                  <Cell num={130} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Saldo a favor del año gravable anterior sin solicitud de devolución/compensación</span>
-                  <Cell num={131} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Retenciones año gravable a declarar</span>
-                  <Cell num={132} className="w-24 border border-gray-300" />
-                </div>
-                <div className="flex items-center justify-between px-2 py-0.5">
-                  <span>Anticipo renta para el año gravable siguiente</span>
-                  <Cell num={133} className="w-24 border border-gray-300" />
+
+                {/* Totales y Liquidación Final (126 a 133) */}
+                <div className="flex-1 divide-y divide-[#9fb2c2] flex flex-col justify-between">
+                  <div className="flex items-stretch justify-between bg-[#eef4f8] font-semibold flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Impuesto neto de renta</span>
+                    <Cell num={126} className="w-[126px] shrink-0 border-l border-black" bold />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Impuesto de ganancias ocasionales</span>
+                    <Cell num={127} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center leading-tight">
+                      Descuento por impuestos pagados en el exterior por ganancias ocasionales
+                    </span>
+                    <Cell num={128} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between bg-[#dbe7f0] font-bold flex-1 min-h-[22px]">
+                    <span className="px-2 py-0.5 flex items-center">Total impuesto a cargo</span>
+                    <Cell num={129} className="w-[126px] shrink-0 border-l border-black" bold />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Anticipo renta liquidado año gravable anterior</span>
+                    <Cell num={130} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center leading-tight">
+                      Saldo a favor del año gravable anterior sin solicitud de devolución y/o compensación
+                    </span>
+                    <Cell num={131} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Retenciones año gravable a declarar</span>
+                    <Cell num={132} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
+                  <div className="flex items-stretch justify-between flex-1 min-h-[21px]">
+                    <span className="px-2 py-0.5 flex items-center">Anticipo renta para el año gravable siguiente</span>
+                    <Cell num={133} className="w-[126px] shrink-0 border-l border-black" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1114,44 +1311,52 @@ export function OfficialDian210({
           {/* ———————————————————————————————————————————————————————————
               7. TOTALES DE SALDO Y DATOS INFORMATIVOS (134 a 141)
               ——————————————————————————————————————————————————————————— */}
-          <div className="border-b border-black text-[9.5px]">
+          <div className="border-b border-black text-[8.5px] text-black">
             {/* Saldos y Sanciones */}
             <div className="grid grid-cols-12 divide-x divide-black border-b border-black bg-[#f4f7f9]">
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[9px]">Saldo a pagar por impuesto</span>
-                <Cell num={134} className="w-24 border border-gray-300" />
+              <div className="col-span-3 flex items-stretch bg-white">
+                <span className="flex-1 px-1.5 py-1 flex items-center leading-tight">Saldo a pagar por impuesto</span>
+                <Cell num={134} className="w-[106px] shrink-0 border-l border-black" bold />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[9px]">Sanciones</span>
-                <Cell num={135} className="w-24 border border-gray-300" />
+              <div className="col-span-3 flex items-stretch bg-white">
+                <span className="flex-1 px-1.5 py-1 flex items-center leading-tight">Sanciones</span>
+                <Cell num={135} className="w-[106px] shrink-0 border-l border-black" />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1 bg-[#fbeae8] font-black text-red-900">
-                <span className="text-[9px]">Total saldo a pagar</span>
-                <Cell num={136} className="w-24 border border-red-800 font-black text-red-950" />
+              <div className="col-span-3 flex items-stretch bg-[#fbeae8] font-bold text-[#7f1d1d]">
+                <span className="flex-1 px-1.5 py-1 flex items-center leading-tight">Total saldo a pagar</span>
+                <Cell num={136} className="w-[106px] shrink-0 border-l border-black" bold />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1 bg-[#eaf4ee] font-black text-[#00573F]">
-                <span className="text-[9px]">Total saldo a favor</span>
-                <Cell num={137} className="w-24 border border-[#00573F] font-black text-[#00573F]" />
+              <div className="col-span-3 flex items-stretch bg-[#e6f4ec] font-bold text-[#064e3b]">
+                <span className="flex-1 px-1.5 py-1 flex items-center leading-tight">Total saldo a favor</span>
+                <Cell num={137} className="w-[106px] shrink-0 border-l border-black" bold />
               </div>
             </div>
 
             {/* Datos Informativos (138 a 141) */}
             <div className="grid grid-cols-12 divide-x divide-black bg-white">
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[8.5px]">Número de dependientes económicos</span>
-                <Cell num={138} className="w-16 border border-gray-300 text-center" />
+              <div className="col-span-3 flex items-stretch">
+                <span className="flex-1 px-1.5 py-1 flex items-center text-[8px] leading-tight">
+                  Número de dependientes económicos
+                </span>
+                <Cell num={138} className="w-[74px] shrink-0 border-l border-black" bold />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[8.5px]">Adición dependientes a casilla 92</span>
-                <Cell num={139} className="w-24 border border-gray-300" />
+              <div className="col-span-3 flex items-stretch">
+                <span className="flex-1 px-1.5 py-1 flex items-center text-[8px] leading-tight">
+                  Adición por dependientes a la casilla 92
+                </span>
+                <Cell num={139} className="w-[106px] shrink-0 border-l border-black" />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[8px] leading-tight">Ud. superó tope indicativo art. 336-1 E.T., marque X</span>
-                <Cell num={140} className="w-12 border border-gray-300 text-center font-bold" />
+              <div className="col-span-3 flex items-stretch">
+                <span className="flex-1 px-1.5 py-1 flex items-center text-[7.5px] leading-tight">
+                  Si superó tope indicativo art. 336-1 E.T., marque X
+                </span>
+                <Cell num={140} className="w-[54px] shrink-0 border-l border-black" bold />
               </div>
-              <div className="col-span-3 flex items-center justify-between px-2 py-1">
-                <span className="text-[8.5px]">Aporte voluntario</span>
-                <Cell num={141} className="w-24 border border-gray-300" />
+              <div className="col-span-3 flex items-stretch">
+                <span className="flex-1 px-1.5 py-1 flex items-center text-[8px] leading-tight">
+                  Aporte voluntario
+                </span>
+                <Cell num={141} className="w-[106px] shrink-0 border-l border-black" />
               </div>
             </div>
           </div>
@@ -1159,63 +1364,78 @@ export function OfficialDian210({
           {/* ———————————————————————————————————————————————————————————
               8. SECCIÓN DE FIRMAS Y RECAUDO OFICIAL (980 a 997)
               ——————————————————————————————————————————————————————————— */}
-          <div className="grid grid-cols-12 divide-x divide-black text-[9px] bg-white">
+          <div className="grid grid-cols-12 divide-x divide-black text-[8.5px] bg-white text-black">
             {/* Firmas Declarante y Contador */}
             <div className="col-span-5 flex flex-col justify-between divide-y divide-black">
               {/* Representación y Firma Declarante */}
               <div className="p-1.5 space-y-1">
-                <div className="flex items-center justify-between text-[8px] text-gray-700">
+                <div className="flex items-center justify-between text-[7.5px] text-[#1f2937]">
                   <span>981. Cód. Representación</span>
-                  <span className="border border-black px-2 py-0.5 font-mono font-bold">0</span>
+                  <span className="border border-black px-2 py-0.5 font-mono font-bold text-black">0</span>
                 </div>
-                <div className="h-9 border border-dashed border-gray-400 bg-gray-50 flex items-center justify-center text-[8.5px] text-gray-500 italic">
+                <div className="h-9 border border-dashed border-[#64748b] bg-[#f8fafc] flex items-center justify-center text-[8px] text-[#334155] italic px-2 text-center">
                   Firma del declarante o de quien lo representa: {fullName}
                 </div>
               </div>
 
               {/* Firma Contador */}
               <div className="p-1.5 space-y-1">
-                <div className="flex items-center justify-between text-[8px] text-gray-700">
-                  <span>982. Cód. Contador: <strong className="ml-1 border border-black px-1.5 py-0.2">{requiereContador ? "1" : "0"}</strong></span>
-                  <span>994. Con salvedades: <strong className="ml-1 border border-black px-1.5 py-0.2"> </strong></span>
+                <div className="flex items-center justify-between text-[7.5px] text-[#1f2937]">
+                  <span>
+                    982. Cód. Contador:{" "}
+                    <strong className="ml-1 border border-black px-1.5 py-0.2 text-black">
+                      {requiereContador ? "1" : "0"}
+                    </strong>
+                  </span>
+                  <span>
+                    994. Con salvedades:{" "}
+                    <strong className="ml-1 border border-black px-1.5 py-0.2 text-black">&nbsp;</strong>
+                  </span>
                 </div>
-                <div className="h-9 border border-dashed border-gray-400 bg-gray-50 flex items-center justify-center text-[8px] text-gray-500 italic text-center">
+                <div className="h-9 border border-dashed border-[#64748b] bg-[#f8fafc] flex items-center justify-center text-[8px] text-[#334155] italic text-center px-2">
                   {requiereContador
                     ? "Firma de Contador Público obligatoria (Art. 596 E.T.)"
                     : "Firma de contador no requerida por topes legales"}
                 </div>
-                <div className="text-[8px] text-gray-700">
-                  983. No. Tarjeta profesional: <span className="font-mono">__________-T</span>
+                <div className="text-[7.5px] text-[#1f2937]">
+                  983. No. Tarjeta profesional: <span className="font-mono text-black">__________-T</span>
                 </div>
               </div>
             </div>
 
             {/* Espacio Sello Recaudadora y Pago Total (980) */}
             <div className="col-span-7 flex flex-col justify-between">
-              <div className="p-2 text-center text-gray-600 flex-1 flex flex-col justify-center border-b border-black bg-gray-50/50">
-                <p className="text-[8.5px] font-bold text-gray-800">
+              <div className="p-2 text-center text-[#334155] flex-1 flex flex-col justify-center border-b border-black bg-[#f8fafc]">
+                <p className="text-[8.5px] font-bold text-black">
                   997. Espacio exclusivo para el sello de la entidad recaudadora
                 </p>
-                <p className="text-[7.5px] text-gray-500 mt-1">
+                <p className="text-[7.5px] text-[#475569] mt-1">
                   (Fecha de presentación y sello oficial de la entidad recaudadora / Certificación MUISCA)
                 </p>
               </div>
 
               <div className="grid grid-cols-12 divide-x divide-black bg-[#eaf1f7]">
                 <div
-                  className={`col-span-7 p-1.5 flex items-center justify-between cursor-pointer transition-colors ${
-                    selectedCasilla === 980 ? "bg-[#ffeb99] ring-2 ring-amber-500 font-bold" : "hover:bg-amber-100/50"
+                  data-casilla={980}
+                  className={`col-span-7 flex items-stretch justify-between cursor-pointer transition-colors ${
+                    selectedCasilla === 980 || activeCasilla === 980
+                      ? "bg-[#fff3b0] ring-2 ring-[#d97706] font-bold"
+                      : changedCasillas.has(980)
+                        ? "bg-[#d1fae5] ring-1 ring-[#059669]"
+                        : "hover:bg-[#eef5fa]"
                   }`}
-                  onClick={() => setSelectedCasilla(980)}
+                  onClick={() => handleCasillaActivate(980)}
                   title="Casilla 980: Pago total $ (Art. 800 E.T.) - Clic para instructivo oficial"
                 >
-                  <span className="font-bold text-[10px]">980. Pago total $</span>
-                  <span className="font-mono text-sm font-black tabular-nums bg-white px-2 py-0.5 border border-black">
+                  <span className="px-2 py-1.5 font-bold text-[9.5px] flex items-center text-black">
+                    980. Pago total $
+                  </span>
+                  <span className="font-mono text-sm font-black tabular-nums bg-white px-2.5 py-1 border-l border-black flex items-center text-black">
                     {c.saldoPagar > 0 ? v(980) : "0"}
                   </span>
                 </div>
-                <div className="col-span-5 p-1 text-[7.5px] text-gray-600 flex items-center justify-center text-center">
-                  996. Espacio para el número interno de la DIAN/ Adhesivo
+                <div className="col-span-5 p-1 text-[7.2px] text-[#334155] flex items-center justify-center text-center leading-tight">
+                  996. Espacio para el número interno de la DIAN / Adhesivo
                 </div>
               </div>
             </div>
