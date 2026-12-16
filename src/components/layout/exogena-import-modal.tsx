@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { useAppStore, applyPathAmounts } from "@/lib/store";
+import { getDefaultTaxYear } from "@/lib/tax/dian-registry";
 import { formatCOP } from "@/lib/tax/format";
 import { parseExogenaExcel, type ExogenaParseResult } from "@/lib/docs/exogena-parser";
 
@@ -117,7 +118,7 @@ export function ExogenaImportModal({
     // 3. Registrar documento en la bóveda
     addDoc({
       id: crypto.randomUUID(),
-      name: `Exógena DIAN AG ${fileData.year || 2025} (${fileData.nombre || fileName})`,
+      name: `Exógena DIAN AG ${fileData.year || d.year || getDefaultTaxYear()} (${fileData.nombre || fileName})`,
       kind: "otro",
       mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       size: 0,

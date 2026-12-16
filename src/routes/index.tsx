@@ -40,10 +40,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { auditExpediente, findingsSummary } from "@/lib/docs/audit";
 import { useAppStore, useComputed } from "@/lib/store";
-import { deadlineForNit, daysUntil, isZonaSismo1226 } from "@/lib/tax/calendar";
+import { deadlineForNit, daysUntil, getCalendarInfo, isZonaSismo1226 } from "@/lib/tax/calendar";
+import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
+import { getFormulario210Meta } from "@/lib/tax/dian-registry";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
-import { uvtFromPesos } from "@/lib/tax/uvt";
+import { uvtEntry, uvtFromPesos } from "@/lib/tax/uvt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,7 +73,14 @@ function Home() {
   const computed = useComputed();
   const findings = auditExpediente(d, computed, docs);
   const sum = findingsSummary(findings);
-  const zona = isZonaSismo1226(d.identity.dirSeccional, d.identity.zonaSismo1226);
+  const calInfo = getCalendarInfo(computed.filingYear);
+  const form210Meta = getFormulario210Meta(d.year);
+  const compInf = getComponenteInflacionario(d.year);
+  const uvtAgMeta = uvtEntry(d.year);
+  const uvtFilingMeta = uvtEntry(computed.filingYear);
+  const zona =
+    calInfo.specialRegimes.some((r) => r.id === "decreto-1226") &&
+    isZonaSismo1226(d.identity.dirSeccional, d.identity.zonaSismo1226);
   const dl = deadlineForNit(d.identity.nit, {
     zonaSismo1226: zona,
     seccional: d.identity.dirSeccional,
@@ -119,8 +128,8 @@ function Home() {
           <div className="space-y-5">
             <div className="inline-flex items-center gap-2 rounded-full bg-emerald-950/80 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 border border-emerald-500/30 backdrop-blur-md shadow-inner">
               <span className="flex size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>DIAN AG {d.year} · UVT Oficial {formatCOP(computed.uvt)}</span>
-              <span className="text-amber-300">★ Ley 2277 de 2022</span>
+              <span>DIAN AG {d.year} · UVT {formatCOP(computed.uvt)}</span>
+              <span className="text-amber-300">★ Multianual · Bot DIAN</span>
             </div>
 
             <h1 className="font-display text-3xl font-extrabold leading-[1.12] sm:text-5xl text-white tracking-tight">
@@ -207,9 +216,11 @@ function Home() {
                   </span>
                   <div>
                     <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                      Calendario Oficial DIAN 2026
+                      Calendario DIAN {computed.filingYear}
                     </h3>
-                    <p className="text-[11px] text-emerald-200/70">Vencimientos Personas Naturales</p>
+                    <p className="text-[11px] text-emerald-200/70">
+                      Presentación AG {d.year} · Personas Naturales
+                    </p>
                   </div>
                 </div>
                 <Link
@@ -645,7 +656,7 @@ function Home() {
           <span>Privacidad y Fuentes Oficiales Garantizadas</span>
         </div>
         <p>
-          <strong>DeclaraPro</strong> opera como un sistema profesional de liquidación y orientación tributaria basado en la estructura oficial del Formulario 210 de la DIAN (Resolución 000044 de 2024 y Resolución 000227 de 2025), el Estatuto Tributario compilado y el Decreto 1625 de 2016. Valores de UVT parametrizados: <strong>2025 = $49.799</strong> y <strong>2026 = $52.374</strong> (Res. 000238 de 2025). Calendario oficial del 12 de agosto al 26 de octubre de 2026.
+          <strong>DeclaraPro</strong> opera como un sistema profesional multianual de liquidación y orientación tributaria basado en la estructura oficial del Formulario 210 de la DIAN (<strong>{form210Meta.resolucion}</strong>), el Estatuto Tributario compilado y el DUR 1625 de 2016. Normativa activa para <strong>AG {d.year}</strong> (presentación {computed.filingYear}): UVT {d.year} = <strong>{formatCOP(computed.uvt)}</strong>{uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (valor parametrizado)"}; UVT {computed.filingYear} = <strong>{formatCOP(computed.uvtFiling)}</strong>{uvtFilingMeta ? ` (${uvtFilingMeta.resolucion})` : ""}; Componente inflacionario = <strong>{compInf.percentage} %</strong> ({compInf.decree}). Calendario de vencimientos {computed.filingYear}: <strong>{calInfo.rangeLabel}</strong> ({calInfo.decree}).
         </p>
       </section>
     </div>

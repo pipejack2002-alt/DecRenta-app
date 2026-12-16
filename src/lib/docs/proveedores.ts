@@ -62,7 +62,7 @@ export function providerAsks(d: Declaration, c: ComputedDeclaration, docs: Vault
       needed: t.salarios > 0 || t.otrasPrestaciones > 0 || t.cesantiasPagadas > 0 || (C[32] ?? 0) > 0,
       reason: "Sin el Formato 220 no hay cómo cuadrar salarios, aportes ni la retención que le practicaron.",
       documents: [
-        { kind: "formato220", what: "Formato 220 (certificado de ingresos y retenciones) AG 2025", why: "Ingresos laborales, aportes y retención.", article: "Arts. 378 y 381 E.T." },
+        { kind: "formato220", what: `Formato 220 (certificado de ingresos y retenciones) AG ${d.year}`, why: "Ingresos laborales, aportes y retención.", article: "Arts. 378 y 381 E.T." },
         { kind: "pila", what: "Comprobante de PILA / seguridad social del año", why: "Cuadra pensión y salud obligatorias (no constitutivas de renta arts. 55 y 56).", article: "Arts. 55, 56 y 108 E.T." },
       ],
       howToAsk: "Solicite el Formato 220 del año gravable, firmado, con NIT del agente y el desglose de salarios, cesantías, aportes y retención. Pídalo por escrito; el empleador está obligado a expedirlo (art. 378 E.T.).",

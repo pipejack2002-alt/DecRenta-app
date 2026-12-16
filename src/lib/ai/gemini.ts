@@ -1,4 +1,9 @@
 import { ARTICLES } from "@/lib/legal/articles";
+import { getCalendarInfo } from "@/lib/tax/calendar";
+import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
+import { getDefaultTaxYear, getFormulario210Meta } from "@/lib/tax/dian-registry";
+import { formatCOP } from "@/lib/tax/format";
+import { uvtEntry, uvtValue } from "@/lib/tax/uvt";
 import { generateExpertTaxResponse } from "./tax-expert-engine";
 
 export const GEMINI_MODELS = [
@@ -109,9 +114,35 @@ function getRelevantArticlesSummary(question: string): string {
     .join("\n\n");
 }
 
-function buildTaxSystemPrompt(question: string, normas?: string): string {
-  return `Eres el Asistente Experto en Tributación Colombiana y Formulario 210 (Personas Naturales, AG 2025/2026).
-Tu labor es orientar al usuario con base estricta en el Estatuto Tributario (E.T.), la Ley 2277 de 2022, decretos reglamentarios (DUR 1625 de 2016, Decreto 0898 de 2026) y conceptos de la DIAN.
+function detectYearFromContext(context?: string): number {
+  const m = context?.match(/\bAG\s*(20\d{2})\b/i);
+  if (m) {
+    const yr = Number(m[1]);
+    if (yr >= 2000 && yr <= 2099) return yr;
+  }
+  return getDefaultTaxYear();
+}
+
+function buildTaxSystemPrompt(question: string, normas?: string, context?: string): string {
+  const year = detectYearFromContext(context);
+  const filingYear = year + 1;
+  const uvtAg = uvtValue(year);
+  const uvtAgMeta = uvtEntry(year);
+  const uvtFil = uvtValue(filingYear);
+  const uvtFilMeta = uvtEntry(filingYear);
+  const compInf = getComponenteInflacionario(year);
+  const form210 = getFormulario210Meta(year);
+  const cal = getCalendarInfo(filingYear);
+
+  return `Eres el Asistente Experto en Tributación Colombiana y Formulario 210 (Personas Naturales, plataforma multianual).
+Tu labor es orientar al usuario con base estricta en el Estatuto Tributario (E.T.), la Ley 2277 de 2022, decretos reglamentarios (DUR 1625 de 2016) y resoluciones vigentes de la DIAN para el año gravable consultado.
+
+NORMATIVA ACTIVA PARA ESTE EXPEDIENTE (AG ${year} · PRESENTACIÓN ${filingYear}):
+- UVT Año Gravable ${year}: ${formatCOP(uvtAg)}${uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (proyectada/parametrizada)"}
+- UVT Año de Presentación ${filingYear}: ${formatCOP(uvtFil)}${uvtFilMeta ? ` (${uvtFilMeta.resolucion})` : " (parametrizada)"}
+- Componente inflacionario rendimientos financieros AG ${year}: ${compInf.percentage} % (${compInf.decree})
+- Formulario 210 vigente: ${form210.resolucion}
+- Calendario de vencimientos ${filingYear}: ${cal.rangeLabel} (${cal.decree})
 
 REGLAS DE RESPUESTA (LENGUAJE PROFESIONAL Y 100% COLOMBIANO):
 1. Responde en español formal, claro, pedagógico, directo y bien estructurado.
@@ -613,7 +644,7 @@ export async function askGeminiTributario({
   normas?: string;
   history?: GeminiChatMessage[];
 }): Promise<{ ok: true; text: string; source: "gemini" | "local"; modelUsed: string } | { ok: false; error: string }> {
-  const systemPrompt = buildTaxSystemPrompt(question, normas);
+  const systemPrompt = buildTaxSystemPrompt(question, normas, context);
   const userPrompt = [
     context ? `Contexto del Declarante y Cifras Actuales:\n${context}` : "",
     `Pregunta / Instrucción del Usuario:\n${question}`,
@@ -662,7 +693,7 @@ export async function streamGeminiTributario({
   onChunk: (accumulatedText: string, meta: { source: "gemini" | "local"; modelUsed: string }) => void;
   signal?: AbortSignal;
 }): Promise<{ ok: true; text: string; source: "gemini" | "local"; modelUsed: string } | { ok: false; error: string }> {
-  const systemPrompt = buildTaxSystemPrompt(question, normas);
+  const systemPrompt = buildTaxSystemPrompt(question, normas, context);
   const userPrompt = [
     context ? `Contexto del Declarante y Cifras Actuales:\n${context}` : "",
     `Pregunta / Instrucción del Usuario:\n${question}`,

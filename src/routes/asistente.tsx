@@ -272,7 +272,7 @@ function AsistentePage() {
           </p>
           <h1 className="mt-1 font-display text-4xl font-bold">Asistente IA Google Gemini</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Copiloto conversacional anclado al Estatuto Tributario, la Ley 2277 de 2022, Decreto 0898 de 2026 y las cifras en tiempo real de su Formulario 210.
+            Copiloto conversacional multianual anclado al Estatuto Tributario, la Ley 2277 de 2022, decretos vigentes para AG {d.year} y las cifras en tiempo real de su Formulario 210.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "botVersion": "1.0.0",
+  "lastCheckedAt": "2026-12-16T16:04:38.698Z",
+  "lastUpdatedAt": "2026-12-16T16:04:38.698Z",
+  "source": "DIAN Colombia (https://www.dian.gov.co)",
+  "years": {
+    "2023": {
+      "uvt": {
+        "value": 42412,
+        "resolucion": "Resolución 000126 del 6 de diciembre de 2022",
+        "fuente": "https://www.dian.gov.co",
+        "provisional": false
+      },
+      "componenteInflacionario": {
+        "rate": 0.6671,
+        "percentage": 66.71,
+        "decree": "Decreto 1006 de agosto de 2024",
+        "isOfficial": true,
+        "notes": "66,71 % de los rendimientos financieros percibidos constituyen INCRNGO (Casilla 59)."
+      },
+      "formulario210": {
+        "resolucion": "Resolución 000044 del 14 de marzo de 2024",
+        "fuente": "https://www.dian.gov.co/atencionciudadano/formulariosinstructivos/Paginas/default.aspx",
+        "templatePath": "/templates/formulario-210-template.pdf",
+        "prescritoPara": "Año gravable 2023 y siguientes"
+      }
+    },
+    "2024": {
+      "uvt": {
+        "value": 47065,
+        "resolucion": "Resolución 000187 del 28 de noviembre de 2023",
+        "fuente": "https://www.dian.gov.co",
+        "provisional": false
+      },
+      "componenteInflacionario": {
+        "rate": 0.5088,
+        "percentage": 50.88,
+        "decree": "Decreto 771 de julio de 2025",
+        "isOfficial": true,
+        "notes": "50,88 % de los rendimientos financieros son INCRNGO según Decreto 771 de 2025."
+      },
+      "formulario210": {
+        "resolucion": "Resolución 000044 de 2024 / Resolución 000227 de 2025",
+        "fuente": "https://www.dian.gov.co/atencionciudadano/formulariosinstructivos/Paginas/default.aspx",
+        "templatePath": "/templates/formulario-210-template.pdf",
+        "prescritoPara": "Año gravable 2024 y siguientes"
+      }
+    },
+    "2025": {
+      "uvt": {
+        "value": 49799,
+        "resolucion": "Resolución 000193 del 4 de diciembre de 2024",
+        "fuente": "https://www.dian.gov.co",
+        "provisional": false
+      },
+      "componenteInflacionario": {
+        "rate": 0.5543,
+        "percentage": 55.43,
+        "decree": "Decreto 0898 del 29 de julio de 2026",
+        "isOfficial": true,
+        "notes": "55,43 % de los rendimientos financieros percibidos son INCRNGO (Casilla 59). Gastos financieros no deducibles: 28,35 %. Interés presunto AG 2026: 9,09 %.",
+        "costosNoDeduciblesPct": 28.35,
+        "interesPresuntoSiguientePct": 9.09
+      },
+      "formulario210": {
+        "resolucion": "Resolución 000227 de 2025 (prescribe Formulario 210 vigente)",
+        "fuente": "https://www.dian.gov.co/atencionciudadano/formulariosinstructivos/Paginas/default.aspx",
+        "templatePath": "/templates/formulario-210-template.pdf",
+        "prescritoPara": "Año gravable 2025 y siguientes"
+      }
+    },
+    "2026": {
+      "uvt": {
+        "value": 52374,
+        "resolucion": "Resolución 000238 del 15 de diciembre de 2025",
+        "fuente": "https://www.dian.gov.co/normatividad/Normatividad/Resoluci%C3%B3n%20000238%20de%2015-12-2025.Pdf",
+        "provisional": false
+      },
+      "componenteInflacionario": {
+        "rate": 0.5543,
+        "percentage": 55.43,
+        "decree": "Pendiente decreto MinHacienda (Art. 40-1 E.T.)",
+        "isOfficial": false,
+        "notes": "Porcentaje de referencia sujeto al decreto anual del Ministerio de Hacienda."
+      },
+      "formulario210": {
+        "resolucion": "Resolución 000227 de 2025 (vigente salvo nueva prescripción DIAN)",
+        "fuente": "https://www.dian.gov.co/atencionciudadano/formulariosinstructivos/Formularios/2026/Formulario_210_2026.pdf",
+        "templatePath": "/templates/formulario-210-template.pdf",
+        "prescritoPara": "Año gravable 2026 y siguientes",
+        "sha256": "de5f44fd2cdb8fbc9f26a9774b7ef55870871b68365347cc79b0d4e98bd7bb03"
+      }
+    },
+    "2027": {
+      "uvt": {
+        "value": 55673,
+        "resolucion": "Proyecto de Resolución DIAN (dic. 2026 · +6,30 % IPC DANE)",
+        "fuente": "https://www.dian.gov.co",
+        "provisional": true
+      }
+    }
+  },
+  "calendars": {
+    "2026": {
+      "filingYear": 2026,
+      "gravableYear": 2025,
+      "official": true,
+      "decree": "Decreto 2229 de 2023 (Art. 1.6.1.13.2.15 DUR 1625/2016) · Comunicado DIAN 090",
+      "sourceUrl": "https://www.dian.gov.co/Calendarios/Calendario_Tributario_2026.pdf",
+      "specialRegimes": [
+        {
+          "id": "decreto-1226",
+          "label": "Decreto 1226 · sismo",
+          "decree": "Decreto 1226 del 18 de agosto de 2026 · Comunicados DIAN 101 y 105",
+          "cutoffDate": "2026-08-10",
+          "seccionales": [
+            "01",
+            "05",
+            "10",
+            "15",
+            "16",
+            "17",
+            "18",
+            "21",
+            "33",
+            "35"
+          ],
+          "seccionalesLabel": "Cali, Palmira, Tuluá, Buenaventura, Pereira, Armenia, Manizales, Quibdó y Popayán",
+          "deadlines": [
+            {
+              "digits": [
+                "01",
+                "02"
+              ],
+              "date": "27 de octubre de 2026",
+              "iso": "2026-10-27"
+            },
+            {
+              "digits": [
+                "03",
+                "04"
+              ],
+              "date": "28 de octubre de 2026",
+              "iso": "2026-10-28"
+            },
+            {
+              "digits": [
+                "05",
+                "06"
+              ],
+              "date": "29 de octubre de 2026",
+              "iso": "2026-10-29"
+            },
+            {
+              "digits": [
+                "07",
+                "08"
+              ],
+              "date": "30 de octubre de 2026",
+              "iso": "2026-10-30"
+            },
+            {
+              "digits": [
+                "09",
+                "10"
+              ],
+              "date": "3 de noviembre de 2026",
+              "iso": "2026-11-03"
+            },
+            {
+              "digits": [
+                "11",
+                "12"
+              ],
+              "date": "4 de noviembre de 2026",
+              "iso": "2026-11-04"
+            },
+            {
+              "digits": [
+                "13",
+                "14"
+              ],
+              "date": "5 de noviembre de 2026",
+              "iso": "2026-11-05"
+            },
+            {
+              "digits": [
+                "15",
+                "16"
+              ],
+              "date": "6 de noviembre de 2026",
+              "iso": "2026-11-06"
+            },
+            {
+              "digits": [
+                "17",
+                "18"
+              ],
+              "date": "9 de noviembre de 2026",
+              "iso": "2026-11-09"
+            },
+            {
+              "digits": [
+                "19",
+                "20"
+              ],
+              "date": "10 de noviembre de 2026",
+              "iso": "2026-11-10"
+            },
+            {
+              "digits": [
+                "21",
+                "22"
+              ],
+              "date": "11 de noviembre de 2026",
+              "iso": "2026-11-11"
+            },
+            {
+              "digits": [
+                "23",
+                "24"
+              ],
+              "date": "12 de noviembre de 2026",
+              "iso": "2026-11-12"
+            },
+            {
+              "digits": [
+                "25",
+                "26"
+              ],
+              "date": "13 de noviembre de 2026",
+              "iso": "2026-11-13"
+            }
+          ]
+        }
+      ]
+    },
+    "2027": {
+      "filingYear": 2027,
+      "gravableYear": 2026,
+      "official": true,
+      "decree": "Decreto 2229 de 2023 (Art. 1.6.1.13.2.15 DUR 1625/2016) · Calendario DIAN 2027",
+      "sourceUrl": "https://www.dian.gov.co/Calendarios/Calendario_Tributario_2027.pdf"
+    }
+  },
+  "changelog": [
+    {
+      "date": "2026-12-16",
+      "summary": "Formulario 210 AG 2026: Resolución 000227 de 2025 (vigente salvo nueva prescripción DIAN)"
+    },
+    {
+      "date": "2026-12-16",
+      "summary": "Registro inicial multianual con UVT 2023–2027, Decreto 0898 de 2026 (componente inflacionario AG 2025), Decreto 2229 de 2023 (calendario permanente) y Decreto 1226 de 2026."
+    }
+  ]
+}

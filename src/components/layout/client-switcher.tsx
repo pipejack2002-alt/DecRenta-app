@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useAppStore, type ProfileStatus, type ClientProfile } from "@/lib/store";
 import type { TaxYear } from "@/lib/tax/types";
+import { getDefaultTaxYear, getSuggestedTaxYears } from "@/lib/tax/dian-registry";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -52,15 +53,20 @@ export function ClientSwitcher() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingProfile, setEditingProfile] = useState<ClientProfile | null>(null);
 
+  const defaultYear = getDefaultTaxYear();
+  const suggestedYears = Array.from(
+    new Set([...getSuggestedTaxYears(declaration.year), ...profiles.map((p) => p.year).filter(Boolean)]),
+  ).sort((a, b) => b - a);
+
   // Formulario Crear
   const [newClientName, setNewClientName] = useState("");
   const [newClientNit, setNewClientNit] = useState("");
-  const [newClientYearStr, setNewClientYearStr] = useState("2025");
+  const [newClientYearStr, setNewClientYearStr] = useState(String(defaultYear));
 
   // Formulario Editar
   const [editName, setEditName] = useState("");
   const [editNit, setEditNit] = useState("");
-  const [editYearStr, setEditYearStr] = useState("2025");
+  const [editYearStr, setEditYearStr] = useState(String(defaultYear));
 
   const [search, setSearch] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
@@ -87,11 +93,11 @@ export function ClientSwitcher() {
 
   function handleCreate() {
     if (!newClientName.trim()) return;
-    const yearNum = Number(newClientYearStr) || 2025;
+    const yearNum = Number(newClientYearStr) || defaultYear;
     const id = createProfile(newClientName.trim(), newClientNit.trim(), yearNum as TaxYear);
     setNewClientName("");
     setNewClientNit("");
-    setNewClientYearStr("2025");
+    setNewClientYearStr(String(defaultYear));
     setShowCreateForm(false);
     switchProfile(id);
   }
@@ -100,12 +106,12 @@ export function ClientSwitcher() {
     setEditingProfile(p);
     setEditName(p.name);
     setEditNit(p.nit === "Sin NIT" ? "" : p.nit);
-    setEditYearStr(String(p.year || 2025));
+    setEditYearStr(String(p.year || defaultYear));
   }
 
   function handleSaveEdit() {
     if (!editingProfile || !editName.trim()) return;
-    const yearNum = Number(editYearStr) || 2025;
+    const yearNum = Number(editYearStr) || defaultYear;
     updateProfileInfo(editingProfile.id, editName.trim(), editNit.trim(), yearNum as TaxYear);
     setEditingProfile(null);
   }
@@ -232,18 +238,31 @@ export function ClientSwitcher() {
                       <div className="flex items-center gap-2">
                         <Label className="text-xs font-semibold text-forest">Año Gravable:</Label>
                         <select
-                          value={newClientYearStr}
-                          onChange={(e) => setNewClientYearStr(e.target.value)}
+                          value={suggestedYears.map(String).includes(newClientYearStr) ? newClientYearStr : "custom"}
+                          onChange={(e) => {
+                            if (e.target.value !== "custom") setNewClientYearStr(e.target.value);
+                          }}
                           className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-emerald-700"
                         >
-                          <option value="2025">2025 (Declara en 2026)</option>
-                          <option value="2026">2026 (Declara en 2027)</option>
-                          <option value="2024">2024 (Declara en 2025)</option>
-                          <option value="2023">2023</option>
-                          <option value="2022">2022</option>
-                          <option value="2021">2021</option>
-                          <option value="2020">2020</option>
+                          {suggestedYears.map((yr) => (
+                            <option key={yr} value={String(yr)}>
+                              {yr} (Declara en {yr + 1})
+                            </option>
+                          ))}
+                          {!suggestedYears.map(String).includes(newClientYearStr) && newClientYearStr && (
+                            <option value="custom">AG {newClientYearStr}</option>
+                          )}
                         </select>
+                        <Input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={4}
+                          placeholder={String(defaultYear)}
+                          value={newClientYearStr}
+                          onChange={(e) => setNewClientYearStr(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                          className="w-18 h-8 text-xs font-mono font-bold text-center border-line bg-surface"
+                          title="Escribe cualquier año gravable (ej. 2030, 2040)"
+                        />
                       </div>
                       <div className="flex items-center gap-2">
                         <Button size="sm" variant="ghost" onClick={() => setShowCreateForm(false)} className="text-xs">
@@ -311,7 +330,7 @@ export function ClientSwitcher() {
                                 NIT: {p.nit || "Sin NIT"}
                               </span>
                               <span>•</span>
-                              <span className="font-medium text-ink-soft">AG {p.year || 2025}</span>
+                              <span className="font-medium text-ink-soft">AG {p.year || defaultYear}</span>
                             </div>
                           </div>
 
@@ -336,7 +355,7 @@ export function ClientSwitcher() {
                               size="sm"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                const nextYr = ((p.year || 2025) + 1) as TaxYear;
+                                const nextYr = ((p.year || defaultYear) + 1) as TaxYear;
                                 const newId = rolloverProfileToNextYear(p.id, nextYr);
                                 switchProfile(newId);
                                 setModalOpen(false);
@@ -487,34 +506,29 @@ export function ClientSwitcher() {
                 <div>
                   <div className="flex items-center justify-between">
                     <Label className="text-xs font-semibold text-forest">Año Gravable</Label>
-                    <span className="font-mono text-xs font-bold text-forest">AG {editYearStr || "2025"}</span>
+                    <span className="font-mono text-xs font-bold text-forest">AG {editYearStr || String(defaultYear)}</span>
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <select
-                      value={["2027", "2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"].includes(editYearStr) ? editYearStr : "custom"}
+                      value={suggestedYears.map(String).includes(editYearStr) ? editYearStr : "custom"}
                       onChange={(e) => {
                         if (e.target.value !== "custom") setEditYearStr(e.target.value);
                       }}
                       className="flex-1 rounded-lg border border-line bg-surface p-2 text-xs font-semibold text-ink shadow-sm cursor-pointer"
                     >
-                      <option value="2027">AG 2027 (Declarar en 2028)</option>
-                      <option value="2026">AG 2026 (Declarar en 2027)</option>
-                      <option value="2025">AG 2025 (Declarar en 2026)</option>
-                      <option value="2024">AG 2024 (Declarar en 2025)</option>
-                      <option value="2023">AG 2023</option>
-                      <option value="2022">AG 2022</option>
-                      <option value="2021">AG 2021</option>
-                      <option value="2020">AG 2020</option>
-                      <option value="2019">AG 2019</option>
-                      <option value="2018">AG 2018</option>
-                      {!["2027", "2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018"].includes(editYearStr) && editYearStr && (
-                        <option value={editYearStr}>AG {editYearStr}</option>
+                      {suggestedYears.map((yr) => (
+                        <option key={yr} value={String(yr)}>
+                          AG {yr} (Declarar en {yr + 1})
+                        </option>
+                      ))}
+                      {!suggestedYears.map(String).includes(editYearStr) && editYearStr && (
+                        <option value="custom">AG {editYearStr}</option>
                       )}
                     </select>
                     <Input
                       type="text"
                       maxLength={4}
-                      placeholder="2025"
+                      placeholder={String(defaultYear)}
                       value={editYearStr}
                       onChange={(e) => {
                         const val = e.target.value.replace(/\D/g, "").slice(0, 4);

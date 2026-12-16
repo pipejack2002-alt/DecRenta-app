@@ -59,6 +59,10 @@ import {
   type VaultDoc,
 } from "@/lib/docs/types";
 import { useAppStore, useComputed } from "@/lib/store";
+import { getCalendarInfo } from "@/lib/tax/calendar";
+import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
+import { getFormulario210Meta } from "@/lib/tax/dian-registry";
+import { uvtEntry, uvtValue } from "@/lib/tax/uvt";
 import { extractUniversalDocServerFn } from "@/lib/docs/universal-extractor";
 import {
   parseFormato220Text,
@@ -1289,85 +1293,106 @@ function SubirPanel() {
   );
 }
 
-const NORMAS_PREDEFINIDAS = [
-  {
-    kind: "resolucion" as DocKind,
-    citation: "Resolución DIAN 000192 de 2024",
-    title: "UVT 2025 fijada en $49.799",
-    category: "UVT & Retención",
-    summary: "Fija la Unidad de Valor Tributario (UVT) en $49.799 para el año 2025, rigiendo topes de declaración, sanciones y tramos exentos.",
-    text: `RESOLUCIÓN NÚMERO 000192 DE 2024 - DIAN
-Por la cual se fija el valor de la Unidad de Valor Tributario (UVT) aplicable para el año 2025.
-Artículo 1. Valor de la UVT: Fíjese en CUARENTA Y NUEVE MIL SETECIENTOS NOVENTA Y NUEVE PESOS ($49.799) el valor de la UVT que regirá a partir del 1 de enero de 2025.
-Artículo 2. Conversión de sanciones y topes: Para efectos de la determinación de las obligaciones tributarias y de control, se aplicará el valor fijado en el artículo 1.`,
-  },
-  {
-    kind: "decreto" as DocKind,
-    citation: "Decreto 1226 de 2024 (MinHacienda)",
-    title: "Calendario Tributario 2025-2026 y Plazos Especiales",
-    category: "Calendario",
-    summary: "Establece las fechas de vencimiento para personas naturales según los dos últimos dígitos del NIT y plazos por contingencias.",
-    text: `DECRETO 1226 DE 2024 - MINISTERIO DE HACIENDA Y CRÉDITO PÚBLICO
-Por el cual se modifican y adicionan artículos del Decreto 1625 de 2016 Único Reglamentario en Materia Tributaria.
-Artículo 1.6.1.13.2.15. Plazos para declarar y pagar el impuesto sobre la renta de personas naturales:
-Los plazos inician en agosto y concluyen en octubre, determinados según los dos últimos dígitos del NIT del Registro Único Tributario (RUT), sin tener en cuenta el dígito de verificación.
-Parágrafo especial: En caso de contingencia declarada por la DIAN (Art. 579-2 E.T.), el vencimiento se trasladará al día hábil siguiente al restablecimiento.`,
-  },
-  {
-    kind: "conceptoDian" as DocKind,
-    citation: "Concepto Unificado DIAN 0106 de 2023",
-    title: "Doctrina de Rentas de Trabajo, Honorarios y 25% Exento",
-    category: "Doctrina Laboral",
-    summary: "Regula la renta exenta del 25% (Art. 206 num. 10), límite conjunto del 40% y procedencia de dependientes económicos (72 UVT).",
-    text: `CONCEPTO UNIFICADO 0106 DE 2023 - DIAN (SUBDIRECCIÓN DE NORMATIVA Y DOCTRINA)
+function buildNormasPredefinidas(year: number) {
+  const filingYear = year + 1;
+  const uvt = uvtValue(year);
+  const uvtMeta = uvtEntry(year);
+  const compInf = getComponenteInflacionario(year);
+  const form210 = getFormulario210Meta(year);
+  const calInfo = getCalendarInfo(filingYear);
+
+  return [
+    {
+      kind: "resolucion" as DocKind,
+      citation: uvtMeta?.resolucion ?? `Resolución DIAN UVT ${year} (Art. 868 E.T.)`,
+      title: `UVT ${year} fijada en ${formatCOP(uvt)}`,
+      category: "UVT & Retención",
+      summary: `Fija la Unidad de Valor Tributario (UVT) en ${formatCOP(uvt)} para el año gravable ${year}, rigiendo topes de declaración, sanciones y tramos exentos.`,
+      text: `${(uvtMeta?.resolucion ?? `RESOLUCIÓN DIAN UVT ${year}`).toUpperCase()}
+Por la cual se fija el valor de la Unidad de Valor Tributario (UVT) aplicable para el año ${year}.
+Artículo 1. Valor de la UVT: ${formatCOP(uvt)} que regirá a partir del 1 de enero de ${year} (Art. 868 E.T.).
+Artículo 2. Conversión de sanciones y topes: Para efectos de los topes de patrimonio (4.500 UVT), ingresos/consumos/consignaciones (1.400 UVT) y límite de deducciones (1.340 UVT), se aplica la UVT de ${year}.`,
+    },
+    {
+      kind: "decreto" as DocKind,
+      citation: calInfo.decree,
+      title: `Calendario Tributario ${filingYear} (AG ${year})`,
+      category: "Calendario",
+      summary: `Establece los vencimientos de renta Personas Naturales ${filingYear} (${calInfo.rangeLabel}) según los dos últimos dígitos del NIT.`,
+      text: `${calInfo.decree.toUpperCase()}
+Artículo 1.6.1.13.2.15 del DUR 1625 de 2016 (modificado por el Decreto 2229 de 2023).
+Plazos para declarar y pagar el impuesto sobre la renta de personas naturales AG ${year} (presentación ${filingYear}):
+Los vencimientos corren ${calInfo.rangeLabel}, determinados según los dos últimos dígitos del NIT del RUT sin dígito de verificación.`,
+    },
+    {
+      kind: "decreto" as DocKind,
+      citation: compInf.decree,
+      title: `Componente Inflacionario AG ${year} (${compInf.percentage} %)`,
+      category: "Rendimientos",
+      summary: `Porcentaje no constitutivo de renta ni ganancia ocasional del ${compInf.percentage} % sobre rendimientos financieros percibidos por personas naturales.`,
+      text: `${compInf.decree.toUpperCase()}
+Artículo 38 y 40-1 del Estatuto Tributario (DUR 1625 de 2016).
+Para el año gravable ${year}, no constituye renta ni ganancia ocasional el ${compInf.percentage} % de los rendimientos financieros percibidos por personas naturales y sucesiones ilíquidas no obligadas a llevar contabilidad.
+Nota: ${compInf.notes}`,
+    },
+    {
+      kind: "resolucion" as DocKind,
+      citation: form210.resolucion,
+      title: `Prescripción Formulario 210 (AG ${year})`,
+      category: "Formulario 210",
+      summary: form210.prescritoPara ?? `Prescribe el Formulario 210 para la declaración de renta de personas naturales residentes AG ${year}.`,
+      text: `${form210.resolucion.toUpperCase()}
+Prescripción oficial del Formulario 210 — Declaración de Renta y Complementario Personas Naturales y Asimiladas de Residentes y Sucesiones Ilíquidas de Causantes Residentes.
+Aplicación: ${form210.prescritoPara ?? `Año gravable ${year} y siguientes`}.
+Fuente: ${form210.fuente}`,
+    },
+    {
+      kind: "conceptoDian" as DocKind,
+      citation: "Concepto Unificado DIAN 0106 de 2023",
+      title: "Doctrina de Rentas de Trabajo, Honorarios y 25% Exento",
+      category: "Doctrina Laboral",
+      summary: "Regula la renta exenta del 25% (Art. 206 num. 10), límite conjunto del 40% y procedencia de dependientes económicos (72 UVT).",
+      text: `CONCEPTO UNIFICADO 0106 DE 2023 - DIAN (SUBDIRECCIÓN DE NORMATIVA Y DOCTRINA)
 Tema: Determinación del impuesto sobre la renta de personas naturales tras la Ley 2277 de 2022.
 1. Renta Exenta del 25%: Procede para todas las rentas de trabajo (laborales y honorarios sin costos) calculada sobre el valor resultante de detraer ingresos no constitutivos de renta, deducciones imputables y demás rentas exentas, con tope de 790 UVT.
 2. Dependientes económicos: La deducción de 72 UVT por dependiente (hasta 4) aplica directamente en la cédula general sin someterse al límite porcentual del 40% (Art. 336 E.T.).
 3. Factura Electrónica (1%): Procede sobre compras con factura electrónica validada por la DIAN y pagada por medios bancarios (hasta 240 UVT).`,
-  },
-  {
-    kind: "conceptoDian" as DocKind,
-    citation: "Concepto DIAN 000889 de 2024",
-    title: "Deducción Especial del 1% por Factura Electrónica (Art. 336)",
-    category: "Beneficio 1%",
-    summary: "Requisitos de procedencia del 1% en compras de bienes y servicios sin necesidad de causalidad con actividad productora.",
-    text: `CONCEPTO DIAN 000889 DE 2024 - DEDUCCIÓN DEL 1% EN FACTURAS ELECTRÓNICAS
+    },
+    {
+      kind: "conceptoDian" as DocKind,
+      citation: "Concepto DIAN 000889 de 2024",
+      title: "Deducción Especial del 1% por Factura Electrónica (Art. 336)",
+      category: "Beneficio 1%",
+      summary: "Requisitos de procedencia del 1% en compras de bienes y servicios sin necesidad de causalidad con actividad productora.",
+      text: `CONCEPTO DIAN 000889 DE 2024 - DEDUCCIÓN DEL 1% EN FACTURAS ELECTRÓNICAS
 1. No requiere relación de causalidad con la actividad productora de renta. Aplica para gastos personales de compras y servicios.
 2. El pago debe haberse realizado mediante tarjeta de crédito, débito u otro medio electrónico supervisado por la Superfinanciera.
 3. La factura electrónica debe contener CUFE, estar a nombre del declarante con su NIT o cédula y con validación previa de la DIAN.`,
-  },
-  {
-    kind: "resolucion" as DocKind,
-    citation: "Resolución DIAN 000162 de 2023",
-    title: "Información Exógena y Cruces de Terceros",
-    category: "Exógena DIAN",
-    summary: "Topes de obligados y formatos 1001, 1007, 1008, 1009 y 2276 para cruces de ingresos, costos, cuentas y retenciones.",
-    text: `RESOLUCIÓN DIAN 000162 DE 2023
+    },
+    {
+      kind: "resolucion" as DocKind,
+      citation: "Resolución DIAN 000162 de 2023",
+      title: "Información Exógena y Cruces de Terceros",
+      category: "Exógena DIAN",
+      summary: "Topes de obligados y formatos 1001, 1007, 1008, 1009 y 2276 para cruces de ingresos, costos, cuentas y retenciones.",
+      text: `RESOLUCIÓN DIAN 000162 DE 2023
 Por la cual se establece el grupo de obligados a suministrar información tributaria a la DIAN.
 Define los topes de personas naturales con ingresos brutos superiores a 500 millones de pesos o rentas de capital superiores a 100 millones, y la obligación de reportar pagos, retenciones y saldos acumulados.`,
-  },
-  {
-    kind: "decreto" as DocKind,
-    citation: "DUR 1625 de 2016 (Arts. 1.2.1.20.1 y ss.)",
-    title: "Decreto Único Reglamentario en Materia Tributaria",
-    category: "Reglamentario",
-    summary: "Reglamentación del sistema de cedulación para personas naturales, soportes de pasivos y pruebas tributarias.",
-    text: `DECRETO ÚNICO REGLAMENTARIO 1625 DE 2016 (DUR TRIBUTARIO)
+    },
+    {
+      kind: "decreto" as DocKind,
+      citation: "DUR 1625 de 2016 (Arts. 1.2.1.20.1 y ss.)",
+      title: "Decreto Único Reglamentario en Materia Tributaria",
+      category: "Reglamentario",
+      summary: "Reglamentación del sistema de cedulación para personas naturales, soportes de pasivos y pruebas tributarias.",
+      text: `DECRETO ÚNICO REGLAMENTARIO 1625 DE 2016 (DUR TRIBUTARIO)
 Artículo 1.2.1.20.3. Requisitos para la procedencia de deducciones por dependientes económicos.
 Artículo 1.2.1.20.4. Determinación de la renta líquida cedular de la cédula general.
 Artículo 1.2.1.20.5. Tratamiento de las cesantías e intereses sobre cesantías acumuladas.
 Artículo 1.2.1.20.6. Soportes de fecha cierta para el reconocimiento fiscal de deudas y pasivos financieros.`,
-  },
-  {
-    kind: "sentencia" as DocKind,
-    citation: "Sentencia C-489 de 2023 (Corte Constitucional)",
-    title: "Sentencia de Inexequibilidad / Deducibilidad Tributaria",
-    category: "Jurisprudencia",
-    summary: "Fallo de la Corte Constitucional sobre derechos adquiridos y deducibilidad de pagos esenciales en la cédula general.",
-    text: `SENTENCIA C-489 DE 2023 - CORTE CONSTITUCIONAL DE COLOMBIA
-La Corte precisa los límites a las restricciones deducibles en el impuesto sobre la renta, ratificando el principio de capacidad contributiva y la debida acreditación de costos indispensables para la producción de la renta gravable.`,
-  },
-];
+    },
+  ];
+}
 
 function autoDetectNormaMetadata(text: string, fileName: string): {
   kind: DocKind;
@@ -1433,10 +1458,12 @@ function autoDetectNormaMetadata(text: string, fileName: string): {
 }
 
 function NormasPanel() {
+  const activeYear = useAppStore((s) => s.declaration.year);
   const normas = useAppStore((s) => s.normas);
   const addNorma = useAppStore((s) => s.addNorma);
   const removeNorma = useAppStore((s) => s.removeNorma);
   const addDoc = useAppStore((s) => s.addDoc);
+  const normasPredefinidas = useMemo(() => buildNormasPredefinidas(activeYear), [activeYear]);
 
   const [kind, setKind] = useState<DocKind>("resolucion");
   const [title, setTitle] = useState("");
@@ -1587,7 +1614,7 @@ function NormasPanel() {
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
-          {NORMAS_PREDEFINIDAS.map((pre) => {
+          {normasPredefinidas.map((pre) => {
             const alreadyAdded = normas.some((n) => n.citation.toLowerCase() === pre.citation.toLowerCase() || n.title.toLowerCase() === pre.title.toLowerCase());
 
             return (
@@ -1698,7 +1725,7 @@ function NormasPanel() {
               className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-xs focus:border-forest focus:outline-none"
               value={citation}
               onChange={(e) => setCitation(e.target.value)}
-              placeholder="Ej. Resolución DIAN 000192 de 2024"
+              placeholder={`Ej. Resolución DIAN UVT ${activeYear}`}
             />
           </label>
 
@@ -1708,7 +1735,7 @@ function NormasPanel() {
               className="h-10 w-full rounded-lg border border-line bg-surface px-3 text-xs focus:border-forest focus:outline-none"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ej. Fijación UVT 2025 en $49.799"
+              placeholder={`Ej. Fijación UVT ${activeYear} (${formatCOP(uvtValue(activeYear))})`}
             />
           </label>
         </div>

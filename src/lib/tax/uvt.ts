@@ -1,56 +1,82 @@
-/** Unidades de Valor Tributario oficiales DIAN. */
-export const UVT_BY_YEAR: Record<
-  number,
-  { value: number; resolucion: string; fuente: string; provisional?: boolean }
-> = {
-  2023: {
-    value: 42412,
-    resolucion: "Resolución 000126 de 2022",
-    fuente: "https://www.dian.gov.co",
-  },
-  2024: {
-    value: 47065,
-    resolucion: "Resolución 000187 del 28 de noviembre de 2023",
-    fuente: "https://www.dian.gov.co",
-  },
-  2025: {
-    value: 49799,
-    resolucion: "Resolución 000193 del 4 de diciembre de 2024",
-    fuente: "https://www.dian.gov.co",
-  },
-  2026: {
-    value: 52374,
-    resolucion: "Resolución 000238 del 15 de diciembre de 2025",
-    fuente:
-      "https://www.dian.gov.co/normatividad/Normatividad/Resoluci%C3%B3n%20000238%20de%2015-12-2025.Pdf",
-  },
-  2027: {
-    value: 55673,
-    resolucion: "Proyecto de Resolución DIAN (dic. 2026 · +6,30 % IPC DANE)",
-    fuente: "https://www.dian.gov.co",
-    provisional: true,
-  },
-};
+import {
+  BUNDLED_DIAN_REGISTRY,
+  getDefaultTaxYear,
+  getDianRegistry,
+} from "./dian-registry.ts";
 
-export const DEFAULT_AG = 2025;
+export interface UvtYearInfo {
+  value: number;
+  resolucion: string;
+  fuente: string;
+  provisional?: boolean;
+}
+
+/** Construye la tabla de UVT vigente a partir del registro central (empaquetado + sincronizado). */
+export function getUvtTable(): Record<number, UvtYearInfo> {
+  const reg = getDianRegistry();
+  const out: Record<number, UvtYearInfo> = {};
+  for (const [k, entry] of Object.entries(reg.years)) {
+    const y = Number(k);
+    if (Number.isInteger(y) && entry.uvt) {
+      out[y] = entry.uvt;
+    }
+  }
+  return out;
+}
+
+/** Alias reactivo para compatibilidad con código existente (lee dinámicamente el registro activo). */
+export const UVT_BY_YEAR: Record<number, UvtYearInfo> = new Proxy(
+  {} as Record<number, UvtYearInfo>,
+  {
+    get(_target, prop) {
+      if (typeof prop !== "string") return undefined;
+      const y = Number(prop);
+      if (!Number.isInteger(y)) return undefined;
+      return getDianRegistry().years[String(y)]?.uvt;
+    },
+    ownKeys() {
+      const reg = getDianRegistry();
+      return Object.keys(reg.years).filter((k) => Boolean(reg.years[k]?.uvt));
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+      if (typeof prop !== "string") return undefined;
+      const val = getDianRegistry().years[prop]?.uvt;
+      if (!val) return undefined;
+      return { configurable: true, enumerable: true, value: val };
+    },
+    has(_target, prop) {
+      if (typeof prop !== "string") return false;
+      return Boolean(getDianRegistry().years[prop]?.uvt);
+    },
+  },
+);
+
+/** Año gravable por defecto calculado dinámicamente (año actual − 1). */
+export const DEFAULT_AG = getDefaultTaxYear();
 /** @deprecated Use filingYearOf(year). Kept so older imports do not break. */
-export const FILING_YEAR = 2026;
+export const FILING_YEAR = DEFAULT_AG + 1;
 
 export type UvtOverrides = Record<number, number>;
 
 export function officialYears(): number[] {
-  return Object.keys(UVT_BY_YEAR)
+  const reg = getDianRegistry();
+  return Object.keys(reg.years)
+    .filter((k) => Boolean(reg.years[k]?.uvt))
     .map(Number)
     .sort((a, b) => a - b);
 }
 
 export function officialUvt(year: number): number | undefined {
-  return UVT_BY_YEAR[year]?.value;
+  return getDianRegistry().years[String(year)]?.uvt?.value;
+}
+
+export function uvtEntry(year: number): UvtYearInfo | undefined {
+  return getDianRegistry().years[String(year)]?.uvt;
 }
 
 export function latestOfficialYear(): number {
   const years = officialYears();
-  return years[years.length - 1] ?? DEFAULT_AG;
+  return years[years.length - 1] ?? getDefaultTaxYear();
 }
 
 export function filingYearOf(gravableYear: number): number {
@@ -73,19 +99,28 @@ export function normalizeOverrides(raw: unknown): UvtOverrides {
 export function uvtValue(year: number, overrides?: UvtOverrides | null): number {
   const ov = overrides?.[year];
   if (typeof ov === "number" && ov > 0) return Math.round(ov);
-  const official = UVT_BY_YEAR[year]?.value;
-  if (official) return official;
-  return UVT_BY_YEAR[latestOfficialYear()]?.value ?? UVT_BY_YEAR[DEFAULT_AG].value;
+  const direct = getDianRegistry().years[String(year)]?.uvt?.value;
+  if (direct) return direct;
+  const latest = latestOfficialYear();
+  return (
+    getDianRegistry().years[String(latest)]?.uvt?.value ??
+    BUNDLED_DIAN_REGISTRY.years["2025"]?.uvt?.value ??
+    49799
+  );
 }
 
 export function uvtIsOfficial(year: number, overrides?: UvtOverrides | null): boolean {
   const ov = overrides?.[year];
   if (typeof ov === "number" && ov > 0) return false;
-  const entry = UVT_BY_YEAR[year];
+  const entry = getDianRegistry().years[String(year)]?.uvt;
   return Boolean(entry && !entry.provisional);
 }
 
-export function pesosFromUvt(uvt: number, year = DEFAULT_AG, overrides?: UvtOverrides | null): number {
+export function pesosFromUvt(
+  uvt: number,
+  year = getDefaultTaxYear(),
+  overrides?: UvtOverrides | null,
+): number {
   return Math.round(uvt * uvtValue(year, overrides));
 }
 
@@ -94,7 +129,11 @@ export function dianRoundThousands(n: number): number {
   return Math.round(n / 1000) * 1000;
 }
 
-export function uvtFromPesos(pesos: number, year = DEFAULT_AG, overrides?: UvtOverrides | null): number {
+export function uvtFromPesos(
+  pesos: number,
+  year = getDefaultTaxYear(),
+  overrides?: UvtOverrides | null,
+): number {
   const v = uvtValue(year, overrides);
   if (!v) return 0;
   return pesos / v;

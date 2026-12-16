@@ -272,7 +272,7 @@ function LiquidacionPage() {
       {/* Beneficio de Auditoría y Sanciones (Arts. 689-3 y 641 E.T.) */}
       <BeneficioAuditoriaCard />
 
-      {/* Anticipo de Renta AG 2026 (Art. 807 E.T.) */}
+      {/* Anticipo de Renta año siguiente (Art. 807 E.T.) */}
       <AnticipoCard />
 
       <DepuracionCard />

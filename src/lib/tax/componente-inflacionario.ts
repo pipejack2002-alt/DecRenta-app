@@ -5,8 +5,11 @@
  * - Art. 38 del E.T.: Rendimientos financieros no constitutivos de renta ni ganancia ocasional (INCRNGO).
  * - Art. 40-1 del E.T.: Fórmula legal de cálculo (Tasa de inflación DANE / Tasa de captación Superfinanciera).
  * - Art. 41 del E.T.: Aplicable a personas naturales y sucesiones ilíquidas no obligadas a llevar libros de contabilidad.
- * - Decretos reglamentarios anuales expedidos por el Ministerio de Hacienda y Crédito Público.
+ * - Decretos reglamentarios anuales expedidos por el Ministerio de Hacienda y Crédito Público
+ *   (sincronizados automáticamente en `src/data/dian-registry.json`).
  */
+
+import { getDianRegistry } from "./dian-registry.ts";
 
 export interface ComponenteInflacionarioData {
   year: number;
@@ -21,14 +24,14 @@ export interface ComponenteInflacionarioData {
   interesPresuntoSiguientePct?: number;
 }
 
-export const COMPONENTE_INFLACIONARIO_BY_YEAR: Record<number, ComponenteInflacionarioData> = {
+const HISTORICAL_FALLBACK: Record<number, ComponenteInflacionarioData> = {
   2021: {
     year: 2021,
     rate: 1.0,
     percentage: 100.0,
     decree: "Decreto 1848 de 2021",
     isOfficial: true,
-    notes: "100.00% no constitutivo de renta ni ganancia ocasional.",
+    notes: "100,00 % no constitutivo de renta ni ganancia ocasional.",
   },
   2022: {
     year: 2022,
@@ -36,58 +39,41 @@ export const COMPONENTE_INFLACIONARIO_BY_YEAR: Record<number, ComponenteInflacio
     percentage: 100.0,
     decree: "Decreto 0728 de 2023",
     isOfficial: true,
-    notes: "100.00% no gravado para personas naturales no obligadas a llevar contabilidad.",
-  },
-  2023: {
-    year: 2023,
-    rate: 0.6671,
-    percentage: 66.71,
-    decree: "Decreto 1006 de agosto de 2024",
-    isOfficial: true,
-    notes: "66.71% de los rendimientos financieros percibidos constituyen INCRNGO (Casilla 59).",
-  },
-  2024: {
-    year: 2024,
-    rate: 0.5088,
-    percentage: 50.88,
-    decree: "Decreto 771 de julio de 2025",
-    isOfficial: true,
-    notes: "50.88% de los rendimientos financieros son INCRNGO según Decreto 771 de 2025.",
-  },
-  2025: {
-    year: 2025,
-    rate: 0.5543,
-    percentage: 55.43,
-    decree: "Decreto 0898 del 29 de julio de 2026",
-    isOfficial: true,
-    notes: "55.43% de los rendimientos financieros percibidos son INCRNGO (Casilla 59). Gastos financieros no deducibles: 28.35%. Interés presunto AG 2026: 9.09%.",
-    costosNoDeduciblesPct: 28.35,
-    interesPresuntoSiguientePct: 9.09,
-  },
-  2026: {
-    year: 2026,
-    rate: 0.5543,
-    percentage: 55.43,
-    decree: "Proyección técnica IPC (pendiente decreto MinHacienda 2027 · Art. 40-1 E.T.)",
-    isOfficial: false,
-    notes: "Porcentaje proyectado de referencia para AG 2026 hasta expedición del decreto oficial en 2027.",
+    notes: "100,00 % no gravado para personas naturales no obligadas a llevar contabilidad.",
   },
 };
 
 /**
- * Obtiene los datos oficiales del componente inflacionario para un año gravable específico.
+ * Obtiene los datos del componente inflacionario para un año gravable específico,
+ * leyendo primero el registro DIAN actualizado (empaquetado + bot en vivo).
  */
 export function getComponenteInflacionario(year: number): ComponenteInflacionarioData {
-  return (
-    COMPONENTE_INFLACIONARIO_BY_YEAR[year] || {
-      year,
-      rate: 0.5088,
-      percentage: 50.88,
-      decree: "Decreto reglamentario anual (Art. 40-1 E.T.)",
-      isOfficial: false,
-      notes: "Porcentaje no constitutivo de renta ni ganancia ocasional.",
-    }
-  );
+  const reg = getDianRegistry();
+  const entry = reg.years[String(year)]?.componenteInflacionario;
+  if (entry) {
+    return { year, ...entry };
+  }
+  if (HISTORICAL_FALLBACK[year]) {
+    return HISTORICAL_FALLBACK[year];
+  }
+
+  // Para años futuros sin decreto aún expedido, hereda el último porcentaje oficial como referencia
+  const officialYears = Object.keys(reg.years)
+    .map(Number)
+    .filter((y) => Number.isInteger(y) && reg.years[String(y)]?.componenteInflacionario?.isOfficial)
+    .sort((a, b) => b - a);
+  const latestRef = officialYears.length
+    ? reg.years[String(officialYears[0])]?.componenteInflacionario
+    : undefined;
+
+  return {
+    year,
+    rate: latestRef?.rate ?? 0.5543,
+    percentage: latestRef?.percentage ?? 55.43,
+    decree: `Pendiente decreto reglamentario MinHacienda AG ${year} (Art. 40-1 E.T.)`,
+    isOfficial: false,
+    notes: `Referencia estimada con el último decreto oficial (${officialYears[0] ?? "vigente"}). Actualizable automáticamente cuando MinHacienda expida el decreto del año ${year}.`,
+  };
 }
 
 /**

@@ -11,6 +11,11 @@ import type { VaultDoc, IngestedNorm } from "@/lib/docs/types";
 import { MAX_NORMA_CHARS, MAX_NORMAS } from "@/lib/docs/types";
 import { normalizeOverrides, type UvtOverrides } from "@/lib/tax/uvt";
 import {
+  getDefaultTaxYear,
+  mergeRuntimeRegistry,
+  type DianRegistry,
+} from "@/lib/tax/dian-registry";
+import {
   type CatalogItem,
   DEFAULT_SECCIONALES,
   DEFAULT_CIIU_COMMON,
@@ -76,7 +81,7 @@ function normalizeGeminiModel(model?: string | null): string {
 }
 
 function hydrateDeclaration(raw: Declaration): Declaration {
-  const base = emptyDeclaration(raw?.year || 2025);
+  const base = emptyDeclaration(raw?.year || getDefaultTaxYear());
   if (!raw || typeof raw !== "object") return base;
   return {
     ...base,
@@ -172,6 +177,11 @@ type AppState = {
   restoreFromIdb: () => Promise<boolean>;
   flushBackup: () => Promise<boolean>;
 
+  // Registro normativo DIAN (actualizable en vivo por el Bot DIAN o manualmente)
+  customRegistry: Partial<DianRegistry> | null;
+  applyDianRegistryPatch: (patch: Partial<DianRegistry>) => void;
+  resetDianRegistryPatch: () => void;
+
   // Catálogos personalizables
   customSeccionales: CatalogItem[];
   customCiiu: CatalogItem[];
@@ -231,7 +241,7 @@ function syncCurrentProfile(s: AppState, nextDecl?: Declaration, nextDocs?: Vaul
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      declaration: emptyDeclaration(2025),
+      declaration: emptyDeclaration(getDefaultTaxYear()),
       docs: [],
       normas: [],
       aiSettings: {
@@ -240,6 +250,7 @@ export const useAppStore = create<AppState>()(
       },
       profiles: [],
       activeProfileId: DEFAULT_PROFILE_ID,
+      customRegistry: null,
 
       setYear: (year) =>
         set((s) => {
@@ -284,7 +295,7 @@ export const useAppStore = create<AppState>()(
         }),
       reset: () =>
         set((s) => {
-          const nextDecl = emptyDeclaration(2025);
+          const nextDecl = emptyDeclaration(getDefaultTaxYear());
           const nextProfiles = syncCurrentProfile(s, nextDecl);
           return { declaration: nextDecl, profiles: nextProfiles };
         }),
@@ -352,7 +363,7 @@ export const useAppStore = create<AppState>()(
         }),
 
       // Acciones Multi-Cliente
-      createProfile: (name = "Nuevo Cliente", nit = "", year = 2025) => {
+      createProfile: (name = "Nuevo Cliente", nit = "", year = getDefaultTaxYear()) => {
         const id = `cli-${Date.now()}`;
         const newDecl = emptyDeclaration(year);
         if (nit) newDecl.identity.nit = nit.replace(/\D/g, "");
@@ -707,6 +718,7 @@ export const useAppStore = create<AppState>()(
             activeProfileId?: string;
             docs?: VaultDoc[];
             normas?: IngestedNorm[];
+            customRegistry?: Partial<DianRegistry> | null;
           }>("declarapro_backup_state");
 
           if (!snapshot) return false;
@@ -723,6 +735,10 @@ export const useAppStore = create<AppState>()(
 
           if (!decl && profiles.length === 0) return false;
 
+          if (snapshot.customRegistry) {
+            mergeRuntimeRegistry(snapshot.customRegistry);
+          }
+
           set((s) => ({
             ...s,
             declaration: decl || s.declaration,
@@ -730,6 +746,7 @@ export const useAppStore = create<AppState>()(
             activeProfileId: snapshot.activeProfileId || s.activeProfileId,
             docs: Array.isArray(snapshot.docs) ? snapshot.docs : s.docs,
             normas: hydrateNormas(snapshot.normas) || s.normas,
+            customRegistry: snapshot.customRegistry ?? s.customRegistry,
           }));
 
           return true;
@@ -746,8 +763,35 @@ export const useAppStore = create<AppState>()(
           activeProfileId: state.activeProfileId,
           docs: state.docs,
           normas: state.normas,
+          customRegistry: state.customRegistry,
         });
       },
+
+      applyDianRegistryPatch: (patch) =>
+        set((s) => {
+          const prev = s.customRegistry ?? {};
+          const mergedYears = { ...(prev.years ?? {}) };
+          if (patch.years) {
+            for (const [k, v] of Object.entries(patch.years)) {
+              mergedYears[k] = { ...mergedYears[k], ...v };
+            }
+          }
+          const nextPatch: Partial<DianRegistry> = {
+            ...prev,
+            ...patch,
+            years: mergedYears,
+            calendars: { ...(prev.calendars ?? {}), ...(patch.calendars ?? {}) },
+          };
+          mergeRuntimeRegistry(nextPatch);
+          // Clon superficial de declaration para invalidar caché de useComputed()
+          return { customRegistry: nextPatch, declaration: { ...s.declaration } };
+        }),
+
+      resetDianRegistryPatch: () =>
+        set((s) => {
+          mergeRuntimeRegistry(null);
+          return { customRegistry: null, declaration: { ...s.declaration } };
+        }),
 
       customSeccionales: DEFAULT_SECCIONALES,
       customCiiu: DEFAULT_CIIU_COMMON,
@@ -824,11 +868,15 @@ export const useAppStore = create<AppState>()(
           docs: (p.docs || []).map(({ dataUrl: _d, ...rest }) => rest),
         })),
         activeProfileId: s.activeProfileId,
+        customRegistry: s.customRegistry,
         customSeccionales: s.customSeccionales,
         customCiiu: s.customCiiu,
       }),
       merge: (persisted, current) => {
         const p = persisted as Partial<AppState> | undefined;
+        if (p?.customRegistry) {
+          mergeRuntimeRegistry(p.customRegistry);
+        }
         const decl = hydrateDeclaration((p?.declaration ?? current.declaration) as Declaration);
         const docs = Array.isArray(p?.docs) ? p.docs : current.docs;
         const normas = hydrateNormas(p?.normas);
@@ -896,6 +944,7 @@ if (typeof window !== "undefined") {
           activeProfileId: state.activeProfileId,
           docs: state.docs,
           normas: state.normas,
+          customRegistry: state.customRegistry,
         };
       },
       600,
@@ -952,8 +1001,8 @@ export function applyPathAmounts(d: Declaration, amounts: Record<string, number>
   }
 }
 
-export function exampleDeclaration(): Declaration {
-  const d = emptyDeclaration(2025);
+export function exampleDeclaration(year: TaxYear = getDefaultTaxYear()): Declaration {
+  const d = emptyDeclaration(year);
   d.identity = {
     ...d.identity,
     nit: "72123456",

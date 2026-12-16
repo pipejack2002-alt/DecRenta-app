@@ -3,10 +3,12 @@ import { Calendar, CheckCircle2, Info, RotateCcw, Sparkles } from "lucide-react"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
+import { DianBotPanel } from "@/components/layout/dian-bot-panel";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP, formatNumber, parseMoney } from "@/lib/tax/format";
+import { getSuggestedTaxYears } from "@/lib/tax/dian-registry";
 import {
   UVT_BY_YEAR,
   filingYearOf,
@@ -32,7 +34,7 @@ export function UvtPanel() {
   const gravableValue = overrides[year] || gravableOfficial || 0;
   const filingValue = overrides[filing] || filingOfficial || 0;
 
-  const quickYears = [2026, 2025, 2024, 2023];
+  const quickYears = getSuggestedTaxYears(year).slice(0, 5);
 
   function handleYearChange(newYearStr: string) {
     setInputYear(newYearStr);
@@ -53,11 +55,15 @@ export function UvtPanel() {
           <CardTitle className="text-lg sm:text-xl mt-1">Unidad de Valor Tributario (UVT) por Año</CardTitle>
           <CardHint>
             Los topes de ingresos, patrimonio, deducciones (1.340 UVT, 790 UVT, 1.200 UVT) y la tabla del Art. 241 se liquidan con la UVT del <strong>año gravable</strong>. Las sanciones y anticipos mínimos usan la UVT del <strong>año de presentación</strong>.
-            Puedes seleccionar un año predeterminado o <strong>digitar libremente cualquier año futuro (2026, 2027, 2030...)</strong> y su valor UVT respectivo.
+            Puedes seleccionar un año sugerido o <strong>digitar libremente cualquier año (2025, 2030, 2040...)</strong> y ajustar su UVT cuando la DIAN la publique.
           </CardHint>
         </div>
         {c.uvtOverridden ? (
           <Badge tone="warn" className="font-semibold shadow-xs">UVT personalizada activa</Badge>
+        ) : !gravableOfficial ? (
+          <Badge tone="warn" className="font-semibold shadow-xs">Año futuro · UVT referencia</Badge>
+        ) : UVT_BY_YEAR[year]?.provisional ? (
+          <Badge tone="warn" className="font-semibold shadow-xs">Proyecto DIAN</Badge>
         ) : (
           <Badge tone="ok" className="font-semibold shadow-xs">UVT oficial DIAN</Badge>
         )}
@@ -132,6 +138,14 @@ export function UvtPanel() {
               <span className="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
                 Personalizada
               </span>
+            ) : !gravableOfficial ? (
+              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                Pendiente DIAN
+              </span>
+            ) : UVT_BY_YEAR[year]?.provisional ? (
+              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                Proyecto DIAN
+              </span>
             ) : (
               <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-1.5 py-0.5 rounded">
                 Oficial
@@ -173,6 +187,10 @@ export function UvtPanel() {
               <span className="text-[10px] font-semibold text-amber-700 bg-amber-100/80 px-1.5 py-0.5 rounded">
                 Personalizada
               </span>
+            ) : !filingOfficial ? (
+              <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                Pendiente DIAN
+              </span>
             ) : UVT_BY_YEAR[filing]?.provisional ? (
               <span className="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-1.5 py-0.5 rounded">
                 Proyecto DIAN
@@ -205,7 +223,7 @@ export function UvtPanel() {
               </>
             ) : (
               <span className="text-amber-800 font-medium">
-                Aplica para la sanción mínima legal (10 UVT = {formatCOP(filingValue * 10 || 0)}) y extemporaneidad.
+                Aplica para la sanción mínima legal (10 UVT ≈ {formatCOP((filingValue || c.uvtFiling) * 10)}) y extemporaneidad.
               </span>
             )}
           </p>
@@ -265,6 +283,8 @@ export function UvtPanel() {
           })}
         </div>
       </div>
+      {/* Panel de Bot Normativo DIAN y Decretos/Resoluciones del Año Activo */}
+      <DianBotPanel />
     </Card>
   );
 }

@@ -1,4 +1,5 @@
 import { getComponenteInflacionario } from "../tax/componente-inflacionario.ts";
+import { getDefaultTaxYear } from "../tax/dian-registry.ts";
 import { readXlsxSheets } from "./xlsx-reader.ts";
 
 export interface ExogenaTerceroItem {
@@ -116,7 +117,7 @@ export async function parseExogenaExcel(bufferOrArray: ArrayBuffer | Uint8Array)
       }
     }
 
-    const year = detectedYear ?? 2025;
+    const year = detectedYear ?? getDefaultTaxYear();
 
     // 2. Procesar Tablas de Datos en todas las hojas del archivo Excel
     for (const rawRows of sheetRowsList) {

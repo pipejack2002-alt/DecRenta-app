@@ -17,16 +17,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { useAppStore } from "@/lib/store";
 
-const CHECKLIST_CATEGORIES = [
-  {
-    category: "1. Identificación y Antecedentes Básicos",
-    items: [
-      { id: "rut", name: "RUT Actualizado", desc: "Registro Único Tributario con responsabilidades y actividad económica al día." },
-      { id: "cc", name: "Copia de Cédula de Ciudadanía", desc: "Del declarante y de los dependientes económicos si aplica." },
-      { id: "dec_ant", name: "Declaración de Renta del Año Anterior (AG 2024)", desc: "Formulario 210 y recibo de pago para verificar saldos a favor y anticipo." },
-      { id: "exogena", name: "Reporte de Información Exógena DIAN", desc: "Archivo Excel de 'Información reportada por terceros' descargado del portal Muisca." },
-    ],
-  },
+function buildChecklistCategories(year: number) {
+  return [
+    {
+      category: "1. Identificación y Antecedentes Básicos",
+      items: [
+        { id: "rut", name: "RUT Actualizado", desc: "Registro Único Tributario con responsabilidades y actividad económica al día." },
+        { id: "cc", name: "Copia de Cédula de Ciudadanía", desc: "Del declarante y de los dependientes económicos si aplica." },
+        { id: "dec_ant", name: `Declaración de Renta del Año Anterior (AG ${year - 1})`, desc: "Formulario 210 y recibo de pago para verificar saldos a favor y anticipo." },
+        { id: "exogena", name: "Reporte de Información Exógena DIAN", desc: "Archivo Excel de 'Información reportada por terceros' descargado del portal Muisca." },
+      ],
+    },
   {
     category: "2. Ingresos Laborales y Pensiones",
     items: [
@@ -70,7 +71,8 @@ const CHECKLIST_CATEGORIES = [
       { id: "fact_1pct", name: "Compras Personales con Factura Electrónica", desc: "Bienes y servicios pagados por medios bancarios para el 1 % de beneficio (Art. 336 E.T.)." },
     ],
   },
-];
+  ];
+}
 
 export function ClientChecklistModal({
   isOpen,
@@ -81,6 +83,7 @@ export function ClientChecklistModal({
 }) {
   const d = useAppStore((s) => s.declaration);
   const [copiedType, setCopiedType] = useState<"whatsapp" | "email" | null>(null);
+  const categories = buildChecklistCategories(d.year);
 
   if (!isOpen) return null;
 
@@ -94,7 +97,7 @@ export function ClientChecklistModal({
     text += `🆔 *NIT / Cédula:* ${d.identity.nit || "(Por confirmar)"}\n\n`;
     text += `Apreciado(a) ${clientName}, para preparar y liquidar correctamente su Declaración de Renta ante la DIAN, por favor reúnanos los siguientes documentos (solo los que apliquen a su caso):\n\n`;
 
-    CHECKLIST_CATEGORIES.forEach((cat) => {
+    categories.forEach((cat) => {
       text += `*${cat.category.toUpperCase()}*\n`;
       cat.items.forEach((it) => {
         text += `▫️ [ ] *${it.name}:* ${it.desc}\n`;
@@ -206,7 +209,7 @@ export function ClientChecklistModal({
         {/* Cuerpo con Scroll */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           <div className="space-y-5">
-            {CHECKLIST_CATEGORIES.map((cat, idx) => (
+            {categories.map((cat, idx) => (
               <div key={`cat-${idx}`} className="rounded-2xl border border-line bg-bg/40 p-4 space-y-3">
                 <h3 className="font-display text-sm font-bold text-ink flex items-center gap-2 border-b border-line/60 pb-2">
                   <span className="flex size-5 items-center justify-center rounded-full bg-forest text-primary-fg text-[11px] font-bold">

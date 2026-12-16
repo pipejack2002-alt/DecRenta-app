@@ -47,11 +47,11 @@ export function ComparacionPatrimonialCard() {
 
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-line pt-3 text-xs">
           <div>
-            <span className="text-muted block text-[11px]">Patrimonio Líquido 2024</span>
+            <span className="text-muted block text-[11px]">Patrimonio Líquido {d.year - 1}</span>
             <span className="font-semibold text-ink">{formatCOP(comp.patrimonioLiquidoAnterior)}</span>
           </div>
           <div>
-            <span className="text-muted block text-[11px]">Patrimonio Líquido 2025</span>
+            <span className="text-muted block text-[11px]">Patrimonio Líquido {d.year}</span>
             <span className="font-semibold text-ink">{formatCOP(comp.patrimonioLiquidoActual)}</span>
           </div>
           <div>
@@ -119,12 +119,13 @@ export function ComparacionPatrimonialCard() {
               {/* Parámetros Editables */}
               <div className="rounded-lg border border-line bg-bg/40 p-4 space-y-4">
                 <h4 className="font-semibold text-ink uppercase tracking-wider text-[11px]">
-                  Cifras de Conciliación y Ajustes (Año Gravable 2024 - 2025)
+                  Cifras de Conciliación y Ajustes (Año Gravable {d.year - 1} - {d.year})
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <MoneyField
-                    label="Patrimonio Líquido Año Anterior (2024)"
-                    hint="Casilla 31 de la declaración de renta del año 2024."
+                    label={`Patrimonio Líquido Año Anterior (${d.year - 1})`}
+                    hint={`Casilla 31 de la declaración de renta del año ${d.year - 1}.`}
+                    year={d.year - 1}
                     value={d.patrimonio.patrimonioLiquidoAnterior}
                     onChange={(v) => patch((draft) => { draft.patrimonio.patrimonioLiquidoAnterior = v; })}
                   />
@@ -161,7 +162,7 @@ export function ComparacionPatrimonialCard() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     <tr className="bg-surface">
-                      <td className="p-3 font-medium text-ink">1. Incremento Patrimonial del Año (2025 vs. 2024)</td>
+                      <td className="p-3 font-medium text-ink">1. Incremento Patrimonial del Año ({d.year} vs. {d.year - 1})</td>
                       <td className="p-3 text-right font-bold text-ink">{formatCOP(comp.incrementoPatrimonial)}</td>
                       <td className="p-3 text-muted text-[11px]">Art. 236 E.T.</td>
                     </tr>

@@ -49,7 +49,7 @@ export function AnticipoCard() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <CardTitle className="text-base">Simulador de Anticipo de Renta 2026</CardTitle>
+              <CardTitle className="text-base">Simulador de Anticipo de Renta {d.year + 1}</CardTitle>
               <Badge tone="forest">Casilla 133</Badge>
             </div>
             <CardHint className="text-xs">
@@ -93,7 +93,7 @@ export function AnticipoCard() {
             )}
           </div>
           <p className="text-[11px] text-muted mb-2">
-            {res.porcentajeAnticipo} % sobre el Impuesto Neto 2025 ({formatCOP(res.impuestoNetoActual)}) − Retenciones ({formatCOP(res.retencionesSufridas)})
+            {res.porcentajeAnticipo} % sobre el Impuesto Neto {d.year} ({formatCOP(res.impuestoNetoActual)}) − Retenciones ({formatCOP(res.retencionesSufridas)})
           </p>
           <div className="flex items-baseline justify-between pt-1 border-t border-line/60">
             <span className="text-muted text-[11px]">Anticipo Liquidado:</span>
@@ -144,8 +144,8 @@ export function AnticipoCard() {
           </div>
           <p className="text-[11px] text-muted mb-2">
             {esPrimeraVez
-              ? "No aplica porque es la primera declaración (no existe declaración previa del año 2024)."
-              : `${res.porcentajeAnticipo} % sobre el promedio (2024: ${formatCOP(res.impuestoNetoAnterior)} y 2025: ${formatCOP(res.impuestoNetoActual)}) − Retenciones`}
+              ? `No aplica porque es la primera declaración (no existe declaración previa del año ${d.year - 1}).`
+              : `${res.porcentajeAnticipo} % sobre el promedio (${d.year - 1}: ${formatCOP(res.impuestoNetoAnterior)} y ${d.year}: ${formatCOP(res.impuestoNetoActual)}) − Retenciones`}
           </p>
           <div className="flex items-baseline justify-between pt-1 border-t border-line/60">
             <span className="text-muted text-[11px]">Anticipo Liquidado:</span>

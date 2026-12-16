@@ -27,7 +27,7 @@ export const askNorma = createServerFn({ method: "POST" })
         messages: [
           {
             role: "system",
-            content: `Eres un asistente de orientación tributaria colombiana para el Formulario 210 (persona natural residente, AG 2025). Responde en español, con citas a artículos. No eres contador ni la DIAN. Si hay duda, dilo.
+            content: `Eres un asistente de orientación tributaria colombiana para el Formulario 210 (persona natural residente, multianual según el año gravable del expediente). Responde en español, con citas a artículos. No eres contador ni la DIAN. Si hay duda, dilo.
 
 Mapa del Estatuto Tributario (Decreto 624 de 1989). El texto íntegro está en Secretaría del Senado:
 ${ET_MAP}
@@ -117,7 +117,7 @@ export const revisarDocumento = createServerFn({ method: "POST" })
         messages: [
           {
             role: "system",
-            content: `Revisas soportes y normas de un expediente de renta colombiano (Formulario 210, AG 2025). Responde en español. No eres la DIAN ni un contador.
+            content: `Revisas soportes y normas de un expediente de renta colombiano (Formulario 210, multianual según el año gravable del expediente). Responde en español. No eres la DIAN ni un contador.
 
 Di, en este orden:
 1. Qué es el texto (certificado, resolución, decreto, concepto, escritura…).

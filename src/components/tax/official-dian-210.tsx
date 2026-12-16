@@ -19,6 +19,7 @@ import { CatalogManagerModal } from "@/components/layout/catalog-manager-modal";
 import { Button } from "@/components/ui/button";
 import { useAppStore, useComputed } from "@/lib/store";
 import { getCasillaItemizedBreakdown } from "@/lib/tax/casilla-breakdowns";
+import { getSuggestedTaxYears } from "@/lib/tax/dian-registry";
 import {
   CASILLAS_OFICIALES_210,
   downloadFile,
@@ -1226,7 +1227,7 @@ export function OfficialDian210({
                       <span className="font-mono text-xs font-bold text-forest-deep">AG {d.year} (Presentación en {filingYearOf(d.year)})</span>
                     </label>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {([2026, 2025, 2024, 2023] as const).map((yr) => (
+                      {getSuggestedTaxYears(d.year).slice(0, 4).map((yr) => (
                         <button
                           key={yr}
                           type="button"
@@ -1536,7 +1537,7 @@ export function OfficialDian210({
                       <input
                         type="text"
                         className="h-9 w-full rounded-lg border border-line bg-surface px-2.5 font-mono text-xs"
-                        placeholder="Ej: 210202400012345"
+                        placeholder={`Ej: 210${d.year - 1}00012345`}
                         value={id.formAnterior || ""}
                         onChange={(e) => patch((x) => (x.identity.formAnterior = e.target.value.replace(/\D/g, "")))}
                       />

@@ -1,3 +1,4 @@
+import { getFormulario210Meta } from "./dian-registry.ts";
 import { taxArt241, taxArt241_2016, discountArt254_1 } from "./tarifas.ts";
 import type { CasillaMap, ComputedDeclaration, Declaration, TaxAlert } from "./types.ts";
 import {
@@ -728,7 +729,7 @@ export function compute(d: Declaration): ComputedDeclaration {
       title: "El Formulario 210 es para residentes",
       detail:
         "Las personas naturales no residentes declaran en el Formulario 110. El 210 cubre residentes fiscales y sucesiones ilíquidas de causantes residentes (art. 9 y 10 E.T.).",
-      source: "Arts. 9 y 10 E.T. · Resolución 000044 de 2024",
+      source: `Arts. 9 y 10 E.T. · ${getFormulario210Meta(year).resolucion}`,
       section: "identidad",
     });
   }
@@ -777,7 +778,9 @@ export function compute(d: Declaration): ComputedDeclaration {
         level: "ok",
         title: "Posible firmeza a 6 meses",
         detail:
-          "Si el impuesto neto sube al menos 35 % frente al año anterior, la declaración se presenta a tiempo y se paga en plazo, la liquidación privada puede quedar en firme en 6 meses (art. 689-3, AG 2023-2026).",
+          year <= 2026
+            ? "Si el impuesto neto sube al menos 35 % frente al año anterior, la declaración se presenta a tiempo y se paga en plazo, la liquidación privada puede quedar en firme en 6 meses (art. 689-3 E.T.)."
+            : `Si el impuesto neto sube al menos 35 % frente al año anterior y el beneficio del art. 689-3 E.T. se encuentra prorrogado para AG ${year}, la liquidación privada puede quedar en firme en 6 meses si se presenta y paga en plazo.`,
         source: "Art. 689-3 E.T.",
       });
     } else if (inc >= 0.25) {

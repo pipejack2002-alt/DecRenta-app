@@ -1,4 +1,5 @@
 import type { UvtOverrides } from "./uvt.ts";
+import { getDefaultTaxYear } from "./dian-registry.ts";
 
 export type TaxYear = number;
 
@@ -543,7 +544,7 @@ export const emptyExtra = (): LiquidacionExtra => ({
   compensacionExcesoPresuntiva: 0,
 });
 
-export function emptyDeclaration(year: TaxYear = 2025): Declaration {
+export function emptyDeclaration(year: TaxYear = getDefaultTaxYear()): Declaration {
   return {
     year,
     uvtOverrides: {},

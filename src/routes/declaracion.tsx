@@ -29,8 +29,9 @@ const DependientesManagerModal = lazy(() =>
 import { useAppStore, useComputed } from "@/lib/store";
 import { formatCOP } from "@/lib/tax/format";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
-import { deadlineForNit, daysUntil, isZonaSismo1226 } from "@/lib/tax/calendar";
+import { deadlineForNit, daysUntil, getCalendarInfo, isZonaSismo1226 } from "@/lib/tax/calendar";
 import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
+import { getSuggestedTaxYears } from "@/lib/tax/dian-registry";
 import { type TipoCompensacion } from "@/lib/tax/types";
 import { cn } from "@/lib/utils";
 
@@ -218,25 +219,48 @@ function DeclaracionPage() {
                           Presentación en {d.year + 1}
                         </span>
                       </div>
-                      <select
-                        value={d.year}
-                        onChange={(e) => {
-                          const yr = Number(e.target.value);
-                          patch((x) => (x.year = yr));
-                          setDeclYearInput(String(yr));
-                        }}
-                        className="h-10 w-full rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink focus:border-forest focus:ring-1 focus:ring-forest cursor-pointer shadow-2xs"
-                      >
-                        <option value={2025}>2025 (Declara en 2026)</option>
-                        <option value={2026}>2026 (Declara en 2027)</option>
-                        <option value={2024}>2024 (Declara en 2025)</option>
-                        <option value={2023}>2023</option>
-                        <option value={2022}>2022</option>
-                        <option value={2021}>2021</option>
-                        <option value={2020}>2020</option>
-                      </select>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={getSuggestedTaxYears(d.year).includes(d.year) ? d.year : "custom"}
+                          onChange={(e) => {
+                            if (e.target.value === "custom") return;
+                            const yr = Number(e.target.value);
+                            patch((x) => (x.year = yr));
+                            setDeclYearInput(String(yr));
+                          }}
+                          className="h-10 flex-1 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink focus:border-forest focus:ring-1 focus:ring-forest cursor-pointer shadow-2xs"
+                        >
+                          {getSuggestedTaxYears(d.year).map((yr) => (
+                            <option key={yr} value={yr}>
+                              {yr} (Declara en {yr + 1})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={4}
+                          value={declYearInput}
+                          onChange={(e) => {
+                            const clean = e.target.value.replace(/\D/g, "").slice(0, 4);
+                            setDeclYearInput(clean);
+                            const yr = Number(clean);
+                            if (yr >= 1990 && yr <= 2099) {
+                              patch((x) => (x.year = yr));
+                            }
+                          }}
+                          onBlur={() => {
+                            const yr = Number(declYearInput);
+                            if (yr >= 1990 && yr <= 2099) patch((x) => (x.year = yr));
+                            else setDeclYearInput(String(d.year));
+                          }}
+                          placeholder="Ej: 2030"
+                          title="Escribe cualquier año gravable (2023, 2030, 2040...)"
+                          className="h-10 w-20 rounded-xl border border-line bg-surface px-2 text-center font-mono text-xs font-bold text-forest-deep focus:border-forest focus:ring-1 focus:ring-forest shadow-2xs"
+                        />
+                      </div>
                       <p className="text-[10.5px] text-muted">
-                        Aplica automáticamente la UVT ({formatCOP(c.uvt)}) y topes oficiales de la Ley 2277.
+                        Aplica automáticamente la UVT {d.year} ({formatCOP(c.uvt)}), topes legales y calendario {c.filingYear}.
                       </p>
                     </div>
                     <TextField
@@ -255,7 +279,7 @@ function DeclaracionPage() {
                       value={d.identity.nit}
                       inputMode="numeric"
                       onChange={(v) => patch((x) => (x.identity.nit = v.replace(/\D/g, "")))}
-                      hint="Los dos últimos dígitos fijan el vencimiento del calendario DIAN 2026."
+                      hint={`Los dos últimos dígitos fijan el vencimiento del calendario DIAN ${c.filingYear}.`}
                     />
                     <TextField
                       label="6. DV (Dígito de verificación)"
@@ -382,7 +406,7 @@ function DeclaracionPage() {
                     <TextField
                       label="26. No. Formulario anterior"
                       value={d.identity.formAnterior}
-                      placeholder="Ej. 210202400041029"
+                      placeholder={`Ej. 210${d.year - 1}00041029`}
                       onChange={(v) => patch((x) => (x.identity.formAnterior = v))}
                       hint="Número de autoadhesivo o radicado de la declaración que se corrige."
                     />
@@ -408,12 +432,14 @@ function DeclaracionPage() {
                 </div>
               </div>
 
-              <ToggleField
-                label="Domicilio fiscal al 10 de agosto de 2026 en zona del sismo"
-                hint="Palmira, Tuluá, Buenaventura o Quibdó (además de Cali, Pereira, Armenia, Manizales y Popayán, que se detectan por seccional). Decreto 1226: plazo especial si el NIT termina en 01–26."
-                checked={d.identity.zonaSismo1226}
-                onChange={(v) => patch((x) => (x.identity.zonaSismo1226 = v))}
-              />
+              {getCalendarInfo(c.filingYear).specialRegimes.some((r) => r.id === "decreto-1226") && (
+                <ToggleField
+                  label="Domicilio fiscal en zona de plazo especial (Decreto 1226)"
+                  hint="Palmira, Tuluá, Buenaventura o Quibdó (además de Cali, Pereira, Armenia, Manizales y Popayán, detectadas por seccional). Plazo especial para NIT terminados en 01–26."
+                  checked={d.identity.zonaSismo1226}
+                  onChange={(v) => patch((x) => (x.identity.zonaSismo1226 = v))}
+                />
+              )}
               <ToggleField
                 label="Residente fiscal en Colombia"
                 hint="Si no lo es, el formulario correcto es el 110, no el 210 (arts. 9 y 10 E.T.)."
@@ -2793,19 +2819,20 @@ function DeadlineInline({
   zonaManual: boolean;
   filingYear: number;
 }) {
-  const zona = isZonaSismo1226(seccional, zonaManual);
+  const calInfo = getCalendarInfo(filingYear);
+  const zona = calInfo.specialRegimes.some((r) => r.id === "decreto-1226") && isZonaSismo1226(seccional, zonaManual);
   const hit = deadlineForNit(nit, { zonaSismo1226: zona, seccional, filingYear });
   if (!hit) return null;
   const days = daysUntil(hit.iso);
   return (
-    <div className={cn("rounded-lg px-4 py-3", hit.regime === "decreto-1226" ? "bg-warn-mist" : "bg-forest-mist")}>
+    <div className={cn("rounded-lg px-4 py-3", hit.regime !== "general" ? "bg-warn-mist" : "bg-forest-mist")}>
       <p className="text-[11px] uppercase tracking-[0.14em] text-muted">
-        Vencimiento · dígitos {hit.digits.join(" y ")}
+        Vencimiento {hit.filingYear} · dígitos {hit.digits.join(" y ")}
       </p>
       <p className="mt-1 font-display text-2xl leading-none">{hit.date}</p>
       <p className="mt-1 text-xs text-ink-soft">
         {days > 0 ? `Faltan ${days} días.` : days === 0 ? "Vence hoy." : `Venció hace ${Math.abs(days)} días.`}
-        {hit.regime === "decreto-1226" ? " Plazo especial del Decreto 1226." : ""}
+        {hit.regime !== "general" && hit.regimeLabel ? ` ${hit.regimeLabel}.` : ""}
       </p>
     </div>
   );

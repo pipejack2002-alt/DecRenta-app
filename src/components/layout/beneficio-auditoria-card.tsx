@@ -57,14 +57,15 @@ export function BeneficioAuditoriaCard() {
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-line pt-3 text-xs">
           <div>
             <MoneyField
-              label="Impuesto Neto 2024 (Año Anterior)"
-              hint="Casilla 126 de la declaración del año gravable 2024."
+              label={`Impuesto Neto ${d.year - 1} (Año Anterior)`}
+              hint={`Casilla 126 de la declaración del año gravable ${d.year - 1}.`}
+              year={d.year - 1}
               value={d.extra.impuestoNetoAnterior || 0}
               onChange={(v) => patch((draft) => { draft.extra.impuestoNetoAnterior = v; })}
             />
           </div>
           <div>
-            <span className="text-muted block text-[11px] mb-1">Impuesto Neto 2025 (Actual)</span>
+            <span className="text-muted block text-[11px] mb-1">Impuesto Neto {d.year} (Actual)</span>
             <div className="p-2 rounded border border-line bg-bg/50 font-bold text-sm text-ink">
               {formatCOP(c.impuestoNeto)}
             </div>

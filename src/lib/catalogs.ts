@@ -152,7 +152,7 @@ export const NAV = [
   { to: "/cedulas", label: "4. Depuración Cedular", hint: "Salud, pensión, exenciones y límite del 40 %" },
   { to: "/liquidacion", label: "5. Liquidación y Anticipos", hint: "Cálculo de impuesto, retenciones y saldos" },
   { to: "/formulario", label: "6. Formulario 210 DIAN", hint: "Hoja oficial DIAN, XML Muisca y Excel" },
-  { to: "/calendario", label: "Calendario Tributario", hint: "Vencimientos oficiales DIAN 2026–2027" },
+  { to: "/calendario", label: "Calendario Tributario", hint: "Vencimientos oficiales DIAN por año" },
   { to: "/biblioteca", label: "Estatuto Tributario", hint: "Artículos oficiales y doctrina DIAN" },
   { to: "/asistente", label: "Asistente IA Gemini", hint: "Copiloto tributario inteligente" },
 ] as const;

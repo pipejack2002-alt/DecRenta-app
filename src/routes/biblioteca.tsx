@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { GeminiAsistenteModal } from "@/components/layout/gemini-asistente-modal";
+import { useAppStore } from "@/lib/store";
 import {
   BookOpen,
   FileText,
@@ -632,8 +633,9 @@ function ArticleDetailModal({
               size="sm"
               variant="default"
               onClick={() => {
+                const activeYear = useAppStore.getState().declaration.year;
                 onClose();
-                onAskAi(`Por favor analiza el ${article.citation} (${article.title}) en el contexto de la declaración de renta 2025 del cliente actual.\n\nNota operativa: ${article.for210 || article.summary}`);
+                onAskAi(`Por favor analiza el ${article.citation} (${article.title}) en el contexto de la declaración de renta AG ${activeYear} del cliente actual.\n\nNota operativa: ${article.for210 || article.summary}`);
               }}
               className="gap-1.5 text-xs bg-forest hover:bg-forest-deep text-white"
             >

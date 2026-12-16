@@ -1,3 +1,4 @@
+import { getDefaultTaxYear, getFormulario210Meta } from "./dian-registry";
 import type { ComputedDeclaration, Declaration } from "./types";
 
 /**
@@ -184,10 +185,16 @@ export async function downloadOfficialDian210Pdf(
 ): Promise<void> {
   try {
     // 1. Cargar pdf-lib bajo demanda y la plantilla oficial del Formulario 210
-    const [{ PDFDocument, rgb, StandardFonts }, res] = await Promise.all([
+    const meta210 = getFormulario210Meta(d.year || getDefaultTaxYear());
+    const templateUrl = meta210.templatePath || "/templates/formulario-210-template.pdf";
+    const [{ PDFDocument, rgb, StandardFonts }, primaryRes] = await Promise.all([
       import("pdf-lib"),
-      fetch("/templates/formulario-210-template.pdf"),
+      fetch(templateUrl),
     ]);
+    const res =
+      primaryRes.ok || templateUrl === "/templates/formulario-210-template.pdf"
+        ? primaryRes
+        : await fetch("/templates/formulario-210-template.pdf");
     if (!res.ok) throw new Error("No se pudo cargar la plantilla oficial del Formulario 210");
     const templateBytes = await res.arrayBuffer();
 
@@ -217,7 +224,7 @@ export async function downloadOfficialDian210Pdf(
 
     // 2. Estampar datos de cabecera
     // 1. Año
-    drawLeft(String(d.year || 2025), 75, 730, 9, true);
+    drawLeft(String(d.year || getDefaultTaxYear()), 75, 730, 9, true);
 
     // 4. Número de formulario
     const numFormulario = id.numeroFormulario || `210${d.year}000${id.nit ? id.nit.slice(-5) : "41029"}`;

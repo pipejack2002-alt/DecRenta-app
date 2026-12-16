@@ -15,14 +15,14 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Plataforma profesional para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN, Año Gravable 2025/2026).",
+          "Plataforma profesional multianual para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN).",
       },
       { name: "theme-color", content: "#064E3B" },
       { property: "og:title", content: APP_NAME },
       {
         property: "og:description",
         content:
-          "Plataforma profesional para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN, Año Gravable 2025/2026).",
+          "Plataforma profesional multianual para la liquidación de la Declaración de Renta Persona Natural en Colombia (Formulario 210 DIAN).",
       },
       { property: "og:site_name", content: "DeclaraPro · TributoApp" },
       { property: "og:type", content: "website" },

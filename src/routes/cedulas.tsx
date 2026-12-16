@@ -197,7 +197,7 @@ function CedulasPage() {
       </section>
 
       <p className="text-xs text-faint">
-        Compilación de la capacitación DIAN «Impuesto sobre la renta personas naturales — determinación cedular» (AG 2025), cruzada con el Estatuto Tributario. No sustituye el instructivo ni el portal de la DIAN.
+        Compilación de la capacitación DIAN «Impuesto sobre la renta personas naturales — determinación cedular» (aplicable al AG {d.year}), cruzada con el Estatuto Tributario. No sustituye el instructivo ni el portal de la DIAN.
       </p>
 
       {/* Navegación entre pasos */}

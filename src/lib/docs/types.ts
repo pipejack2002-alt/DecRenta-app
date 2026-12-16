@@ -332,7 +332,7 @@ export const DOC_CATALOG: {
   {
     kind: "decreto",
     label: "Decreto (Hacienda / Presidencia)",
-    help: "Decretos reglamentarios o de plazos (p. ej. Decreto 1226 de 2026, DUR 1625).",
+    help: "Decretos reglamentarios, de componente inflacionario o de plazos anuales (DUR 1625 de 2016).",
     maps: [],
     source: "Presidencia / MinHacienda",
   },

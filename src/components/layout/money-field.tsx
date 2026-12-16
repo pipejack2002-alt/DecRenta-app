@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { formatNumber, parseMoney } from "@/lib/tax/format";
 import { formatUvt } from "@/lib/tax/format";
 import { uvtFromPesos } from "@/lib/tax/uvt";
+import { getDefaultTaxYear } from "@/lib/tax/dian-registry";
 import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ export function MoneyField({
   value,
   onChange,
   casilla,
-  year = 2025,
+  year,
   disabled,
 }: {
   label: string;
@@ -27,8 +28,10 @@ export function MoneyField({
   disabled?: boolean;
 }) {
   const id = useId();
+  const activeYear = useAppStore((s) => s.declaration.year);
   const overrides = useAppStore((s) => s.declaration.uvtOverrides);
-  const uvt = uvtFromPesos(value, year, overrides);
+  const resolvedYear = year ?? activeYear ?? getDefaultTaxYear();
+  const uvt = uvtFromPesos(value, resolvedYear, overrides);
   return (
     <div className="space-y-1.5 min-w-0 w-full">
       <div className="flex items-start justify-between gap-2">
