@@ -10,13 +10,9 @@ import {
   Info,
   Lightbulb,
   Maximize2,
-  Minimize2,
-  Plus,
   Settings2,
-  ShieldCheck,
   Sliders,
   Sparkles,
-  UserCheck,
   Users,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -27,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { GuideBox } from "@/components/ui/guide-box";
 import { PageHeader } from "@/components/ui/page-header";
+import { ConceptNote, SectionGuide } from "@/components/ui/section-guide";
 
 const CatalogManagerModal = lazy(() =>
   import("@/components/layout/catalog-manager-modal").then((m) => ({
@@ -222,7 +219,7 @@ function DeclaracionPage() {
               <Sliders className="size-3.5" />
               Paneles ajustables:
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {[
                 { r: 35, label: "35 / 65" },
                 { r: 46, label: "46 / 54" },
@@ -293,22 +290,40 @@ function DeclaracionPage() {
             }}
           >
               {sec === "id" && (
-                <Card className="space-y-4">
-                  <CardTitle>Datos del declarante y encabezado</CardTitle>
-                  <CardHint>Deben coincidir con la hoja principal del RUT (casillas 1 a 12 y 24 a 28).</CardHint>
+                <Card className="space-y-4 p-4 sm:p-5 min-w-0">
+                  <div>
+                    <CardTitle>Datos del declarante y encabezado</CardTitle>
+                    <CardHint>Deben coincidir exactamente con la hoja principal de tu RUT (casillas 1 a 12 y 24 a 28).</CardHint>
+                  </div>
+
+                  <SectionGuide
+                    title="Guía práctica · Identificación y año gravable"
+                    summary="Aquí defines de quién es la declaración y qué año estás reportando. Con tu cédula o NIT la app calcula automáticamente tu fecha límite ante la DIAN."
+                    includes={[
+                      "Año gravable que estás declarando (siempre es el año que ya terminó; por ejemplo, en 2026 declaras el año gravable 2025).",
+                      "Tu cédula o NIT sin dígito de verificación, tus nombres y apellidos tal como aparecen en el RUT.",
+                      "Tu actividad económica principal (CIIU): si eres empleado asalariado casi siempre es 0010 (Asalariados); si eres pensionado es 0020.",
+                      "Compras con factura electrónica (Casilla 28): si pediste factura electrónica a tu nombre y pagaste con tarjeta, PSE o transferencia, puedes descontar el 1 %.",
+                    ]}
+                    excludes={[
+                      "No marques '¿Es una corrección?' (Casilla 25) si es la primera vez que presentas la declaración de este año.",
+                      "No marques 'Fracción de año siguiente' (Casilla 27) salvo que estés cerrando una sucesión o cancelando el RUT antes de fin de año.",
+                    ]}
+                    whereToFind="Hoja 1 de tu RUT actualizado en el portal DIAN (casillas 5 a 12, 24 y 46)."
+                  />
 
                   {/* Año gravable y Número de formulario */}
-                  <div className={cn("grid gap-4 p-4 bg-muted-mist/40 rounded-xl border border-line", splitScreen ? "grid-cols-1" : "md:grid-cols-2")}>
+                  <div className={cn("grid gap-4 p-3.5 sm:p-4 bg-muted-mist/40 rounded-xl border border-line min-w-0", splitScreen ? "grid-cols-1" : "md:grid-cols-2")}>
                     <div className="space-y-1.5 min-w-0" data-field-casilla={1}>
-                      <div className="flex items-center justify-between gap-2">
-                        <label className="text-xs font-semibold uppercase tracking-[0.14em] text-ink block">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-semibold uppercase tracking-[0.12em] text-ink block min-w-0">
                           1. Año Gravable (Formulario 210)
                         </label>
-                        <span className="text-[11px] font-mono font-bold text-forest-deep px-2 py-0.5 bg-forest-mist rounded-md">
+                        <span className="text-[11px] font-mono font-bold text-forest-deep px-2 py-0.5 bg-forest-mist rounded-md whitespace-nowrap shrink-0">
                           Presentación en {d.year + 1}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
                         <select
                           value={getSuggestedTaxYears(d.year).includes(d.year) ? d.year : "custom"}
                           onChange={(e) => {
@@ -317,7 +332,7 @@ function DeclaracionPage() {
                             patch((x) => (x.year = yr));
                             setDeclYearInput(String(yr));
                           }}
-                          className="h-10 flex-1 rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink focus:border-forest focus:ring-1 focus:ring-forest cursor-pointer shadow-2xs"
+                          className="h-10 min-w-0 flex-1 w-full rounded-xl border border-line bg-surface px-3 text-xs font-bold text-ink focus:border-forest focus:ring-1 focus:ring-forest cursor-pointer shadow-2xs"
                         >
                           {getSuggestedTaxYears(d.year).map((yr) => (
                             <option key={yr} value={yr}>
@@ -345,10 +360,10 @@ function DeclaracionPage() {
                           }}
                           placeholder="Ej: 2030"
                           title="Escribe cualquier año gravable (2023, 2030, 2040...)"
-                          className="h-10 w-20 rounded-xl border border-line bg-surface px-2 text-center font-mono text-xs font-bold text-forest-deep focus:border-forest focus:ring-1 focus:ring-forest shadow-2xs"
+                          className="h-10 w-20 shrink-0 rounded-xl border border-line bg-surface px-2 text-center font-mono text-xs font-bold text-forest-deep focus:border-forest focus:ring-1 focus:ring-forest shadow-2xs"
                         />
                       </div>
-                      <p className="text-[10.5px] text-muted">
+                      <p className="text-[11px] text-muted leading-relaxed">
                         Aplica automáticamente la UVT {d.year} ({formatCOP(c.uvt)}), topes legales y calendario {c.filingYear}.
                       </p>
                     </div>
@@ -393,16 +408,16 @@ function DeclaracionPage() {
 
                   {/* Seccional y Actividad CIIU */}
                   <div className={fieldGrid}>
-                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden" data-field-casilla={12}>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink truncate">12. Dirección seccional</p>
+                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0" data-field-casilla={12}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink min-w-0">12. Dirección seccional</p>
                     <button
                       type="button"
                       onClick={() => {
                         setCatalogModalTab("seccionales");
                         setCatalogModalOpen(true);
                       }}
-                      className="text-[11px] font-semibold text-forest hover:text-forest-deep flex items-center gap-1 bg-forest-mist/70 hover:bg-forest-mist px-2 py-0.5 rounded-md transition-colors shrink-0"
+                      className="text-[11px] font-semibold text-forest hover:text-forest-deep flex items-center gap-1 bg-forest-mist/70 hover:bg-forest-mist px-2 py-0.5 rounded-md transition-colors shrink-0 whitespace-nowrap"
                       title="Editar o añadir nuevas direcciones seccionales"
                     >
                       <Settings2 className="size-3" /> Gestionar catálogo
@@ -432,16 +447,16 @@ function DeclaracionPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0 overflow-hidden" data-field-casilla={24}>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink truncate">24. Actividad económica CIIU</p>
+                <div className="space-y-2 p-3.5 rounded-xl border border-line bg-surface min-w-0" data-field-casilla={24}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink min-w-0">24. Actividad económica CIIU</p>
                     <button
                       type="button"
                       onClick={() => {
                         setCatalogModalTab("ciiu");
                         setCatalogModalOpen(true);
                       }}
-                      className="text-[11px] font-semibold text-forest hover:text-forest-deep flex items-center gap-1 bg-forest-mist/70 hover:bg-forest-mist px-2 py-0.5 rounded-md transition-colors shrink-0"
+                      className="text-[11px] font-semibold text-forest hover:text-forest-deep flex items-center gap-1 bg-forest-mist/70 hover:bg-forest-mist px-2 py-0.5 rounded-md transition-colors shrink-0 whitespace-nowrap"
                       title="Editar o añadir nuevas actividades económicas CIIU"
                     >
                       <Settings2 className="size-3" /> Gestionar catálogo
@@ -451,11 +466,11 @@ function DeclaracionPage() {
                     <input
                       type="text"
                       maxLength={4}
-                      className="w-18 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-surface text-ink shadow-2xs shrink-0"
+                      className="w-16 h-10 px-2 font-mono text-xs font-bold text-center rounded-lg border border-line bg-surface text-ink shadow-2xs shrink-0"
                       value={d.identity.actividadCiiu || "0010"}
                       onChange={(e) => patch((x) => (x.identity.actividadCiiu = e.target.value.replace(/\D/g, "").slice(0, 4)))}
                       placeholder="0010"
-                      title="Digita cualquier código CIIU de 4 dígitos (ej: 3312)"
+                      title="Digita cualquier código CIIU de 4 dígitos (ej: 0010 para asalariados)"
                     />
                     <select
                       className="h-10 flex-1 min-w-0 w-full truncate rounded-lg border border-line bg-surface px-2.5 text-xs font-medium focus:ring-1 focus:ring-forest"
@@ -553,18 +568,20 @@ function DeclaracionPage() {
               />
               <div className="space-y-1.5">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">Años que lleva declarando</p>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(84px,1fr))] gap-2">
                   {([1, 2, 3] as const).map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => patch((x) => (x.identity.aniosDeclarando = n))}
                       className={cn(
-                        "h-11 flex-1 rounded-md border text-sm",
-                        d.identity.aniosDeclarando === n ? "border-forest bg-forest-mist" : "border-line bg-surface",
+                        "min-h-10 h-auto py-2 px-2 rounded-lg border text-xs font-semibold transition-colors text-center leading-tight",
+                        d.identity.aniosDeclarando === n
+                          ? "border-forest bg-forest text-primary-fg shadow-xs"
+                          : "border-line bg-surface text-ink hover:bg-forest-mist/50",
                       )}
                     >
-                      {n === 3 ? "3 o más" : n}
+                      {n === 3 ? "3 o más" : `${n} año${n > 1 ? "s" : ""}`}
                     </button>
                   ))}
                 </div>
@@ -573,28 +590,33 @@ function DeclaracionPage() {
           )}
 
           {sec === "pat" && (
-            <Card className="space-y-6">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Patrimonio Bruto y Deudas (Casillas 29 a 31)</CardTitle>
                 <CardHint>
-                  Art. 261 a 287 E.T. Incluye el valor patrimonial fiscal de todos los bienes, saldos bancarios, cesantías acumuladas en fondos y derechos apreciables en dinero al 31 de diciembre, menos las deudas respaldadas con documentos idóneos.
+                  Foto de todo lo que tienes a tu nombre el 31 de diciembre del año {y} (bienes, saldos en bancos y cesantías acumuladas), menos las deudas que tenías vigentes esa misma noche.
                 </CardHint>
               </div>
 
-              <div className="rounded-xl border border-line bg-mist/60 p-4 text-xs space-y-2 text-ink/80">
-                <div className="flex items-center gap-2 font-medium text-ink">
-                  <ShieldCheck className="size-4 text-forest" />
-                  <span>Criterios de valoración patrimonial oficial (Estatuto Tributario):</span>
-                </div>
-                <ul className="list-disc pl-5 space-y-1 text-muted">
-                  <li><strong>Cuentas bancarias y efectivo (Art. 268 E.T.):</strong> Se declaran por el saldo exacto en extracto a 31 de diciembre.</li>
-                  <li><strong>Fondos de Cesantías (Art. 261 y 271 E.T.):</strong> El saldo acumulado en Colfondos, Porvenir, Protección o FNA a 31 de diciembre es un derecho patrimonial de tu propiedad y se suma a la Casilla 29.</li>
-                  <li><strong>Inmuebles (Arts. 72 y 277 E.T.):</strong> El mayor valor entre costo fiscal ajustado, avalúo catastral del predial y autoavalúo.</li>
-                  <li><strong>Aportes patronales parafiscales (Concepto 2214):</strong> Son informativos del empleador y NO hacen parte del patrimonio individual.</li>
-                </ul>
-              </div>
+              <SectionGuide
+                title="Guía práctica · Qué es el Patrimonio (foto a 31 de diciembre)"
+                summary="El patrimonio NO paga impuesto de renta directamente (salvo si supera el tope del impuesto al patrimonio), pero la DIAN lo cruza contra tus bancos, predial y año anterior."
+                includes={[
+                  "Saldo exacto que quedó en tus cuentas de ahorro, Nequi, Daviplata, Nu, Lulo o cuentas corrientes la noche del 31 de diciembre.",
+                  "Saldo total acumulado en tu fondo de cesantías (Porvenir, Protección, Colfondos, FNA) a 31 de diciembre.",
+                  "Tu casa, apartamento o lote: pon el MAYOR valor entre el avalúo catastral del recibo predial y el precio de escritura/compra.",
+                  "Carro o moto a tu nombre (por valor de compra en factura o valor declarado el año pasado, NO por valor comercial de revista).",
+                  "Deudas reales a 31 de diciembre: saldo de crédito hipotecario, tarjeta de crédito, libre inversión, libranza o préstamos con documento.",
+                ]}
+                excludes={[
+                  "NO pongas aquí lo que te pagaron de salario durante el año (eso va en la pestaña Trabajo).",
+                  "NO pongas el dinero que tienes en tu fondo de pensión obligatoria (Colpensiones o fondo privado): eso NO hace parte del patrimonio.",
+                  "NO sumes dos veces tu vivienda: el campo 'Casa o apartamento de habitación' es solo informativo y ya debe estar incluido en 'Inmuebles'.",
+                ]}
+                whereToFind="Certificados tributarios a 31/12 de tus bancos, fondo de cesantías, recibo de impuesto predial, declaración de renta del año pasado y Reporte de Exógena DIAN (Formatos 1019, 1020 y 1009)."
+              />
 
-              <h3 className="font-display text-lg font-semibold text-ink">1. Bienes y Derechos Patrimoniales · Casilla 29</h3>
+              <h3 className="font-display text-base sm:text-lg font-semibold text-ink">1. Bienes y Derechos Patrimoniales · Casilla 29</h3>
               <div className={fieldGrid}>
                 <MoneyField
                   label="Efectivo en caja y moneda extranjera"
@@ -602,409 +624,476 @@ function DeclaracionPage() {
                   year={y}
                   value={d.patrimonio.efectivo}
                   onChange={(n) => patch((x) => (x.patrimonio.efectivo = n))}
-                  source="Arqueo de caja a 31 de diciembre"
-                  hint="Dinero en efectivo en moneda nacional o en divisas valoradas a la TRM del 31 de diciembre."
+                  source="Arqueo de efectivo a 31 de diciembre"
+                  hint="Dinero físico en efectivo que tenías en tu poder el 31 de diciembre (si tienes dólares o euros, multiplícalos por la TRM del 31/12)."
                 />
                 <MoneyField
-                  label="Cuentas bancarias y depósitos de ahorro"
+                  label="Cuentas bancarias, billeteras digitales y depósitos de ahorro"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.cuentas}
                   onChange={(n) => patch((x) => (x.patrimonio.cuentas = n))}
-                  source="Formato 1019 / Certificados tributarios bancarios (ej. Nu, Bancolombia, Davivienda)"
-                  hint="Saldos en cuentas de ahorro, corrientes y depósitos electrónicos a 31 de diciembre (Art. 268 E.T.)."
+                  source="Certificados tributarios bancarios a 31/12 (Bancolombia, Davivienda, Nu, Nequi, Daviplata, Lulo) / Formato 1019"
+                  hint="Saldo exacto que quedó el 31 de diciembre en tus cuentas de ahorro, corrientes y billeteras electrónicas (Art. 268 E.T.). NO pongas todo lo que moviste en el año, solo el saldo final."
                 />
                 <MoneyField
-                  label="Saldo en fondos de cesantías a 31 de diciembre"
+                  label="Saldo acumulado en fondos de cesantías a 31 de diciembre"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.cesantiasFondos || 0}
                   onChange={(n) => patch((x) => (x.patrimonio.cesantiasFondos = n))}
-                  source="Arts. 261 y 271 E.T. · Certificado de Cesantías a 31/12 (Colfondos, Porvenir, Protección, FNA)"
-                  hint="Saldo acumulado de cesantías e intereses en el fondo a 31 de diciembre. Es un activo patrimonial de tu propiedad."
+                  source="Certificado de Cesantías a 31/12 (Porvenir, Protección, Colfondos, Skandia, FNA)"
+                  hint="Dinero total que tenías guardado en tu fondo de cesantías a 31 de diciembre (incluye lo de años anteriores que no hayas retirado). Es patrimonio tuyo (Arts. 261 y 271 E.T.)."
                 />
                 <MoneyField
-                  label="Inversiones financieras, CDT y fiducias"
+                  label="Inversiones financieras, CDTs, bolsillos y fiducias"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.inversiones}
                   onChange={(n) => patch((x) => (x.patrimonio.inversiones = n))}
-                  source="Formato 1020 / Extractos de CDT y fondos de inversión colectiva"
-                  hint="Certificados de depósito a término (CDT), carteras colectivas y derechos fiduciarios (Art. 271 E.T.)."
+                  source="Certificado tributario de CDT, Fiducuenta, Tyba, Trii o fondos de inversión / Formato 1020"
+                  hint="Valor de CDTs vigentes, fondos de inversión colectiva, bonos o fiducias a tu nombre el 31 de diciembre (Art. 271 E.T.)."
                 />
                 <MoneyField
-                  label="Inmuebles (Bienes raíces urbanos y rurales)"
+                  label="Inmuebles (Casa, apartamento, lote, finca, parqueadero)"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.inmuebles}
                   onChange={(n) => patch((x) => (x.patrimonio.inmuebles = n))}
-                  source="Escrituras públicas / Recibos de impuesto predial unificado"
-                  hint="El mayor entre costo fiscal de adquisición ajustado, avalúo catastral y autoavalúo a 31 de diciembre (Arts. 72 y 277 E.T.)."
+                  source="Escritura de compra / Recibo de Impuesto Predial / Declaración anterior"
+                  hint="Incluye TODOS tus bienes raíces (incluida tu vivienda principal). Toma el MAYOR entre: costo de compra en escritura, avalúo catastral del predial o valor declarado el año pasado (Arts. 72 y 277 E.T.)."
                 />
                 <MoneyField
-                  label="De los anteriores: Casa o apartamento de habitación"
+                  label="Dato informativo: ¿Cuánto de lo anterior es tu vivienda principal?"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.viviendaHabitacion}
                   onChange={(n) => patch((x) => (x.patrimonio.viviendaHabitacion = n))}
-                  source="Art. 189 lit. f E.T."
-                  hint="Valor patrimonial de su vivienda principal (se excluyen hasta 8.000 UVT para el cálculo de renta presuntiva)."
+                  source="Art. 189 lit. f E.T. · Dato informativo (NO se suma dos veces a Casilla 29)"
+                  hint="Escribe aquí solo el valor de la casa o apartamento donde vives (ya debe estar sumado en 'Inmuebles' arriba). No aumenta la Casilla 29; solo sirve para el cálculo de renta presuntiva."
                 />
                 <MoneyField
-                  label="Vehículos automotores y medios de transporte"
+                  label="Vehículos (Carro, moto, camioneta)"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.vehiculos}
                   onChange={(n) => patch((x) => (x.patrimonio.vehiculos = n))}
-                  source="Factura de compra / Declaración de renta anterior / Tabla Mintransporte"
-                  hint="Costo fiscal de adquisición del vehículo, motocicleta, embarcación o aeronave (Art. 267 E.T.)."
+                  source="Factura de compra / Promesa o traspaso / Declaración de renta anterior"
+                  hint="Valor de compra original del carro o moto (o el valor por el que lo declaraste el año pasado). NO pongas el avalúo comercial ni el valor del impuesto vehicular (Art. 267 E.T.)."
                 />
                 <MoneyField
-                  label="Muebles, enseres y maquinaria"
+                  label="Muebles, enseres, computadores y maquinaria"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.muebles}
                   onChange={(n) => patch((x) => (x.patrimonio.muebles = n))}
-                  hint="Ajuar doméstico, equipos de cómputo, maquinaria y bienes de uso personal o comercial."
+                  hint="Equipos de trabajo, maquinaria, muebles de alto valor o herramientas de uso personal o comercial (opcional si es ajuar común de bajo valor)."
                 />
                 <MoneyField
-                  label="Cuentas por cobrar y préstamos a terceros"
+                  label="Cuentas por cobrar y préstamos que te deben"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.cuentasPorCobrar}
                   onChange={(n) => patch((x) => (x.patrimonio.cuentasPorCobrar = n))}
-                  source="Formato 1008 / Contratos de mutuo / Pagarés / Letras de cambio"
-                  hint="Créditos a favor del contribuyente, préstamos otorgados y anticipos pendientes de cobro (Art. 270 E.T.)."
+                  source="Formato 1008 / Pagarés / Letras / Cuentas de cobro pendientes al 31/12"
+                  hint="Dinero que otras personas, clientes o tu empleador te debían a 31 de diciembre y aún no te habían pagado (Art. 270 E.T.)."
                 />
                 <MoneyField
                   label="Criptoactivos y activos digitales"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.cripto}
                   onChange={(n) => patch((x) => (x.patrimonio.cripto = n))}
-                  source="Extractos de exchanges / Billeteras virtuales"
-                  hint="Costo fiscal de adquisición de Bitcoin, Ethereum, USDT y demás criptoactivos (Art. 267 E.T.)."
+                  source="Extractos de Binance, Buda, Coinbase o billeteras virtuales a 31/12"
+                  hint="Valor por el que compraste tus Bitcoin, Ethereum, USDT u otros criptoactivos que aún tenías el 31 de diciembre (costo fiscal, Art. 267 E.T.)."
                 />
                 <MoneyField
                   label="Otros activos y derechos patrimoniales"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.otrosActivos}
                   onChange={(n) => patch((x) => (x.patrimonio.otrosActivos = n))}
-                  hint="Semovientes, obras de arte, joyas, patentes y otros derechos apreciables en dinero."
+                  hint="Semovientes (ganado), joyas, obras de arte, patentes u otros bienes apreciables en dinero que no encajen arriba."
                 />
                 <MoneyField
-                  label="Aportes en sociedades nacionales"
+                  label="Acciones o aportes en empresas colombianas"
+                  casilla={29}
                   year={y}
                   value={d.patrimonio.aportesSociedadesNacionales}
                   onChange={(n) => patch((x) => (x.patrimonio.aportesSociedadesNacionales = n))}
-                  source="Formato 1010 / Certificados de composición accionaria"
-                  hint="Acciones o cuotas partes poseídas en empresas colombianas. Se restan de la base de renta presuntiva."
+                  source="Certificado accionario (Deceval, empresa SAS/SA) / Formato 1010"
+                  hint="Valor de compra de tus acciones en bolsa de Colombia (Ecopetrol, Bancolombia, etc.) o tu participación en una SAS/Ltda."
                 />
               </div>
 
-              <h3 className="font-display text-lg font-semibold text-ink pt-4 border-t border-line">2. Deudas y Obligaciones Financieras · Casilla 30</h3>
+              <h3 className="font-display text-base sm:text-lg font-semibold text-ink pt-4 border-t border-line">2. Deudas y Obligaciones a 31 de diciembre · Casilla 30</h3>
               <div className={fieldGrid}>
                 <MoneyField
-                  label="Obligaciones financieras y bancarias"
+                  label="Deudas con bancos, tarjetas de crédito y cooperativas"
                   casilla={30}
                   year={y}
                   value={d.patrimonio.obligacionesFinancieras}
                   onChange={(n) => patch((x) => (x.patrimonio.obligacionesFinancieras = n))}
-                  source="Formato 1009 / Certificados bancarios anuales de deuda a 31/12"
-                  hint="Saldos pendientes de créditos hipotecarios, de consumo, libranzas y tarjetas de crédito (Art. 283 E.T.)."
+                  source="Certificados tributarios bancarios de deuda a 31/12 / Formato 1009"
+                  hint="Saldo exacto que debías el 31 de diciembre en crédito hipotecario, crédito de vehículo, libre inversión, libranzas, ICETEX y tarjetas de crédito (Art. 283 E.T.)."
                 />
                 <MoneyField
-                  label="Cuentas por pagar comerciales y personales"
+                  label="Deudas con personas, proveedores o empresas"
+                  casilla={30}
                   year={y}
                   value={d.patrimonio.cuentasPorPagar}
                   onChange={(n) => patch((x) => (x.patrimonio.cuentasPorPagar = n))}
-                  source="Facturas pendientes / Documentos de cobro con fecha cierta"
-                  hint="Deudas con proveedores, contratistas o personas naturales respaldadas idóneamente."
+                  source="Facturas pendientes / Pagaré o contrato autenticado con fecha cierta"
+                  hint="Préstamos con familiares, terceros o proveedores que aún debías a 31/12. Si no llevas contabilidad, la DIAN exige documento de fecha cierta (notariado o respaldado)."
                 />
                 <MoneyField
-                  label="Impuestos y gravámenes por pagar"
+                  label="Impuestos y gravámenes por pagar a 31/12"
+                  casilla={30}
                   year={y}
                   value={d.patrimonio.impuestosPorPagar}
                   onChange={(n) => patch((x) => (x.patrimonio.impuestosPorPagar = n))}
-                  source="Liquidaciones tributarias oficiales pendientes"
-                  hint="Impuestos liquidados y no cancelados al corte de 31 de diciembre."
+                  source="Liquidaciones oficiales o recibos de impuestos vencidos"
+                  hint="Impuestos ya liquidados (predial, vehículo, IVA o renta de años previos) que aún debías el 31 de diciembre."
                 />
                 <MoneyField
-                  label="Otras deudas y pasivos"
+                  label="Otras deudas y pasivos soportados"
+                  casilla={30}
                   year={y}
                   value={d.patrimonio.otrasDeudas}
                   onChange={(n) => patch((x) => (x.patrimonio.otrasDeudas = n))}
-                  hint="Demás obligaciones pasivas demostrables según lo exigido por el Art. 283 del Estatuto Tributario."
+                  hint="Otras deudas reales y demostrables a 31 de diciembre según Art. 283 E.T."
                 />
                 <MoneyField
-                  label="Patrimonio líquido 31/12 del año anterior"
+                  label="Patrimonio líquido declarado el año anterior (Casilla 31 anterior)"
+                  casilla={31}
                   year={y}
                   value={d.patrimonio.patrimonioLiquidoAnterior}
                   onChange={(n) => patch((x) => (x.patrimonio.patrimonioLiquidoAnterior = n))}
-                  source="Casilla 31 de la declaración de renta del año gravable anterior"
-                  hint="Dato indispensable para la comparación patrimonial (Arts. 236 a 239 E.T.) y renta presuntiva."
+                  source="Casilla 31 de tu Formulario 210 del año anterior (déjalo en 0 si es tu primera vez)"
+                  hint="Sirve para verificar que tu patrimonio no creció sin explicación frente a tus ingresos del año (comparación patrimonial, Arts. 236 a 239 E.T.)."
                 />
               </div>
             </Card>
           )}
 
           {sec === "tr" && (
-            <Card className="space-y-4">
-              <CardTitle>Rentas de trabajo (Cédula General)</CardTitle>
-              <CardHint>Art. 103, 206 y 336 E.T. Incluye todos los ingresos originados en contratos laborales, prestaciones y pagos no salariales. Las deducciones y rentas exentas se depuran automáticamente con sus topes legales.</CardHint>
+            <Card className="space-y-4 p-4 sm:p-5 min-w-0">
+              <div>
+                <CardTitle>Rentas de trabajo (Cédula General)</CardTitle>
+                <CardHint>
+                  Aquí van todos los ingresos que recibiste por tu empleo o contrato laboral (o por honorarios si prefieres el 25 % exento sin descontar costos). El sistema aplica automáticamente los topes legales (Arts. 103, 206 y 336 E.T.).
+                </CardHint>
+              </div>
+
+              <SectionGuide
+                title="Guía práctica · Para trabajadores y áreas de Recursos Humanos"
+                summary="Todo lo que una empresa le paga a un empleado por su trabajo va en esta pestaña. Si eres jefe de RRHH o empleado, toma los valores directamente del Certificado de Ingresos y Retenciones (Formato 220)."
+                includes={[
+                  "Sueldo básico, salario integral, comisiones por ventas, horas extras, recargos nocturnos, dominicales y festivos.",
+                  "Prima de servicios (junio y diciembre), vacaciones pagadas, bonificaciones, auxilios (transporte, alimentación, conectividad, rodamiento) y viáticos permanentes.",
+                  "Cesantías consignadas al fondo o pagadas en liquidación e intereses sobre cesantías.",
+                  "Descuentos obligatorios de nómina hechos AL TRABAJADOR para EPS (salud 4 %) y pensión (4 % + fondo de solidaridad si aplica).",
+                  "Honorarios de independiente cuando decides NO restar gastos/costos para aprovechar la renta exenta laboral del 25 %.",
+                ]}
+                excludes={[
+                  "NO pongas intereses de bancos/CDT ni arriendos de casas o locales → van en la pestaña Capital.",
+                  "NO pongas ventas de un negocio propio, tienda o comercio → van en la pestaña No laborales.",
+                  "NO pongas mesadas si ya eres pensionado → van en la pestaña Pensiones.",
+                  "NO sumes los aportes de salud/pensión que pagó el empleador (empresa): solo ingresa lo que te descontaron a ti en tu nómina.",
+                ]}
+                whereToFind="Certificado de Ingresos y Retenciones (Formato 220) entregado por tu empleador/RRHH, desprendibles de nómina y Exógena DIAN (Formato 2276)."
+              />
+
+              <h3 className="font-display text-base sm:text-lg font-semibold text-ink pt-1">1. Ingresos Laborales del Año · Casilla 32</h3>
               <div className={fieldGrid}>
                 <MoneyField
-                  label="Salarios y sueldos directos"
+                  label="Sueldo básico, comisiones, horas extras y salarios"
                   casilla={32}
                   year={y}
                   value={d.trabajo.salarios}
                   onChange={(n) => patch((x) => (x.trabajo.salarios = n))}
-                  source="Formato 220 casilla 36 / Formato 2276 Pagos salariales"
-                  hint="Sueldos básicos, comisiones, horas extras, recargos y sobresueldos devengados en el año."
+                  source="Formato 220 casilla 36 (Pagos por salarios) / Formato 2276"
+                  hint="Suma todo lo ganado en el año por sueldo básico, salario integral, comisiones, horas extras, recargos nocturnos, dominicales, festivos e incapacidades pagadas por la empresa."
                 />
                 <MoneyField
-                  label="Prestaciones sociales y primas legales"
+                  label="Prima de servicios, vacaciones y prestaciones sociales"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.otrasPrestaciones}
                   onChange={(n) => patch((x) => (x.trabajo.otrasPrestaciones = n))}
-                  source="Formato 220 casilla 38 / Formato 2276 Prestaciones"
-                  hint="Primas de servicios legales o extralegales, vacaciones en dinero o tiempo y descansos remunerados."
+                  source="Formato 220 casilla 38 / Formato 2276 (Prestaciones sociales)"
+                  hint="Primas legales de junio y diciembre, primas extralegales, vacaciones disfrutadas o compensadas en dinero y liquidación de contrato (sin incluir cesantías, que van abajo)."
                 />
                 <MoneyField
-                  label="Otros pagos laborales (Bonos, auxilios no salariales)"
+                  label="Bonos, auxilios y otros pagos laborales (no salariales)"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.otrosPagosLaborales || 0}
                   onChange={(n) => patch((x) => (x.trabajo.otrosPagosLaborales = n))}
-                  source="Formato 2276 casilla Otros pagos"
-                  hint="Bonos de fin de año, auxilios habituales y pagos no salariales acordados según Art. 128 C.S.T."
+                  source="Formato 220 casillas 37, 41 y 42 / Formato 2276 (Otros pagos)"
+                  hint="Bonos de desempeño o fin de año, auxilio de transporte, conectividad, alimentación, rodamiento, viáticos permanentes y pagos no constitutivos de salario (Art. 128 C.S.T.)."
                 />
                 <MoneyField
                   label="Cesantías e intereses de cesantías consignadas o pagadas"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.cesantiasPagadas}
                   onChange={(n) => patch((x) => (x.trabajo.cesantiasPagadas = n))}
-                  source="Formato 220 casilla 39-40 / Formato 2276 Cesantías"
-                  hint="Cesantías consignadas al fondo o pagadas directamente al trabajador durante el año."
+                  source="Formato 220 casillas 46-47 / Certificado del fondo de cesantías"
+                  hint="Valor que tu empleador consignó a tu fondo de cesantías en febrero (o te pagó directo en tu liquidación) más los intereses de cesantías recibidos en enero. El sistema calcula automáticamente qué parte es exenta."
                 />
                 <MoneyField
-                  label="Honorarios y compensación de servicios (Sin costos)"
+                  label="Honorarios y servicios personales SIN costos (para 25 % exento)"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.honorariosSinCostos}
                   onChange={(n) => patch((x) => (x.trabajo.honorariosSinCostos = n))}
-                  hint="Para trabajadores independientes que NO restan costos y deducciones, para tomar la renta exenta del 25 %."
+                  source="Cuentas de cobro / Facturas emitidas / Formato 2276"
+                  hint="Úsalo si prestaste servicios independientes (prestación de servicios, freelance, asesorías) y prefieres NO restar costos/gastos para recibir automáticamente la exención del 25 % (hasta 790 UVT)."
                 />
                 <MoneyField
-                  label="Pagos e ingresos en especie"
+                  label="Pagos e ingresos en especie (Art. 29-1 E.T.)"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.ingresosEspecie}
                   onChange={(n) => patch((x) => (x.trabajo.ingresosEspecie = n))}
-                  source="Art. 29-1 E.T."
-                  hint="Vivienda, vehículos, medicina u otros bienes y servicios costeados directamente por el empleador."
+                  source="Formato 220 / Certificado laboral de beneficios en especie"
+                  hint="Beneficios que la empresa pagó directamente a terceros por ti como parte de tu remuneración (ej. vivienda, carro de uso personal o bonos de mercado que figuren en tu Formato 220)."
                 />
                 <MoneyField
-                  label="Ingresos laborales del exterior"
+                  label="Salarios o ingresos laborales recibidos del exterior"
+                  casilla={32}
                   year={y}
                   value={d.trabajo.ingresosExterior}
                   onChange={(n) => patch((x) => (x.trabajo.ingresosExterior = n))}
-                  hint="Salarios o compensaciones por servicios personales prestados fuera de Colombia (renta mundial)."
+                  source="Contratos remotos / Extractos bancarios convertidos a COP (TRM fecha de pago)"
+                  hint="Si trabajas remoto desde Colombia para una empresa extranjera con relación laboral, registra aquí el total recibido en pesos colombianos (renta mundial)."
                 />
                 <MoneyField
-                  label="Salario mensual promedio últimos 6 meses"
+                  label="Salario mensual promedio de los últimos 6 meses"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.promedioMensual6m}
                   onChange={(n) => patch((x) => (x.trabajo.promedioMensual6m = n))}
-                  hint="Base para determinar el porcentaje exento de cesantías (Art. 206 Num. 4 E.T.). 100 % exentas si promedio ≤ 350 UVT."
+                  hint={`Solo necesario si ingresaste cesantías arriba: define si tus cesantías son 100 % exentas (cuando tu promedio mensual es ≤ 350 UVT = ${formatCOP(c.uvt * 350)}/mes, Art. 206 Num. 4 E.T.).`}
                 />
                 <MoneyField
-                  label="Cesantías acumuladas a 31/12/2016 (Retiradas)"
+                  label="Cesantías acumuladas antes de 2017 retiradas este año"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.cesantiasAcumuladas2016}
                   onChange={(n) => patch((x) => (x.trabajo.cesantiasAcumuladas2016 = n))}
-                  hint="Cesantías del régimen tradicional acumuladas antes de 2017 y retiradas en el año (Art. 1.2.1.20.7 DUR)."
+                  hint="Solo si retiraste cesantías viejas acumuladas hasta el 31/12/2016 (régimen tradicional, Art. 1.2.1.20.7 DUR). Si no retiraste cesantías anteriores a 2017, déjalo en $ 0."
                 />
               </div>
 
-              <h3 className="font-display text-lg">Aportes a Seguridad Social y conceptos no gravados · Casilla 33</h3>
+              <h3 className="font-display text-base sm:text-lg font-semibold text-ink pt-3 border-t border-line">2. Descuentos de Salud y Pensión (No Gravados) · Casilla 33</h3>
               <div className={fieldGrid}>
                 <MoneyField
-                  label="Aportes obligatorios a pensión"
+                  label="Aportes obligatorios a pensión (y Fondo de Solidaridad)"
                   casilla={33}
                   year={y}
                   value={d.trabajo.aportesPensionObligatorios}
                   onChange={(n) => patch((x) => (x.trabajo.aportesPensionObligatorios = n))}
-                  source="Art. 55 E.T. · Formato 220 casilla 48"
-                  hint="Aporte obligatorio del 4 % a cargo del trabajador al fondo de pensiones (Colpensiones o privados)."
+                  source="Art. 55 E.T. · Formato 220 casilla de aportes obligatorios a pensión"
+                  hint="Lo que te descontaron de tu nómina durante todo el año para pensión obligatoria (4 % + 1 %–2 % de fondo de solidaridad si ganas más de 4 SMMLV). NO incluyas la parte que paga el empleador."
                 />
                 <MoneyField
-                  label="Aportes obligatorios a salud"
+                  label="Aportes obligatorios a salud (EPS)"
+                  casilla={33}
                   year={y}
                   value={d.trabajo.aportesSaludObligatorios}
                   onChange={(n) => patch((x) => (x.trabajo.aportesSaludObligatorios = n))}
-                  source="Art. 56 E.T. · Formato 220 casilla 47"
-                  hint="Aporte obligatorio del 4 % a cargo del trabajador a su EPS."
+                  source="Art. 56 E.T. · Formato 220 casilla de aportes obligatorios a salud"
+                  hint="Total que te descontaron en nómina durante el año para tu EPS (normalmente el 4 % de tu salario). Resta directamente antes del impuesto."
                 />
                 <MoneyField
-                  label="Cotizaciones voluntarias a pensión obligatoria (RAIS)"
+                  label="Aportes voluntarios al fondo de pensión obligatoria (RAIS)"
+                  casilla={33}
                   year={y}
                   value={d.trabajo.aportesVoluntariosRais}
                   onChange={(n) => patch((x) => (x.trabajo.aportesVoluntariosRais = n))}
-                  source="Art. 55 E.T. · Par. 1 Art. 135 Ley 100/1993"
-                  hint="Aportes voluntarios al fondo de pensión obligatoria. Tope 25 % del ingreso laboral y 2.500 UVT globales."
+                  source="Art. 55 E.T. · Certificado de tu fondo privado (Porvenir, Protección, Colfondos, Skandia)"
+                  hint="Solo si hiciste aportes voluntarios adicionales a tu cuenta de pensión obligatoria en fondo privado (no confundir con FVP de ahorro, que va en Casilla 35). Tope 25 % y 2.500 UVT."
                 />
                 <MoneyField
-                  label="Apoyos económicos educativos (Becas no reembolsables)"
+                  label="Becas o apoyos económicos educativos no reembolsables"
+                  casilla={33}
                   year={y}
                   value={d.trabajo.apoyosEducativos}
                   onChange={(n) => patch((x) => (x.trabajo.apoyosEducativos = n))}
-                  source="Art. 46 E.T."
-                  hint="Apoyos económicos estatales o empresariales entregados para programas de estudio e investigación (no gravables)."
+                  source="Art. 46 E.T. · Certificado de beca o apoyo educativo"
+                  hint="Subsidios o becas otorgadas por el Estado o entidades para financiar programas de estudio (si no aplica, déjalo en $ 0)."
                 />
                 <MoneyField
-                  label="Otros ingresos no constitutivos de renta ni ganancia ocasional"
+                  label="Otros ingresos laborales no constitutivos de renta"
+                  casilla={33}
                   year={y}
                   value={d.trabajo.otrosINCRNGO}
                   onChange={(n) => patch((x) => (x.trabajo.otrosINCRNGO = n))}
-                  hint="Demás conceptos expresamente calificados por el Estatuto Tributario como no constitutivos de renta ni ganancia ocasional."
+                  hint="Otros conceptos calificados expresamente por ley como no gravados en rentas de trabajo (ej. pagos a terceros por alimentación en ciertos casos del Art. 387-1 E.T.). Si no tienes, déjalo en $ 0."
                 />
               </div>
 
-              <h3 className="font-display text-lg">Rentas Exentas y Deducciones Imputables (Casillas 35 a 41)</h3>
+              <h3 className="font-display text-base sm:text-lg font-semibold text-ink pt-3 border-t border-line">3. Beneficios Tributarios: Exenciones y Deducciones · Casillas 35 a 41</h3>
               <div className={fieldGrid}>
                 <MoneyField
-                  label="Aportes voluntarios a FVP y cuentas AFC / AVC"
+                  label="Ahorro voluntario en cuentas AFC / AVC o Fondo de Pensiones Voluntarias (FVP)"
                   casilla={35}
                   year={y}
                   value={d.trabajo.aportesAfcFvpAvc}
                   onChange={(n) => patch((x) => (x.trabajo.aportesAfcFvpAvc = n))}
-                  source="Arts. 126-1 y 126-4 E.T."
-                  hint="Aportes a Fondos de Pensiones Voluntarias y ahorro en cuentas AFC/AVC. Límite 30 % del ingreso y 3.800 UVT. Permanencia 10 años."
+                  source="Arts. 126-1 y 126-4 E.T. · Certificado del banco (AFC) o fondo voluntario (FVP)"
+                  hint="Dinero que ahorraste para compra de vivienda (cuenta AFC/AVC) o pensión voluntaria. Límite: 30 % del ingreso y 3.800 UVT. (Entra en el tope global del 40 % / 1.340 UVT)."
                 />
                 <MoneyField
-                  label="Indemnizaciones exentas (Accidente, maternidad, muerte)"
+                  label="Indemnizaciones por accidente laboral, licencia de maternidad o entierro"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.indemnizaciones}
                   onChange={(n) => patch((x) => (x.trabajo.indemnizaciones = n))}
                   source="Art. 206 Nums. 1, 2 y 3 E.T."
-                  hint="Indemnizaciones por accidentes de trabajo, auxilio de maternidad y gastos de entierro (Exentas fuera del límite del 40%)."
+                  hint="Indemnizaciones por accidente de trabajo o enfermedad profesional, protección a la maternidad y gastos de entierro del trabajador (100 % exentas fuera del límite del 40 %)."
                 />
                 <MoneyField
-                  label="Gastos de representación exentos"
+                  label="Gastos de representación exentos (magistrados, jueces, fiscales, docentes públicos)"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.gastosRepresentacion}
                   onChange={(n) => patch((x) => (x.trabajo.gastosRepresentacion = n))}
                   source="Art. 206 Nums. 6 y 8 E.T."
-                  hint="Magistrados 50 %, jueces y fiscales 25 %, rectores y profesores de universidades públicas 50 % (Exentos fuera del 40%)."
+                  hint="Solo aplica a cargos públicos específicos (magistrados 50 %, jueces/fiscales 25 %, rectores/profesores de universidad pública 50 %). Empleados del sector privado: déjalo en $ 0."
                 />
                 <MoneyField
-                  label="Prestaciones y seguro por muerte FF.MM. y Policía"
+                  label="Prestaciones y seguro por muerte (Fuerzas Militares y Policía)"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.ffmmPrestaciones}
                   onChange={(n) => patch((x) => (x.trabajo.ffmmPrestaciones = n))}
                   source="Art. 206 Num. 7 E.T."
-                  hint="Indemnizaciones y prestaciones sociales por muerte de miembros de las FF.MM. y Policía Nacional."
+                  hint="Solo para miembros de las FF.MM. y Policía Nacional (seguro por muerte y prestaciones sociales). Si no aplica, déjalo en $ 0."
                 />
                 <MoneyField
-                  label="Exceso del salario básico FF.MM. y Policía Nacional"
+                  label="Exceso sobre salario básico (Fuerzas Militares y Policía)"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.ffmmExcesoSalario}
                   onChange={(n) => patch((x) => (x.trabajo.ffmmExcesoSalario = n))}
                   source="Art. 206 Num. 7 E.T."
-                  hint="Exceso del salario básico percibido por oficiales y suboficiales de las FF.MM. y Policía."
+                  hint="Solo para oficiales, suboficiales y soldados profesionales de las FF.MM. y Policía. Si no aplica, déjalo en $ 0."
                 />
                 <MoneyField
-                  label="Rentas exentas por Convenios CAN (Decisión 578)"
+                  label="Salarios exentos por países de la Comunidad Andina (CAN)"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.rentasCan}
                   onChange={(n) => patch((x) => (x.trabajo.rentasCan = n))}
-                  source="Decisión 578 CAN (Colombia, Perú, Ecuador, Bolivia)"
-                  hint="Ingresos laborales obtenidos y gravados en países miembros de la Comunidad Andina (Exentos fuera del 40%)."
+                  source="Decisión 578 CAN (Perú, Ecuador, Bolivia)"
+                  hint="Solo si obtuviste salarios físicamente en Perú, Ecuador o Bolivia (están exentos en Colombia fuera del 40 % para evitar doble tributación)."
                 />
                 <MoneyField
                   label="Primas diplomáticas y de costo de vida en el exterior"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.primasDiplomaticas}
                   onChange={(n) => patch((x) => (x.trabajo.primasDiplomaticas = n))}
                   source="Art. 206-1 E.T."
-                  hint="Primas de servicio y de costo de vida en el exterior de diplomáticos colombianos."
+                  hint="Solo para funcionarios diplomáticos y consulares en el exterior. Si no aplica, déjalo en $ 0."
                 />
                 <MoneyField
-                  label="Otras rentas exentas laborales ilimitadas"
+                  label="Otras rentas exentas laborales sin límite del 40 %"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.otrasExentasIlimitadas}
                   onChange={(n) => patch((x) => (x.trabajo.otrasExentasIlimitadas = n))}
-                  hint="Rentas exentas que por ley expresa no se someten al límite conjunto del 40 % ni 1.340 UVT."
+                  hint="Solo exenciones especiales por ley expresa que no entran en el tope del 40 %. La mayoría de empleados deja este campo en $ 0."
                 />
                 <MoneyField
-                  label="Otras rentas exentas laborales limitadas"
+                  label="Otras rentas exentas laborales (sujetas al tope del 40 %)"
+                  casilla={36}
                   year={y}
                   value={d.trabajo.otrasExentas}
                   onChange={(n) => patch((x) => (x.trabajo.otrasExentas = n))}
-                  hint="Demás rentas exentas laborales sujetas al límite conjunto del 40 % o 1.340 UVT."
+                  hint="No escribas aquí el 25 % exento laboral: la app lo calcula automáticamente sobre tu ingreso neto. Déjalo en $ 0 salvo que tengas otra exención especial."
                 />
                 <MoneyField
-                  label="Intereses de crédito de vivienda / leasing habitacional"
+                  label="Intereses pagados por crédito de vivienda o leasing habitacional"
                   casilla={38}
                   year={y}
                   value={d.trabajo.interesesVivienda}
                   onChange={(n) => patch((x) => (x.trabajo.interesesVivienda = n))}
-                  source="Art. 119 E.T. · Formato 220 casilla 52"
-                  hint="Intereses y corrección monetaria pagados en créditos hipotecarios para adquisición de vivienda. Límite 1.200 UVT anuales."
+                  source="Art. 119 E.T. · Certificado anual del banco o Fondo Nacional del Ahorro"
+                  hint="Pon solo los INTERESES (no el abono a capital) que pagaste durante el año por tu crédito hipotecario o leasing de vivienda. Tope: 1.200 UVT al año."
                 />
                 <MoneyField
-                  label="Medicina prepagada y seguros de salud"
+                  label="Medicina prepagada, plan complementario o seguro de salud"
+                  casilla={39}
                   year={y}
                   value={d.trabajo.medicinaPrepagada}
                   onChange={(n) => patch((x) => (x.trabajo.medicinaPrepagada = n))}
-                  source="Art. 387 E.T. · Formato 220 casilla 53"
-                  hint="Pagos por planes adicionales de salud y medicina prepagada del trabajador o su familia. Límite 16 UVT mensuales (192 UVT anuales)."
+                  source="Art. 387 E.T. · Certificado anual de Colsanitas, Sura, Coomeva, Bolívar, etc."
+                  hint="Total pagado en el año por medicina prepagada o póliza de salud para ti, tu cónyuge e hijos (tope 16 UVT/mes = 192 UVT/año). NO incluyas el aporte obligatorio a la EPS."
                 />
                 <MoneyField
-                  label="Gravamen a los Movimientos Financieros - 4x1000 (Deducción 50%)"
+                  label="4x1000 pagado en el año (GMF · la app deduce automáticamente el 50 %)"
+                  casilla={39}
                   year={y}
                   value={d.trabajo.gmf}
                   onChange={(n) => patch((x) => (x.trabajo.gmf = n))}
-                  source="Art. 115 E.T. · Certificado anual del banco"
-                  hint="Se deduce el 50 % del total del GMF (4x1000) efectivamente pagado y certificado por entidades financieras."
+                  source="Art. 115 E.T. · Certificado tributario anual de tus bancos (renglón GMF)"
+                  hint="Escribe el 100 % del 4x1000 que certificaron tus bancos; el sistema aplica automáticamente el 50 % deducible."
                 />
                 <MoneyField
-                  label="Intereses en créditos educativos ICETEX"
+                  label="Intereses pagados en créditos educativos del ICETEX"
+                  casilla={39}
                   year={y}
                   value={d.trabajo.icetex}
                   onChange={(n) => patch((x) => (x.trabajo.icetex = n))}
-                  source="Art. 119 E.T."
-                  hint="Intereses pagados por el contribuyente en créditos educativos con el ICETEX. Límite máximo 100 UVT anuales."
+                  source="Art. 119 E.T. · Certificado anual de intereses ICETEX"
+                  hint="Intereses que pagaste durante el año en un crédito educativo del ICETEX a tu nombre (tope máximo 100 UVT anuales)."
                 />
                 <MoneyField
-                  label="Deducción anual FNCE / Movilidad eléctrica"
+                  label="Inversiones en energías limpias (FNCE) o movilidad eléctrica"
+                  casilla={39}
                   year={y}
                   value={d.trabajo.fnceAnual}
                   onChange={(n) => patch((x) => (x.trabajo.fnceAnual = n))}
-                  source="Art. 11 Ley 1715/2014 modificada por Ley 2099/2021"
-                  hint="50 % de la inversión en Fuentes No Convencionales de Energía y vehículos eléctricos amortizable en 15 años. Requiere certificado UPME."
+                  source="Ley 1715/2014 y Ley 2099/2021 · Certificado UPME"
+                  hint="Solo si instalaste paneles solares o proyectos de energía renovable con certificado UPME. Si no aplica, déjalo en $ 0."
                 />
                 <MoneyField
                   label="Otras deducciones imputables laborales"
+                  casilla={39}
                   year={y}
                   value={d.trabajo.otrasDeducciones}
                   onChange={(n) => patch((x) => (x.trabajo.otrasDeducciones = n))}
-                  hint="Demás deducciones autorizadas por ley sujetas al límite conjunto del 40 % o 1.340 UVT."
+                  hint="Otras deducciones expresamente autorizadas por ley (sujetas al límite conjunto del 40 % o 1.340 UVT). Lo habitual es dejarlo en $ 0."
                 />
                 <MoneyField
-                  label="Compras con Factura Electrónica (Base para deducción del 1 %)"
+                  label="Compras del año con Factura Electrónica (Base para deducción del 1 %)"
                   casilla={28}
                   year={y}
                   value={d.trabajo.comprasFacturaElectronica}
                   onChange={(n) => patch((x) => (x.trabajo.comprasFacturaElectronica = n))}
-                  source="Num. 5 Art. 336 E.T."
-                  hint="Total de compras de bienes y servicios respaldadas con Factura Electrónica de Venta y pagadas por medios electrónicos. Tope 240 UVT (No entra al límite del 40%)."
+                  source="Art. 336 Num. 5 E.T. · Consulta tus facturas recibidas en el portal DIAN"
+                  hint="Suma total de compras personales (supermercado, ropa, tecnología, restaurantes) en las que pediste Factura Electrónica con tu cédula y pagaste con tarjeta, PSE o transferencia. El 1 % se resta SIN afectar tu tope del 40 % (máx. 240 UVT)."
                 />
               </div>
               {/* Sección Dependientes Económicos con Gestión Profesional */}
-              <div className="space-y-3 bg-forest-mist/20 p-4 rounded-xl border border-forest/20 mt-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Users className="size-4 text-forest" />
-                    <p className="text-xs font-bold uppercase tracking-wide text-ink">
+              <div className="space-y-3 bg-forest-mist/25 p-3.5 sm:p-4 rounded-xl border border-forest/20 mt-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-[160px] flex-1">
+                    <Users className="size-4 text-forest shrink-0" />
+                    <p className="text-xs font-bold uppercase tracking-wide text-ink leading-snug break-words">
                       Dependientes Económicos a Cargo (Arts. 387 y 336 Num. 2 E.T.)
                     </p>
                   </div>
-                  <span className="text-xs font-mono text-forest font-bold bg-white border border-forest/30 px-2.5 py-0.5 rounded-full shadow-2xs">
+                  <span className="text-xs font-mono text-forest font-bold bg-surface border border-forest/30 px-2.5 py-0.5 rounded-full shadow-2xs whitespace-nowrap shrink-0">
                     {d.trabajo.dependientes} dependiente(s)
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
                   {[0, 1, 2, 3, 4].map((n) => (
                     <button
                       key={n}
@@ -1018,9 +1107,9 @@ function DeclaracionPage() {
                         }
                       })}
                       className={cn(
-                        "h-10 rounded-lg border text-xs font-semibold transition-all px-2 text-center",
+                        "min-h-10 h-auto py-2 px-2 rounded-lg border text-xs font-semibold transition-all text-center leading-tight",
                         d.trabajo.dependientes === n
-                          ? "border-forest bg-forest text-white shadow-xs"
+                          ? "border-forest bg-forest text-primary-fg shadow-xs"
                           : "border-line bg-surface text-ink hover:bg-forest-mist/50",
                       )}
                     >
@@ -1029,7 +1118,7 @@ function DeclaracionPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <Button
                     type="button"
                     variant="outline"
@@ -1038,15 +1127,15 @@ function DeclaracionPage() {
                       setDependientesModalTarget("trabajo");
                       setDependientesModalOpen(true);
                     }}
-                    className="text-xs h-8 bg-white border-forest/40 text-forest hover:bg-forest-mist font-semibold shadow-2xs"
+                    className="text-xs h-auto min-h-8 py-1.5 px-3 bg-surface border-forest/40 text-forest hover:bg-forest-mist font-semibold shadow-2xs whitespace-normal text-left leading-snug"
                   >
-                    <Users className="size-3.5 mr-1.5" />
+                    <Users className="size-3.5 shrink-0" />
                     Gestionar Perfil de Dependientes (Cédulas y Parentesco)
                   </Button>
 
                   {d.trabajo.dependientes > 0 && (
-                    <span className="text-[11px] font-mono text-emerald-800 font-bold">
-                      Beneficio 72 UVT: {formatCOP(d.trabajo.dependientes * (c.uvt || 0) * 72)}
+                    <span className="text-[11px] font-mono text-forest font-bold whitespace-nowrap">
+                      Beneficio Casilla 139: {formatCOP(c.casillas[139] ?? 0)}
                     </span>
                   )}
                 </div>
@@ -1057,12 +1146,12 @@ function DeclaracionPage() {
                     {d.trabajo.dependientesDetalle.map((dep, idx) => (
                       <span
                         key={dep.id || idx}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-line rounded-lg text-[11px] text-ink font-medium shadow-2xs"
+                        className="inline-flex max-w-full flex-wrap items-center gap-1.5 px-2.5 py-1 bg-surface border border-line rounded-lg text-[11px] text-ink font-medium shadow-2xs"
                       >
-                        <span className="size-4 rounded-full bg-forest/15 text-forest font-mono font-bold text-[9px] flex items-center justify-center">
+                        <span className="size-4 rounded-full bg-forest/15 text-forest font-mono font-bold text-[9px] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
-                        <strong>{dep.nombresApellidos || "Dependiente"}</strong>
+                        <strong className="break-words">{dep.nombresApellidos || "Dependiente"}</strong>
                         {dep.numeroDocumento && (
                           <span className="text-muted font-mono">({dep.tipoDocumento} {dep.numeroDocumento})</span>
                         )}
@@ -1073,10 +1162,8 @@ function DeclaracionPage() {
 
                 <p className="text-[11.5px] text-muted leading-relaxed flex items-start gap-2">
                   <Lightbulb className="size-4 text-gold shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Beneficio Doble Concurrente:</strong> Cada dependiente seleccionado otorga:{" "}
-                    1) <strong>Deducción del 10% del ingreso laboral</strong> (máx. 32 UVT/mes = {formatCOP((c.uvt || 0) * 32)}/mes) en la Casilla 39/40 (dentro del 40%).{" "}
-                    2) <strong>72 UVT anuales adicionales</strong> ({formatCOP((c.uvt || 0) * 72)}) por CADA dependiente en la Casilla 139 (fuera del 40%).
+                  <span className="min-w-0 flex-1 break-words">
+                    <strong>¿Quién puede ser dependiente?</strong> Hijos menores de 18 años, hijos de 18 a 23 años estudiando, cónyuge/padres/hermanos en dependencia económica (ingresos &lt; 260 UVT/año) o con discapacidad. En relación laboral aplica beneficio doble: <strong>10 % del ingreso (Casilla 39)</strong> + <strong>72 UVT por cada dependiente (Casilla 139, fuera del 40 %)</strong>.
                   </span>
                 </p>
               </div>
@@ -1084,17 +1171,34 @@ function DeclaracionPage() {
           )}
 
           {sec === "hon" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Honorarios y servicios personales (Cédula General)</CardTitle>
                 <CardHint>
-                  Parágrafo 5 del Art. 206 y Art. 336 del Estatuto Tributario: el trabajador independiente que percibe honorarios o compensaciones por servicios personales puede optar por restar costos y deducciones procedentes (Art. 107 E.T.) soportados con factura electrónica, O acogerse a la renta exenta del 25 % laboral.
+                  Para trabajadores independientes y contratistas por prestación de servicios que eligen descontar sus costos y gastos reales (Casilla 45) en lugar del 25 % exento laboral (Par. 5 Art. 206 y Art. 336 E.T.).
                 </CardHint>
               </div>
 
+              <SectionGuide
+                title="Guía práctica · Honorarios y prestación de servicios"
+                summary="Si cobras por cuenta de cobro o factura electrónica como profesional independiente, aquí decides qué te conviene más: restar tus costos reales (arriendo de consultorio, equipos, software, asistentes) O pedir el 25 % exento."
+                includes={[
+                  "Contratos de prestación de servicios (OPS), consultorías, asesorías profesionales, diseño, desarrollo de software, medicina, contaduría, derecho o docencia independiente.",
+                  "Comisiones de servicios personales cuando trabajas por tu cuenta sin subordinación laboral.",
+                  "Tus aportes propios a salud (12.5 %) y pensión (16 %) pagados mes a mes por planilla PILA.",
+                  "Costos directos de tu actividad con factura electrónica (equipos, software, oficina, subcontratistas) si activas la opción de restar costos.",
+                ]}
+                excludes={[
+                  "NO pongas aquí salarios de contrato laboral (con nómina, prima y cesantías) → van en la pestaña Trabajo.",
+                  "NO pongas compra y venta de mercancía, tienda, restaurante o transporte de carga → van en la pestaña No laborales.",
+                  "Si NO tienes gastos altos con factura electrónica, desactiva el interruptor de abajo: el sistema pasará tus honorarios automáticamente a Casilla 32 (Trabajo) para darte el 25 % exento.",
+                ]}
+                whereToFind="Facturas electrónicas o cuentas de cobro emitidas, planillas PILA pagadas del año y certificados de retención en la fuente de tus clientes (Exógena Formato 1001 / 2276)."
+              />
+
               <ToggleField
-                label="Resta costos y deducciones procedentes en honorarios"
-                hint="Si está activo, se habilitan los costos y deducciones (Casilla 45) y se inhabilita el 25 % de renta exenta laboral sobre esta subcédula. Si está inactivo, toma la renta exenta laboral del 25 % (Casilla 48)."
+                label="Restar costos y gastos reales en honorarios (Casilla 45)"
+                hint="ACTIVO: declara en Casillas 43 a 57 y te permite restar costos soportados con factura electrónica (sin 25 % exento). INACTIVO: la app lleva tus honorarios automáticamente a Casilla 32 (Rentas de Trabajo) para aplicar el 25 % exento laboral (hasta 790 UVT)."
                 checked={d.honorarios.usarCostos}
                 onChange={(v: boolean) => patch((x) => (x.honorarios.usarCostos = v))}
               />
@@ -1104,44 +1208,47 @@ function DeclaracionPage() {
                 <h3 className="font-display text-base font-semibold text-ink">1. Ingresos Brutos de Honorarios · Casilla 43</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Ingresos brutos por honorarios y compensación de servicios personales (Casilla 43)"
+                    label="Total facturado o cobrado por honorarios y servicios personales (Casilla 43)"
                     casilla={43}
                     year={y}
                     value={d.honorarios.ingresos}
                     onChange={(n) => patch((x) => (x.honorarios.ingresos = n))}
-                    hint="Honorarios, comisiones, consultorías, asesorías técnicas y servicios personales calificados independientes (país y exterior)."
-                    source="Formato 1001 / Formato 2276 / Facturas electrónicas emitidas"
+                    hint="Suma bruta (antes de que te descontaran retención en la fuente) de todos tus honorarios, consultorías, asesorías o servicios independientes en Colombia o el exterior."
+                    source="Facturas electrónicas emitidas / Cuentas de cobro / Certificados de clientes / Formato 2276"
                   />
                 </div>
               </div>
 
               {/* 2. Ingresos No Constitutivos de Renta */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Ingresos No Constitutivos de Renta (Conceptos No Gravados) · Casilla 44</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Seguridad Social Pagada en PILA (No Gravados) · Casilla 44</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Aportes obligatorios a pensión del independiente"
+                    label="Aportes obligatorios a pensión del independiente (PILA)"
+                    casilla={44}
                     year={y}
                     value={d.honorarios.aportesPension}
                     onChange={(n) => patch((x) => (x.honorarios.aportesPension = n))}
-                    hint="Aportes obligatorios al fondo de pensión pagados por el independiente a través de la PILA sobre su IBC (16%)."
-                    source="Art. 55 E.T. / Planilla Integrada de Liquidación de Aportes (PILA)"
+                    hint="Total pagado por ti en planilla PILA a tu fondo de pensión (16 % sobre tu IBC, más fondo de solidaridad si aplica)."
+                    source="Art. 55 E.T. · Resumen anual de Planilla PILA (MiPlanilla, SOI, Aportes en Línea)"
                   />
                   <MoneyField
-                    label="Aportes obligatorios a salud (EPS) del independiente"
+                    label="Aportes obligatorios a salud / EPS del independiente (PILA)"
+                    casilla={44}
                     year={y}
                     value={d.honorarios.aportesSalud}
                     onChange={(n) => patch((x) => (x.honorarios.aportesSalud = n))}
-                    hint="Aportes obligatorios a la EPS pagados por el independiente a través de la PILA sobre su IBC (12.5%)."
-                    source="Art. 56 E.T. / Planilla Integrada de Liquidación de Aportes (PILA)"
+                    hint="Total pagado por ti en planilla PILA a tu EPS (12.5 % sobre tu IBC)."
+                    source="Art. 56 E.T. · Resumen anual de Planilla PILA"
                   />
                   <MoneyField
-                    label="Cotización voluntaria a pensión obligatoria (RAIS)"
+                    label="Aportes voluntarios a pensión obligatoria (RAIS)"
+                    casilla={44}
                     year={y}
                     value={d.honorarios.aportesRais}
                     onChange={(n) => patch((x) => (x.honorarios.aportesRais = n))}
-                    hint="Aportes voluntarios del afiliado al régimen de ahorro individual (Art. 135 Ley 100/1993 - Tope 25% del ingreso y 2.500 UVT)."
-                    source="Certificado de aportes al fondo de pensiones RAIS"
+                    hint="Aportes voluntarios adicionales a tu cuenta de pensión obligatoria en fondo privado (tope 25 % del ingreso y 2.500 UVT). Si no hiciste, déjalo en $ 0."
+                    source="Certificado de aportes voluntarios RAIS del fondo de pensiones"
                   />
                   <MoneyField
                     label="Otros ingresos no constitutivos de renta de honorarios"
@@ -1149,31 +1256,31 @@ function DeclaracionPage() {
                     year={y}
                     value={d.honorarios.incrngo}
                     onChange={(n) => patch((x) => (x.honorarios.incrngo = n))}
-                    hint="Otros componentes no gravados aplicables a honorarios según la normativa tributaria."
+                    hint="Otros conceptos calificados por ley como no gravados en honorarios (ej. apoyos educativos no reembolsables). Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 3. Costos y Deducciones Procedentes */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">3. Costos y Deducciones Procedentes · Casilla 45</h3>
+                <h3 className="font-display text-base font-semibold text-ink">3. Costos y Gastos Reales de tu Actividad · Casilla 45</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Costos y deducciones procedentes en honorarios"
+                    label="Costos y gastos procedentes para prestar tus servicios"
                     casilla={45}
                     year={y}
                     disabled={!d.honorarios.usarCostos}
                     value={d.honorarios.costos}
                     onChange={(n) => patch((x) => (x.honorarios.costos = n))}
-                    hint="Costos y gastos procedentes imputables a la actividad con relación de causalidad y necesidad (Art. 107 E.T.). Requiere factura electrónica."
-                    source="Facturas electrónicas recibidas con documento equivalente / Nómina electrónica"
+                    hint="Gastos directamente necesarios para generar tus honorarios: arriendo de oficina/consultorio, internet, equipos, licencias de software, insumos, subcontratistas o nómina. Deben tener factura electrónica o documento soporte a tu nombre (Art. 107 E.T.)."
+                    source="Facturas electrónicas de compra / Documentos soporte / Nómina electrónica"
                   />
                 </div>
                 {c.casillas[140] ? (
                   <p className="rounded-lg bg-warn-mist border border-warn/25 px-3 py-2 text-xs text-warn font-medium flex items-start gap-2">
                     <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-                    <span>
-                      Casilla 140 marcada: Los costos superan el 60 % de los ingresos brutos. Deben estar plenamente soportados con factura electrónica de validación previa.
+                    <span className="min-w-0 flex-1 break-words">
+                      Casilla 140 marcada: tus costos superan el 60 % de tus ingresos brutos (Art. 336-1 E.T.). Asegúrate de tener factura electrónica o documento soporte por cada peso registrado.
                     </span>
                   </p>
                 ) : null}
@@ -1184,53 +1291,55 @@ function DeclaracionPage() {
                 <h3 className="font-display text-base font-semibold text-ink">4. Rentas Exentas de Honorarios · Casillas 47 a 49</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Aportes voluntarios a fondos de pensiones (FVP) y cuentas AFC / AVC (Casilla 47)"
+                    label="Ahorro voluntario en fondos FVP y cuentas AFC / AVC (Casilla 47)"
                     casilla={47}
                     year={y}
                     value={d.honorarios.aportesAfc}
                     onChange={(n) => patch((x) => (x.honorarios.aportesAfc = n))}
-                    hint="Ahorro voluntario a pensiones (FVP) y cuentas AFC/AVC (Arts. 126-1 y 126-4 E.T. - Límite individual 30 % del ingreso y 3.800 UVT)."
-                    source="Certificados tributarios de entidades financieras / FVP"
+                    hint="Aportes a pensión voluntaria (FVP) o ahorro para vivienda (AFC/AVC). Tope 30 % del ingreso y 3.800 UVT globales (Arts. 126-1 y 126-4 E.T.)."
+                    source="Certificados tributarios bancarios (AFC) / Fondo voluntario (FVP)"
                   />
                   <MoneyField
-                    label="Rentas exentas por Convenios CAN (Decisión 578)"
+                    label="Honorarios exentos por Convenios CAN (Decisión 578)"
+                    casilla={48}
                     year={y}
                     value={d.honorarios.rentasCan}
                     onChange={(n) => patch((x) => (x.honorarios.rentasCan = n))}
-                    hint="Honorarios percibidos en países de la Comunidad Andina de Naciones (Ecuador, Perú, Bolivia). Quedan exentos y fuera del límite del 40 %."
+                    hint="Honorarios por servicios prestados en Perú, Ecuador o Bolivia (quedan exentos fuera del tope del 40 %)."
                     source="Certificado de residencia y retención en país miembro CAN"
                   />
                   <MoneyField
-                    label="Otras rentas exentas de honorarios (Casilla 49)"
-                    casilla={49}
+                    label="Otras rentas exentas de honorarios (Casilla 48)"
+                    casilla={48}
                     year={y}
                     value={d.honorarios.otrasExentas}
                     onChange={(n) => patch((x) => (x.honorarios.otrasExentas = n))}
-                    hint="Derechos de autor, patentes o exenciones especiales del Art. 207-2 E.T."
+                    hint="Derechos de autor u otras exenciones legales aplicables a honorarios. Si no tienes, déjalo en $ 0."
                   />
                 </div>
               </div>
 
               {/* 5. Deducciones Imputables */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">5. Deducciones Imputables de Honorarios · Casillas 50 a 54</h3>
+                <h3 className="font-display text-base font-semibold text-ink">5. Deducciones Imputables de Honorarios · Casillas 50 a 52</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Intereses de crédito de vivienda hipotecario o leasing (Casilla 50)"
+                    label="Intereses de crédito hipotecario o leasing de vivienda (Casilla 50)"
                     casilla={50}
                     year={y}
                     value={d.honorarios.interesesVivienda}
                     onChange={(n) => patch((x) => (x.honorarios.interesesVivienda = n))}
-                    hint="Intereses efectivamente pagados en el año para adquisición de vivienda del contribuyente (Art. 119 E.T. - Límite anual 1.200 UVT)."
-                    source="Certificado bancario de crédito hipotecario / Leasing habitacional"
+                    hint="Intereses (no capital) pagados en el año por crédito de vivienda propia (Art. 119 E.T. · límite 1.200 UVT). No los repitas si ya los pusiste en Trabajo."
+                    source="Certificado bancario anual de crédito hipotecario / Leasing habitacional"
                   />
                   <MoneyField
-                    label="Gravamen a los Movimientos Financieros - 4x1000 (Deducción 50%)"
+                    label="4x1000 pagado en el año (GMF · la app deduce el 50 %)"
+                    casilla={51}
                     year={y}
                     value={d.honorarios.gmf}
                     onChange={(n) => patch((x) => (x.honorarios.gmf = n))}
-                    hint="Deducción del 50 % del GMF efectivamente certificado por entidades financieras en cuentas vinculadas a la actividad (Art. 115 E.T.)."
-                    source="Art. 115 E.T. / Certificado bancario anual de GMF"
+                    hint="Escribe el 100 % del 4x1000 certificado por tus bancos; el sistema aplica automáticamente el 50 % deducible (Art. 115 E.T.)."
+                    source="Certificado tributario anual del banco (renglón GMF)"
                   />
                   <MoneyField
                     label="Intereses de créditos educativos ICETEX (Casilla 51)"
@@ -1238,62 +1347,65 @@ function DeclaracionPage() {
                     year={y}
                     value={d.honorarios.icetex}
                     onChange={(n) => patch((x) => (x.honorarios.icetex = n))}
-                    hint="Intereses pagados al ICETEX para estudios superiores del contribuyente (Art. 119 E.T. - Límite anual 100 UVT)."
+                    hint="Intereses pagados al ICETEX en el año para estudios propios (límite anual 100 UVT, Art. 119 E.T.)."
                     source="Certificado anual del ICETEX"
                   />
                   <MoneyField
                     label="Medicina prepagada y seguros privados de salud"
+                    casilla={51}
                     year={y}
                     value={d.honorarios.medicinaPrepagada}
                     onChange={(n) => patch((x) => (x.honorarios.medicinaPrepagada = n))}
-                    hint="Pagos por planes adicionales de salud del contribuyente, cónyuge e hijos (Art. 387 E.T. - Límite máx. 16 UVT mensuales)."
+                    hint="Pagos anuales de medicina prepagada o pólizas de salud para ti, tu cónyuge e hijos (tope 16 UVT/mes = 192 UVT/año, Art. 387 E.T.)."
                     source="Certificado anual de la entidad de medicina prepagada"
                   />
                   <MoneyField
-                    label="Aportes a fondos de cesantías del independiente"
+                    label="Aportes voluntarios a cesantías como independiente"
+                    casilla={51}
                     year={y}
                     value={d.honorarios.aportesCesantiasIndependiente}
                     onChange={(n) => patch((x) => (x.honorarios.aportesCesantiasIndependiente = n))}
-                    hint="Aportes voluntarios a fondos de cesantías realizados por el independiente (Art. 126-1 E.T. - Límite 2.500 UVT y 1/12 del ingreso)."
+                    hint="Si te afiliaste voluntariamente a un fondo de cesantías como independiente (tope 1/12 del ingreso gravable y 2.500 UVT, Art. 126-1 E.T.)."
                     source="Certificado del fondo de cesantías"
                   />
                   <MoneyField
-                    label="Deducción especial por inversiones en FNCE y movilidad eléctrica"
+                    label="Inversiones en energías limpias (FNCE) y movilidad eléctrica"
+                    casilla={51}
                     year={y}
                     value={d.honorarios.fnceAnual}
                     onChange={(n) => patch((x) => (x.honorarios.fnceAnual = n))}
-                    hint="Deducción del 50 % de la inversión en proyectos de Fuentes No Convencionales de Energía (Ley 1715 de 2014 y Ley 2099 de 2021)."
+                    hint="50 % de la inversión en proyectos de energías renovables con certificado UPME (Ley 1715/2014). Si no aplica, déjalo en $ 0."
                     source="Certificado UPME / Factura de adquisición"
                   />
                   <MoneyField
-                    label="Otras deducciones imputables de honorarios (Casilla 52)"
-                    casilla={52}
+                    label="Otras deducciones imputables de honorarios (Casilla 51)"
+                    casilla={51}
                     year={y}
                     value={d.honorarios.otrasDeducciones}
                     onChange={(n) => patch((x) => (x.honorarios.otrasDeducciones = n))}
-                    hint="Otras deducciones taxativamente autorizadas por la ley tributaria."
+                    hint="Otras deducciones expresamente autorizadas por la ley tributaria. Lo habitual es $ 0."
                   />
                 </div>
 
                 {/* Dependientes en Honorarios con Control Inteligente de Aplicación */}
-                {d.trabajo.salarios > 0 ? (
-                  <div className="space-y-2 bg-blue-50/60 p-4 rounded-xl border border-blue-200 mt-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Users className="size-4 text-blue-700" />
-                        <p className="text-xs font-bold uppercase tracking-wide text-blue-950">
+                {(c.casillas[32] ?? 0) > 0 ? (
+                  <div className="space-y-2.5 bg-bg-raised/80 p-3.5 sm:p-4 rounded-xl border border-forest/25 mt-3 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-[160px] flex-1">
+                        <Users className="size-4 text-forest shrink-0" />
+                        <p className="text-xs font-bold uppercase tracking-wide text-ink leading-snug break-words">
                           Dependientes Económicos (Asignados en Rentas de Trabajo)
                         </p>
                       </div>
-                      <span className="text-xs font-mono text-blue-800 font-bold bg-white border border-blue-200 px-2.5 py-0.5 rounded-full shadow-2xs">
+                      <span className="text-xs font-mono text-forest font-bold bg-surface border border-forest/30 px-2.5 py-0.5 rounded-full shadow-2xs whitespace-nowrap shrink-0">
                         {d.trabajo.dependientes} dependiente(s) activo(s)
                       </span>
                     </div>
 
                     <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
                       <Info className="size-4 text-forest shrink-0 mt-0.5" />
-                      <span>
-                        Como tienes ingresos laborales registrados en la pestaña <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10% por dependientes</strong> se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>72 UVT</strong> en la <strong>Casilla 139</strong>. Por norma legal (Art. 387 E.T.), la deducción no se duplica en honorarios.
+                      <span className="min-w-0 flex-1 break-words">
+                        Como tienes ingresos registrados en <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10 % por dependientes</strong> ya se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>72 UVT</strong> en la <strong>Casilla 139</strong>. Por ley (Art. 387 E.T.), no se duplica en honorarios.
                       </span>
                     </p>
 
@@ -1302,21 +1414,21 @@ function DeclaracionPage() {
                         {d.trabajo.dependientesDetalle.map((dep, idx) => (
                           <span
                             key={dep.id || idx}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-blue-200 rounded-lg text-[11px] text-blue-950 font-medium shadow-2xs"
+                            className="inline-flex max-w-full flex-wrap items-center gap-1.5 px-2.5 py-1 bg-surface border border-line rounded-lg text-[11px] text-ink font-medium shadow-2xs"
                           >
-                            <span className="size-4 rounded-full bg-blue-100 text-blue-800 font-mono font-bold text-[9px] flex items-center justify-center">
+                            <span className="size-4 rounded-full bg-forest/15 text-forest font-mono font-bold text-[9px] flex items-center justify-center shrink-0">
                               {idx + 1}
                             </span>
-                            <strong>{dep.nombresApellidos || "Dependiente"}</strong>
+                            <strong className="break-words">{dep.nombresApellidos || "Dependiente"}</strong>
                             {dep.numeroDocumento && (
-                              <span className="text-blue-700 font-mono">({dep.tipoDocumento} {dep.numeroDocumento})</span>
+                              <span className="text-muted font-mono">({dep.tipoDocumento} {dep.numeroDocumento})</span>
                             )}
                           </span>
                         ))}
                       </div>
                     )}
 
-                    <div className="pt-1 flex items-center gap-2">
+                    <div className="pt-1 flex flex-wrap items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
@@ -1325,9 +1437,9 @@ function DeclaracionPage() {
                           setDependientesModalTarget("trabajo");
                           setDependientesModalOpen(true);
                         }}
-                        className="text-xs h-7.5 bg-white border-blue-300 text-blue-900 hover:bg-blue-100 font-semibold shadow-2xs"
+                        className="text-xs h-auto min-h-8 py-1.5 px-3 bg-surface border-forest/40 text-forest hover:bg-forest-mist font-semibold shadow-2xs whitespace-normal text-left leading-snug"
                       >
-                        <Users className="size-3.5 mr-1.5 text-blue-700" />
+                        <Users className="size-3.5 shrink-0" />
                         Modificar Perfil de Dependientes
                       </Button>
                       <Button
@@ -1335,35 +1447,35 @@ function DeclaracionPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => setSec("tr")}
-                        className="text-xs h-7.5 text-blue-800 hover:bg-blue-100"
+                        className="text-xs h-auto min-h-8 py-1.5 px-3 text-forest hover:bg-forest-mist whitespace-normal"
                       >
                         Ir a pestaña Trabajo →
                       </Button>
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-3 bg-forest-mist/20 p-4 rounded-xl border border-forest/20 mt-3">
+                  <div className="space-y-3 bg-forest-mist/25 p-3.5 sm:p-4 rounded-xl border border-forest/20 mt-3 min-w-0">
                     {/* Caso independiente 100%: los gestiona directamente aquí y se aplican en Casilla 51 */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Users className="size-4 text-forest" />
-                        <p className="text-xs font-bold uppercase tracking-wide text-ink">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-[160px] flex-1">
+                        <Users className="size-4 text-forest shrink-0" />
+                        <p className="text-xs font-bold uppercase tracking-wide text-ink leading-snug break-words">
                           Dependientes Económicos en Honorarios (Arts. 387 y 336 Num. 2 E.T.)
                         </p>
                       </div>
-                      <span className="text-xs font-mono text-forest font-bold bg-white border border-forest/30 px-2.5 py-0.5 rounded-full shadow-2xs">
+                      <span className="text-xs font-mono text-forest font-bold bg-surface border border-forest/30 px-2.5 py-0.5 rounded-full shadow-2xs whitespace-nowrap shrink-0">
                         {(d.honorarios.dependientes ?? 0)} dependiente(s)
                       </span>
                     </div>
 
                     <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
                       <Briefcase className="size-4 text-forest shrink-0 mt-0.5" />
-                      <span>
-                        Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, para rentas que no provienen de relación laboral (honorarios), un mismo dependiente solo da lugar a una deducción: el 1er dependiente se aplica a la <strong>deducción del 10% (Casilla 51)</strong> y los dependientes adicionales se aplican a las <strong>72 UVT anuales cada uno (Casilla 139)</strong>.
+                      <span className="min-w-0 flex-1 break-words">
+                        Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, cuando solo tienes honorarios con costos, un mismo dependiente da lugar a una deducción: el 1.º aplica el <strong>10 % (Casilla 51)</strong> y los dependientes adicionales (del 2.º al 4.º) aplican <strong>72 UVT anuales cada uno (Casilla 139)</strong>.
                       </span>
                     </p>
 
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
                       {[0, 1, 2, 3, 4].map((n) => (
                         <button
                           key={n}
@@ -1377,9 +1489,9 @@ function DeclaracionPage() {
                             }
                           })}
                           className={cn(
-                            "h-10 rounded-lg border text-xs font-semibold transition-all px-2 text-center",
+                            "min-h-10 h-auto py-2 px-2 rounded-lg border text-xs font-semibold transition-all text-center leading-tight",
                             (d.honorarios.dependientes ?? 0) === n
-                              ? "border-forest bg-forest text-white shadow-xs"
+                              ? "border-forest bg-forest text-primary-fg shadow-xs"
                               : "border-line bg-surface text-ink hover:bg-forest-mist/50",
                           )}
                         >
@@ -1388,7 +1500,7 @@ function DeclaracionPage() {
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <Button
                         type="button"
                         variant="outline"
@@ -1397,15 +1509,15 @@ function DeclaracionPage() {
                           setDependientesModalTarget("honorarios");
                           setDependientesModalOpen(true);
                         }}
-                        className="text-xs h-8 bg-white border-forest/40 text-forest hover:bg-forest-mist font-semibold shadow-2xs"
+                        className="text-xs h-auto min-h-8 py-1.5 px-3 bg-surface border-forest/40 text-forest hover:bg-forest-mist font-semibold shadow-2xs whitespace-normal text-left leading-snug"
                       >
-                        <Users className="size-3.5 mr-1.5" />
+                        <Users className="size-3.5 shrink-0" />
                         Gestionar Perfil de Dependientes de Honorarios
                       </Button>
 
                       {(d.honorarios.dependientes ?? 0) > 0 && (
-                        <span className="text-[11px] font-mono text-emerald-800 font-bold">
-                          Beneficio 72 UVT: {formatCOP((d.honorarios.dependientes ?? 0) * (c.uvt || 0) * 72)}
+                        <span className="text-[11px] font-mono text-forest font-bold whitespace-nowrap">
+                          Beneficio Casilla 139: {formatCOP(c.casillas[139] ?? 0)}
                         </span>
                       )}
                     </div>
@@ -1416,12 +1528,12 @@ function DeclaracionPage() {
                         {d.honorarios.dependientesDetalle.map((dep, idx) => (
                           <span
                             key={dep.id || idx}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-line rounded-lg text-[11px] text-ink font-medium shadow-2xs"
+                            className="inline-flex max-w-full flex-wrap items-center gap-1.5 px-2.5 py-1 bg-surface border border-line rounded-lg text-[11px] text-ink font-medium shadow-2xs"
                           >
-                            <span className="size-4 rounded-full bg-forest/15 text-forest font-mono font-bold text-[9px] flex items-center justify-center">
+                            <span className="size-4 rounded-full bg-forest/15 text-forest font-mono font-bold text-[9px] flex items-center justify-center shrink-0">
                               {idx + 1}
                             </span>
-                            <strong>{dep.nombresApellidos || "Dependiente"}</strong>
+                            <strong className="break-words">{dep.nombresApellidos || "Dependiente"}</strong>
                             {dep.numeroDocumento && (
                               <span className="text-muted font-mono">({dep.tipoDocumento} {dep.numeroDocumento})</span>
                             )}
@@ -1435,26 +1547,29 @@ function DeclaracionPage() {
 
               {/* 6. Compensaciones */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">6. Compensación de Pérdidas de Honorarios · Casilla 56</h3>
+                <h3 className="font-display text-base font-semibold text-ink">6. Compensación de Pérdidas Fiscales de Honorarios · Casilla 56</h3>
+                <ConceptNote title="¿Qué significa compensar pérdidas fiscales?">
+                  Solo aplica si en tu declaración de renta de un año anterior tus costos de honorarios fueron <strong>mayores que tus ingresos</strong> y declaraste una pérdida fiscal (Casilla 55 de ese año). Esa pérdida se puede restar hoy para pagar menos impuesto. <strong>Si nunca has declarado pérdidas en honorarios, déjalo en $ 0.</strong>
+                </ConceptNote>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Compensación de pérdidas fiscales de honorarios (Casilla 56)"
+                    label="Pérdidas fiscales de años anteriores a compensar (Casilla 56)"
                     casilla={56}
                     year={y}
                     value={d.honorarios.compensacionPerdidas}
                     onChange={(n) => patch((x) => (x.honorarios.compensacionPerdidas = n))}
-                    hint="Pérdidas fiscales acumuladas de años gravables anteriores en la subcédula de honorarios (Art. 147 E.T. reajustadas fiscalmente)."
-                    source="Declaraciones de renta de años anteriores"
+                    hint="Valor de pérdidas de honorarios declaradas en años anteriores (hasta 12 años atrás, Art. 147 E.T.) que deseas descontar este año. Déjalo en $ 0 si no tienes pérdidas previas."
+                    source="Casilla 55 de tus Formularios 210 de años anteriores"
                   />
                   <div className="col-span-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="w-full justify-start text-xs text-forest"
+                      className="w-full h-auto min-h-9 py-2 justify-start text-xs text-forest whitespace-normal text-left leading-snug"
                       onClick={() => openCompensaciones("honorarios")}
                     >
-                      <History className="mr-1.5 size-3.5" />
+                      <History className="size-3.5 shrink-0" />
                       Gestionar historial y reajuste de pérdidas de honorarios (Art. 147 E.T.)
                     </Button>
                   </div>
@@ -1464,73 +1579,96 @@ function DeclaracionPage() {
           )}
 
           {sec === "cap" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Rentas de capital (Cédula General)</CardTitle>
                 <CardHint>
-                  Art. 335 del Estatuto Tributario: comprende intereses bancarios, rendimientos financieros, dividendos en fondos de inversión, arrendamientos de bienes muebles e inmuebles, regalías y explotación de activos intangibles.
+                  Ingresos que produce tu dinero o tus bienes sin que sean salario ni ventas de un negocio: intereses de bancos y CDTs, arriendos, rendimientos de cesantías, fondos de inversión y regalías (Art. 335 E.T.).
                 </CardHint>
               </div>
+
+              <SectionGuide
+                title="Guía práctica · Qué es una Renta de Capital"
+                summary="Todo lo que ganaste por tener dinero ahorrado o invertido, o por alquilar bienes a tu nombre. Si solo tuviste salario y unos pocos pesos de intereses en tu cuenta de ahorros, esos intereses van aquí (no en Trabajo)."
+                includes={[
+                  "Intereses pagados por cuentas de ahorro, cuentas remuneradas (Nu, Lulo, Pibank, Ualá, Bancolombia, Davivienda) y CDTs.",
+                  "Rendimientos generados durante el año dentro de tu fondo de cesantías (aparecen en el certificado anual del fondo).",
+                  "Arriendos cobrados por alquilar un apartamento, casa, habitación, local comercial, parqueadero, bodega o vehículo.",
+                  "Rendimientos de fondos de inversión colectiva (FIC), fiducias y regalías por derechos de autor, marcas o patentes.",
+                ]}
+                excludes={[
+                  "NO pongas aquí salarios, primas ni bonos de empleo → van en la pestaña Trabajo.",
+                  "NO pongas aquí el saldo que tenías guardado en el banco o CDT a 31/12 → eso va en Patrimonio; aquí solo pones los INTERESES ganados en el año.",
+                  "NO pongas dividendos de acciones de empresas → van en la pestaña Dividendos.",
+                  "NO pongas la venta de un inmueble o carro → va en No laborales (< 2 años) o Ganancia ocasional (≥ 2 años).",
+                ]}
+                whereToFind="Certificados tributarios anuales de tus bancos y fondo de cesantías (renglón 'Intereses o rendimientos pagados'), certificados de inmobiliaria y Reporte de Exógena DIAN (Formatos 1007, 1014 y 5063)."
+              />
 
               {/* 1. Ingresos Brutos */}
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">1. Ingresos Brutos de Capital · Casilla 58</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Intereses y rendimientos en cuentas bancarias y CDTs"
+                    label="Intereses de cuentas de ahorro, cuentas remuneradas y CDTs"
                     casilla={58}
                     year={y}
                     value={d.capital.intereses}
                     onChange={(n) => patch((x) => (x.capital.intereses = n))}
-                    hint="Intereses de cuentas de ahorro, corrientes y CDTs en entidades financieras vigiladas. Aplica el beneficio de componente inflacionario (Art. 38 E.T.)."
-                    source="Certificados tributarios bancarios (ej. Nu, Bancolombia) / Formato 1007"
+                    hint="Intereses ganados en entidades financieras vigiladas en Colombia (Nu, Lulo, Bancolombia, Davivienda, etc.). Abajo podrás descontar la parte de inflación no gravada (Art. 38 E.T.)."
+                    source="Certificados tributarios bancarios anuales / Formato 1007"
                   />
                   <MoneyField
-                    label="Rendimientos causados en el fondo de cesantías"
+                    label="Rendimientos generados por tu fondo de cesantías"
                     casilla={58}
                     year={y}
                     value={d.capital.rendimientosCesantias || 0}
                     onChange={(n) => patch((x) => (x.capital.rendimientosCesantias = n))}
-                    hint="Rendimientos generados por el portafolio en fondos de cesantías. Son renta gravada en capital sin descuento de inflación (Doctrina DIAN)."
-                    source="Certificado tributario del fondo de cesantías (ej. Colfondos) / Formato 5063"
+                    hint="Ganancia financiera que produjo el fondo sobre tu saldo de cesantías durante el año (NO son los intereses legales del 12 % que paga tu empleador en enero). Son 100 % gravados en capital."
+                    source="Certificado tributario anual del fondo de cesantías (Porvenir, Protección, Colfondos, FNA) / Formato 5063"
                   />
                   <MoneyField
-                    label="Ingresos por arrendamientos de bienes muebles e inmuebles"
+                    label="Arriendos recibidos (inmuebles, locales, parqueaderos o vehículos)"
+                    casilla={58}
                     year={y}
                     value={d.capital.arrendamientos}
                     onChange={(n) => patch((x) => (x.capital.arrendamientos = n))}
-                    hint="Cánones de arrendamiento de apartamentos, locales, bodegas, oficinas, maquinaria, vehículos o predios rurales."
-                    source="Contratos de arrendamiento / Formato 1007"
+                    hint="Total de cánones de arrendamiento que cobraste en el año por apartamentos, casas, locales, oficinas, habitaciones, fincas o maquinaria."
+                    source="Certificado de inmobiliaria / Contratos de arrendamiento / Formato 1007"
                   />
                   <MoneyField
-                    label="Ingresos por regalías y derechos de explotación"
+                    label="Regalías y derechos de explotación"
+                    casilla={58}
                     year={y}
                     value={d.capital.regalias}
                     onChange={(n) => patch((x) => (x.capital.regalias = n))}
-                    hint="Pagos por propiedad intelectual, marcas registradas, patentes o derechos de explotación económica."
+                    hint="Pagos recibidos por propiedad intelectual, libros, música, marcas registradas o patentes."
                     source="Certificados de retención / Contratos de cesión de derechos"
                   />
                   <MoneyField
-                    label="Otros rendimientos financieros y fiducias mercantiles"
+                    label="Otros rendimientos financieros, fondos de inversión (FIC) y fiducias"
+                    casilla={58}
                     year={y}
                     value={d.capital.rendimientosFinancieros}
                     onChange={(n) => patch((x) => (x.capital.rendimientosFinancieros = n))}
-                    hint="Utilidades en carteras colectivas, fondos de inversión inmobiliaria y patrimonios autónomos."
+                    hint="Utilidades ganadas en Fiducuenta, Tyba, Trii (fondos de renta fija), carteras colectivas y patrimonios autónomos."
                     source="Certificados fiduciarios / Formato 1014"
                   />
                   <MoneyField
-                    label="Explotación de bienes intangibles"
+                    label="Explotación de bienes intangibles (software, franquicias)"
+                    casilla={58}
                     year={y}
                     value={d.capital.explotacionIntangibles}
                     onChange={(n) => patch((x) => (x.capital.explotacionIntangibles = n))}
-                    hint="Licenciamiento de software, franquicias y derechos comerciales."
+                    hint="Ingresos por licenciamiento de software, franquicias o derechos comerciales propios."
                   />
                   <MoneyField
-                    label="Rentas de capital obtenidas en el exterior"
+                    label="Intereses o arriendos recibidos en el exterior"
+                    casilla={58}
                     year={y}
                     value={d.capital.ingresosExterior}
                     onChange={(n) => patch((x) => (x.capital.ingresosExterior = n))}
-                    hint="Intereses, rendimientos o alquileres percibidos fuera de Colombia (Renta de fuente extranjera)."
+                    hint="Intereses bancarios o arriendos cobrados fuera de Colombia convertidos a pesos (renta mundial)."
                     source="Extractos bancarios del exterior / Cuentas internacionales"
                   />
                 </div>
@@ -1538,68 +1676,68 @@ function DeclaracionPage() {
 
               {/* 2. Ingresos no gravados de capital */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Ingresos No Gravados y Beneficios Tributarios · Casilla 59</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Ingresos No Gravados (Componente Inflacionario y PILA) · Casilla 59</h3>
 
                 {(() => {
                   const ciInfo = getComponenteInflacionario(y);
                   const baseBancaria = d.capital.intereses || 0;
                   const suggestedAmount = Math.round(baseBancaria * ciInfo.rate);
                   return (
-                    <div className="rounded-xl border border-line bg-mist/60 p-4 text-xs space-y-3 text-ink/80">
+                    <div className="rounded-xl border border-line bg-mist/60 p-3.5 sm:p-4 text-xs space-y-3 text-ink/80 min-w-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 font-medium text-ink">
-                          <Sparkles className="size-4 text-forest" />
-                          <span>Beneficio legal por inflación en rendimientos financieros (Arts. 38 y 40-1 E.T.):</span>
+                        <div className="flex items-center gap-2 font-medium text-ink min-w-[160px] flex-1">
+                          <Sparkles className="size-4 text-forest shrink-0" />
+                          <span className="break-words">Beneficio legal por inflación en intereses bancarios (Arts. 38 y 40-1 E.T.):</span>
                         </div>
-                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-forest-mist text-forest border border-forest/30">
+                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-forest-mist text-forest border border-forest/30 whitespace-nowrap shrink-0">
                           {ciInfo.percentage}% · {ciInfo.decree}
                         </span>
                       </div>
 
                       <p className="text-muted leading-relaxed">
-                        Para personas naturales no obligadas a llevar contabilidad, la porción de los intereses bancarios que compensa la inflación del año es un <strong>ingreso no gravado</strong> y se resta directamente en la <strong>Casilla 59</strong> para tributar únicamente sobre la ganancia real y no sobre la desvalorización monetaria.
+                        Si no estás obligado a llevar contabilidad, una parte de los intereses que te pagó el banco solo compensa la inflación del año y <strong>no paga impuesto</strong>: se resta directamente en la <strong>Casilla 59</strong>.
                       </p>
 
                       {baseBancaria > 0 && (
-                        <div className="rounded-lg bg-surface border border-line p-3.5 space-y-3 shadow-2xs">
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                            <div className="space-y-0.5">
+                        <div className="rounded-lg bg-surface border border-line p-3 space-y-3 shadow-2xs min-w-0">
+                          <div className="grid grid-cols-[repeat(auto-fit,minmax(145px,1fr))] gap-3 text-xs">
+                            <div className="space-y-0.5 min-w-0">
                               <span className="text-muted block text-[11px]">Base bancaria con beneficio (Art. 38):</span>
                               <span className="font-mono font-bold text-ink text-sm">{formatCOP(baseBancaria)}</span>
                               {(d.capital.rendimientosCesantias || 0) > 0 && (
                                 <span className="text-[10px] text-muted block">
-                                  + {formatCOP(d.capital.rendimientosCesantias || 0)} de cesantías (100% gravado)
+                                  + {formatCOP(d.capital.rendimientosCesantias || 0)} de cesantías (100 % gravado)
                                 </span>
                               )}
                             </div>
-                            <div className="space-y-0.5">
+                            <div className="space-y-0.5 min-w-0">
                               <span className="text-muted block text-[11px]">Porcentaje legal (Año {y}):</span>
                               <span className="font-mono font-bold text-forest text-sm">{ciInfo.percentage}%</span>
                               <span className="text-[10px] text-muted block truncate" title={ciInfo.decree}>
                                 {ciInfo.decree}
                               </span>
                             </div>
-                            <div className="space-y-0.5">
+                            <div className="space-y-0.5 min-w-0">
                               <span className="text-muted block text-[11px]">Monto no gravado a restar (c.59):</span>
-                              <span className="font-mono font-bold text-emerald-700 text-sm">{formatCOP(suggestedAmount)}</span>
+                              <span className="font-mono font-bold text-forest text-sm">{formatCOP(suggestedAmount)}</span>
                               <span className="text-[10px] text-muted block">
-                                Renta líquida gravable: {formatCOP((baseBancaria + (d.capital.rendimientosCesantias || 0)) - suggestedAmount)}
+                                Gravable estimado: {formatCOP((baseBancaria + (d.capital.rendimientosCesantias || 0)) - suggestedAmount)}
                               </span>
                             </div>
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-line/60">
-                            <span className="text-[11px] text-muted">
+                            <span className="text-[11px] text-muted min-w-0 flex-1 break-words">
                               {d.capital.componenteInflacionario > 0
                                 ? `Valor actual aplicado en Casilla 59: ${formatCOP(d.capital.componenteInflacionario)}`
                                 : "Aún no has restado el beneficio de inflación en la Casilla 59."}
                             </span>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                className="h-7 text-xs border-forest text-forest hover:bg-forest hover:text-white font-medium"
+                                className="h-auto min-h-8 py-1.5 px-2.5 text-xs border-forest text-forest hover:bg-forest hover:text-primary-fg font-medium whitespace-normal text-left leading-snug"
                                 onClick={() => patch((x) => (x.capital.componenteInflacionario = suggestedAmount))}
                               >
                                 Aplicar beneficio oficial ({ciInfo.percentage}%: {formatCOP(suggestedAmount)})
@@ -1608,7 +1746,7 @@ function DeclaracionPage() {
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 text-xs text-muted hover:text-ink border border-line bg-mist/30"
+                                className="h-auto min-h-8 py-1.5 px-2.5 text-xs text-muted hover:text-ink border border-line bg-mist/30 whitespace-normal"
                                 onClick={() => {
                                   const custom = window.prompt("Ingrese el porcentaje de inflación no gravado a aplicar (%):", String(ciInfo.percentage));
                                   if (custom !== null) {
@@ -1631,59 +1769,62 @@ function DeclaracionPage() {
 
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Monto no gravado por componente inflacionario (Casilla 59)"
+                    label="Componente inflacionario no gravado de intereses (Casilla 59)"
                     casilla={59}
                     year={y}
                     value={d.capital.componenteInflacionario}
                     onChange={(n) => patch((x) => (x.capital.componenteInflacionario = n))}
-                    hint="Valor en pesos de los rendimientos financieros bancarios que no constituye renta ni ganancia ocasional (Arts. 38 y 40-1 E.T.)."
+                    hint="Parte de tus intereses bancarios que no paga impuesto por inflación (Arts. 38 y 40-1 E.T.). Puedes aplicarlo con el botón verde de arriba."
                     source="Decreto reglamentario anual / Certificados tributarios bancarios"
                   />
                   <MoneyField
-                    label="Aportes obligatorios a pensión del rentista de capital"
+                    label="Aportes obligatorios a pensión como rentista de capital (PILA)"
+                    casilla={59}
                     year={y}
                     value={d.capital.aportesPension}
                     onChange={(n) => patch((x) => (x.capital.aportesPension = n))}
-                    hint="Seguridad social en pensiones pagada por el rentista de capital sobre su IBC a través de la PILA (Art. 55 E.T.)."
+                    hint="Solo si pagaste planilla PILA como rentista de capital sobre tus arriendos o rendimientos (Art. 55 E.T.). Si eres empleado y ya pusiste tu pensión en Trabajo, déjalo en $ 0."
                     source="Art. 55 E.T. / Planilla PILA"
                   />
                   <MoneyField
                     label="Cotización voluntaria a pensión obligatoria (RAIS)"
+                    casilla={59}
                     year={y}
                     value={d.capital.aportesRais}
                     onChange={(n) => patch((x) => (x.capital.aportesRais = n))}
-                    hint="Aportes voluntarios del rentista de capital al régimen de ahorro individual (Art. 135 Ley 100/1993)."
+                    hint="Aportes voluntarios adicionales a pensión obligatoria en fondo privado (Art. 135 Ley 100/1993). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
                     label="Otros ingresos no constitutivos de renta de capital"
+                    casilla={59}
                     year={y}
                     value={d.capital.incrngo}
                     onChange={(n) => patch((x) => (x.capital.incrngo = n))}
-                    hint="Otros conceptos no constitutivos de renta aplicables a capital."
+                    hint="Otros conceptos calificados por ley como no gravados en rentas de capital. Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 3. Costos y Gastos Procedentes */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">3. Costos y Gastos Procedentes · Casilla 60</h3>
+                <h3 className="font-display text-base font-semibold text-ink">3. Costos, Gastos de Arriendos y ECE · Casillas 60 y 62</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Costos y gastos procedentes de capital (Casilla 60)"
+                    label="Costos y gastos de inmuebles arrendados u otros ingresos de capital (Casilla 60)"
                     casilla={60}
                     year={y}
                     value={d.capital.costos}
                     onChange={(n) => patch((x) => (x.capital.costos = n))}
-                    hint="Gastos de reparación, mantenimiento, administración inmobiliaria, impuesto predial y servicios de inmuebles arrendados (Art. 107 E.T.)."
-                    source="Facturas electrónicas / Cuentas de cobro de administración / Recibos prediales"
+                    hint="Gastos reales y demostrables del bien que produces en arriendo: impuesto predial pagado, administración que pagas tú, comisión de inmobiliaria y reparaciones con factura electrónica (Art. 107 E.T.)."
+                    source="Facturas electrónicas / Recibos prediales / Certificados de inmobiliaria"
                   />
                   <MoneyField
-                    label="Rentas pasivas ECE - Sociedades controladas del exterior (Casilla 62)"
+                    label="Rentas pasivas ECE - Empresas controladas en el exterior (Casilla 62)"
                     casilla={62}
                     year={y}
                     value={d.capital.ecePasiva}
                     onChange={(n) => patch((x) => (x.capital.ecePasiva = n))}
-                    hint="Rentas pasivas atribuidas de Entidades Controladas del Exterior (Régimen ECE - Arts. 882 a 893 E.T.)."
+                    hint="Solo aplica si tienes ≥ 10 % de una sociedad en el exterior sin actividad económica activa allá (Arts. 882–893 E.T.). La gran mayoría de declarantes deja esto en $ 0."
                     source="Estados financieros de sociedades en el exterior"
                   />
                 </div>
@@ -1691,115 +1832,121 @@ function DeclaracionPage() {
 
               {/* 4. Rentas Exentas */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">4. Rentas Exentas de Capital · Casillas 64 a 66</h3>
+                <h3 className="font-display text-base font-semibold text-ink">4. Rentas Exentas de Capital · Casillas 63 a 65</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Aportes voluntarios a fondos de pensiones (FVP) y cuentas AFC / AVC (Casilla 64)"
-                    casilla={64}
+                    label="Ahorro voluntario en fondos FVP y cuentas AFC / AVC (Casilla 63)"
+                    casilla={63}
                     year={y}
                     value={d.capital.aportesAfc}
                     onChange={(n) => patch((x) => (x.capital.aportesAfc = n))}
-                    hint="Aportes voluntarios a pensiones y cuentas de ahorro para el fomento de la construcción (Arts. 126-1 y 126-4 E.T.)."
+                    hint="Aportes voluntarios a pensiones (FVP) o cuentas AFC/AVC imputables a rentas de capital (Arts. 126-1 y 126-4 E.T.). No dupliques lo que ya pusiste en Trabajo."
                     source="Certificados tributarios bancarios / FVP"
                   />
                   <MoneyField
-                    label="Rentas exentas por Convenios CAN (Decisión 578)"
+                    label="Rentas de capital exentas por Convenios CAN (Decisión 578)"
+                    casilla={64}
                     year={y}
                     value={d.capital.rentasCan}
                     onChange={(n) => patch((x) => (x.capital.rentasCan = n))}
-                    hint="Rentas de capital obtenidas en Ecuador, Perú o Bolivia exentas de tributación en Colombia."
+                    hint="Intereses o arriendos obtenidos en Ecuador, Perú o Bolivia (exentos fuera del tope del 40 %)."
                     source="Certificado tributario del país miembro CAN"
                   />
                   <MoneyField
-                    label="Otras rentas exentas de capital (Casilla 66)"
-                    casilla={66}
+                    label="Otras rentas exentas de capital (Casilla 64)"
+                    casilla={64}
                     year={y}
                     value={d.capital.otrasExentas}
                     onChange={(n) => patch((x) => (x.capital.otrasExentas = n))}
-                    hint="Otras exenciones expresamente contempladas en la ley para rentas de capital."
+                    hint="Otras exenciones legales específicas para rentas de capital. Si no tienes, déjalo en $ 0."
                   />
                 </div>
               </div>
 
               {/* 5. Deducciones Imputables */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">5. Deducciones Imputables de Capital · Casillas 67 a 70</h3>
+                <h3 className="font-display text-base font-semibold text-ink">5. Deducciones Imputables de Capital · Casillas 66 a 68</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Intereses de crédito hipotecario o leasing de vivienda (Casilla 67)"
-                    casilla={67}
+                    label="Intereses de crédito hipotecario o leasing de vivienda (Casilla 66)"
+                    casilla={66}
                     year={y}
                     value={d.capital.interesesVivienda}
                     onChange={(n) => patch((x) => (x.capital.interesesVivienda = n))}
-                    hint="Intereses de crédito de vivienda del contribuyente (Art. 119 E.T. - Límite anual 1.200 UVT)."
+                    hint="Intereses de vivienda propia (límite global 1.200 UVT entre todas las cédulas, Art. 119 E.T.). Si ya los pusiste en Trabajo, no los repitas aquí."
                     source="Certificado bancario de crédito de vivienda"
                   />
                   <MoneyField
-                    label="Gravamen a los Movimientos Financieros - 4x1000 (Deducción 50%)"
+                    label="4x1000 pagado en el año (GMF · la app deduce el 50 %)"
+                    casilla={67}
                     year={y}
                     value={d.capital.gmf}
                     onChange={(n) => patch((x) => (x.capital.gmf = n))}
-                    hint="Deducción del 50 % del 4x1000 cobrado en cuentas corrientes y de ahorros de capital (Art. 115 E.T.)."
-                    source="Art. 115 E.T. / Certificados bancarios anuales de GMF"
+                    hint="Escribe el 100 % del 4x1000 certificado por tus bancos; el sistema aplica el 50 % deducible (Art. 115 E.T.). No dupliques lo que ya pusiste en Trabajo."
+                    source="Certificados bancarios anuales de GMF"
                   />
                   <MoneyField
-                    label="Intereses en créditos educativos ICETEX (Casilla 68)"
-                    casilla={68}
+                    label="Intereses en créditos educativos ICETEX (Casilla 67)"
+                    casilla={67}
                     year={y}
                     value={d.capital.icetex}
                     onChange={(n) => patch((x) => (x.capital.icetex = n))}
-                    hint="Intereses pagados al ICETEX para educación del contribuyente (Art. 119 E.T. - Tope 100 UVT)."
+                    hint="Intereses pagados al ICETEX (tope global 100 UVT, Art. 119 E.T.). No dupliques si ya está en Trabajo."
                     source="Certificado anual ICETEX"
                   />
                   <MoneyField
-                    label="Aportes a cesantías del independiente (Casilla 69)"
-                    casilla={69}
+                    label="Aportes voluntarios a cesantías del independiente (Casilla 67)"
+                    casilla={67}
                     year={y}
                     value={d.capital.aportesCesantiasIndependiente}
                     onChange={(n) => patch((x) => (x.capital.aportesCesantiasIndependiente = n))}
-                    hint="Ahorro en fondos de cesantías para independientes (Art. 126-1 E.T. - Límite 2.500 UVT y 1/12 del ingreso)."
+                    hint="Ahorro voluntario en fondo de cesantías para independientes (límite 2.500 UVT y 1/12 del ingreso gravable, Art. 126-1 E.T.)."
                     source="Certificado del fondo de cesantías"
                   />
                   <MoneyField
-                    label="Deducción especial FNCE / Movilidad eléctrica"
+                    label="Inversiones en energías limpias (FNCE) y movilidad eléctrica"
+                    casilla={67}
                     year={y}
                     value={d.capital.fnceAnual}
                     onChange={(n) => patch((x) => (x.capital.fnceAnual = n))}
-                    hint="Inversiones en energías limpias y movilidad sostenible (Ley 1715 de 2014)."
+                    hint="Inversiones en energías renovables con certificado UPME (Ley 1715/2014). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Otras deducciones imputables de capital (Casilla 70)"
-                    casilla={70}
+                    label="Otras deducciones imputables de capital (Casilla 67)"
+                    casilla={67}
                     year={y}
                     value={d.capital.otrasDeducciones}
                     onChange={(n) => patch((x) => (x.capital.otrasDeducciones = n))}
-                    hint="Otras deducciones fiscales legalmente imputables a las rentas de capital."
+                    hint="Otras deducciones expresamente autorizadas para rentas de capital. Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 6. Compensaciones */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">6. Compensación de Pérdidas de Capital · Casilla 72</h3>
+                <h3 className="font-display text-base font-semibold text-ink">6. Compensación de Pérdidas Fiscales de Capital · Casilla 72</h3>
+                <ConceptNote title="¿Cuándo se llena la Casilla 72?">
+                  Solo si en un año anterior tus gastos de rentas de capital (por ejemplo, gastos de un inmueble arrendado) fueron <strong>mayores que tus ingresos de capital</strong> y dejaste declarada una pérdida fiscal (Casilla 71 de ese año). <strong>Si solo tienes intereses de banco/CDT o nunca declaraste pérdidas, déjalo en $ 0.</strong>
+                </ConceptNote>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Compensación de pérdidas fiscales de capital (Casilla 72)"
+                    label="Pérdidas fiscales de capital de años anteriores a compensar (Casilla 72)"
                     casilla={72}
                     year={y}
                     value={d.capital.compensacionPerdidas}
                     onChange={(n) => patch((x) => (x.capital.compensacionPerdidas = n))}
-                    hint="Pérdidas fiscales arrastradas de años gravables anteriores en la subcédula de capital (Art. 147 E.T.)."
-                    source="Declaraciones de renta de períodos anteriores"
+                    hint="Pérdidas fiscales declaradas en años anteriores dentro de la subcédula de capital (Art. 147 E.T.). Si no tienes pérdidas previas declaradas, déjalo en $ 0."
+                    source="Casilla 71 de tus Formularios 210 de períodos anteriores"
                   />
                   <div className="col-span-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="w-full justify-start text-xs text-forest"
+                      className="w-full h-auto min-h-9 py-2 justify-start text-xs text-forest whitespace-normal text-left leading-snug"
                       onClick={() => openCompensaciones("capital")}
                     >
-                      <History className="mr-1.5 size-3.5" />
+                      <History className="size-3.5 shrink-0" />
                       Gestionar historial y reajuste de pérdidas de capital (Art. 147 E.T.)
                     </Button>
                   </div>
@@ -1809,69 +1956,93 @@ function DeclaracionPage() {
           )}
 
           {sec === "nl" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Rentas no laborales (Cédula General)</CardTitle>
                 <CardHint>
-                  Art. 335 del Estatuto Tributario: comprende ingresos por actividades comerciales, industriales, agrícolas, de servicios empresariales, transporte, hotelería, notarías, curadurías y venta de activos fijos poseídos por menos de 2 años.
+                  Ingresos de negocios propios, comercio, ventas de mercancía, transporte, agricultura o la venta de bienes que tuviste por menos de 2 años (Art. 335 E.T.).
                 </CardHint>
               </div>
+
+              <SectionGuide
+                title="Guía práctica · Qué es una Renta No Laboral"
+                summary="Esta pestaña es para quienes tienen un negocio o actividad comercial por cuenta propia, o vendieron un bien (carro, moto, apartamento) que compraron hace MENOS de 2 años."
+                includes={[
+                  "Ventas de tienda, comercio electrónico, restaurante, peluquería, taller, consultorio con venta de insumos, cultivo o ganadería.",
+                  "Servicios de transporte independiente (carga, taxi, aplicaciones de movilidad/domicilios) donde asumes costos propios (gasolina, mantenimiento, repuestos).",
+                  "Venta de un carro, moto, apartamento o lote que estuvo a tu nombre MENOS de 2 años antes de venderlo (en Casilla 77 restas lo que te costó).",
+                  "Ingresos de notarías, curadurías urbanas y demás ingresos ordinarios que no encajan en salario, honorarios ni capital.",
+                ]}
+                excludes={[
+                  "NO pongas salarios ni prestaciones de tu empleo → van en Trabajo.",
+                  "NO pongas honorarios profesionales (consultoría, asesoría) → van en Honorarios o Trabajo.",
+                  "NO pongas la venta de una casa o carro que tuviste 2 AÑOS O MÁS → eso va en la pestaña Ganancia ocasional (tarifa del 15 %).",
+                  "NO pongas intereses bancarios ni arriendos → van en Capital.",
+                ]}
+                whereToFind="Facturas electrónicas emitidas, reportes de ventas/datáfono, libro fiscal del negocio, facturas de proveedores (para costos) y Reporte de Exógena DIAN (Formato 1007)."
+              />
 
               {/* 1. Ingresos Brutos */}
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">1. Ingresos Brutos No Laborales · Casilla 74</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Ingresos brutos por comercio, servicios y actividades no laborales (Casilla 74)"
+                    label="Ventas de comercio, negocio propio y actividades no laborales (Casilla 74)"
                     casilla={74}
                     year={y}
                     value={d.noLaborales.ingresos}
                     onChange={(n) => patch((x) => (x.noLaborales.ingresos = n))}
-                    hint="Ventas comerciales de bienes, manufactura, servicios empresariales, comisiones mercantiles y actividades no clasificadas en otra cédula."
-                    source="Libro fiscal / Facturación electrónica emitida / Formato 1007"
+                    hint="Total de ventas brutas del año (antes de restar compras de mercancía o gastos) de tu negocio, tienda, comercio digital, transporte, agro o servicios empresariales."
+                    source="Facturación electrónica emitida / Reporte de ventas / Formato 1007"
                   />
                   <MoneyField
-                    label="Venta de activos fijos poseídos por menos de 2 años"
+                    label="Venta de bienes (carro, casa, equipo) poseídos MENOS de 2 años"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.ventas}
                     onChange={(n) => patch((x) => (x.noLaborales.ventas = n))}
-                    hint="Ingreso bruto por enajenación de vehículos, maquinaria o inmuebles poseídos por menos de 2 años (Renta ordinaria - Art. 335 E.T.)."
-                    source="Contrato de compraventa / Facturas"
+                    hint="Precio por el que vendiste un vehículo, inmueble o equipo que compraste hace MENOS de 2 años (el costo por el que lo compraste lo restas abajo en Casilla 77)."
+                    source="Escritura de venta / Contrato de compraventa / Traspaso"
                   />
                   <MoneyField
-                    label="Ingresos por recompensas estatales y distritales"
+                    label="Ingresos por recompensas estatales o distritales"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.recompensas}
                     onChange={(n) => patch((x) => (x.noLaborales.recompensas = n))}
-                    hint="Recompensas dinerarias otorgadas por autoridades públicas."
+                    hint="Recompensas en dinero otorgadas por autoridades públicas. Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Ingresos de notarías por servicios notariales (Art. 335 E.T.)"
+                    label="Ingresos de notarías (solo para notarios)"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.notarios}
                     onChange={(n) => patch((x) => (x.noLaborales.notarios = n))}
-                    hint="Ingresos de notarios por derechos y derechos notariales (Art. 335 E.T.)."
+                    hint="Solo aplica si eres notario público (Art. 335 E.T.). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Ingresos de curadurías urbanas"
+                    label="Ingresos de curadurías urbanas (solo para curadores)"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.curadores}
                     onChange={(n) => patch((x) => (x.noLaborales.curadores = n))}
-                    hint="Ingresos por expensas en el trámite de licencias de construcción y urbanismo."
+                    hint="Solo aplica para curadores urbanos por expensas de licencias. Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Donaciones recibidas para campañas políticas (Ley 130 de 1994)"
+                    label="Donaciones recibidas para campañas políticas"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.donacionesCampanas}
                     onChange={(n) => patch((x) => (x.noLaborales.donacionesCampanas = n))}
-                    hint="Financiación privada y donaciones para campañas políticas."
+                    hint="Solo si fuiste candidato político y recibiste aportes privados de campaña (Ley 130/1994). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
                     label="Otros ingresos ordinarios no laborales"
+                    casilla={74}
                     year={y}
                     value={d.noLaborales.demas}
                     onChange={(n) => patch((x) => (x.noLaborales.demas = n))}
-                    hint="Demás ingresos ordinarios que no califiquen en los conceptos anteriores."
+                    hint="Otros ingresos recibidos durante el año que no clasifiquen en trabajo, honorarios, capital, pensiones, dividendos ni ganancia ocasional."
                   />
                 </div>
               </div>
@@ -1881,12 +2052,12 @@ function DeclaracionPage() {
                 <h3 className="font-display text-base font-semibold text-ink">2. Devoluciones, Rebajas y Descuentos en Ventas · Casilla 75</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Devoluciones, rebajas y descuentos en ventas (Casilla 75)"
+                    label="Devoluciones y notas crédito en ventas (Casilla 75)"
                     casilla={75}
                     year={y}
                     value={d.noLaborales.devoluciones}
                     onChange={(n) => patch((x) => (x.noLaborales.devoluciones = n))}
-                    hint="Valores devueltos o rebajados a clientes debidamente soportados en notas crédito (Art. 26 E.T.)."
+                    hint="Ventas anuladas, mercancía devuelta por clientes o descuentos respaldados con notas crédito electrónicas (Art. 26 E.T.)."
                     source="Notas crédito electrónicas / Registros de facturación"
                   />
                 </div>
@@ -1894,62 +2065,66 @@ function DeclaracionPage() {
 
               {/* 3. Ingresos No Constitutivos de Renta */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">3. Ingresos No Constitutivos de Renta (Conceptos No Gravados) · Casilla 76</h3>
+                <h3 className="font-display text-base font-semibold text-ink">3. Seguridad Social y Conceptos No Gravados · Casilla 76</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Apoyos económicos educativos no gravados (Art. 46 E.T.)"
+                    label="Becas o apoyos económicos educativos no gravados (Art. 46 E.T.)"
+                    casilla={76}
                     year={y}
                     value={d.noLaborales.apoyosEducativos}
                     onChange={(n) => patch((x) => (x.noLaborales.apoyosEducativos = n))}
-                    hint="Becas y subsidios para programas educativos otorgados por entidades públicas o privadas."
-                    source="Certificado de la entidad otorgante del apoyo educativo"
+                    hint="Becas o subsidios educativos no reembolsables otorgados por entidades públicas o privadas."
+                    source="Certificado de la entidad otorgante"
                   />
                   <MoneyField
-                    label="Indemnizaciones por seguro de daño emergente (Art. 45 E.T.)"
+                    label="Indemnizaciones de aseguradoras por daño emergente (Art. 45 E.T.)"
+                    casilla={76}
                     year={y}
                     value={d.noLaborales.indemnizacionesSeguroDano}
                     onChange={(n) => patch((x) => (x.noLaborales.indemnizacionesSeguroDano = n))}
-                    hint="Indemnizaciones recibidas de aseguradoras que cubren la reposición del daño emergente de bienes de la actividad comercial."
-                    source="Art. 45 E.T. / Liquidación de siniestro de la aseguradora"
+                    hint="Pago recibido de una aseguradora por robo, choque o pérdida de un bien (si se reinvierte en reponer el bien, no es renta gravada)."
+                    source="Liquidación de siniestro de la aseguradora"
                   />
                   <MoneyField
-                    label="Aportes obligatorios a pensión y salud no laborales"
+                    label="Aportes obligatorios a pensión y salud pagados en PILA"
+                    casilla={76}
                     year={y}
                     value={d.noLaborales.aportesPension}
                     onChange={(n) => patch((x) => (x.noLaborales.aportesPension = n))}
-                    hint="Seguridad social pagada por el comerciante o independiente sobre el IBC de sus actividades no laborales (Arts. 55 y 56 E.T.)."
-                    source="Planilla Integrada de Liquidación de Aportes (PILA)"
+                    hint="Aportes a pensión y salud pagados por ti en PILA como comerciante o trabajador por cuenta propia (Arts. 55 y 56 E.T.)."
+                    source="Resumen anual de Planilla PILA"
                   />
                   <MoneyField
                     label="Cotización voluntaria a pensión obligatoria (RAIS)"
+                    casilla={76}
                     year={y}
                     value={d.noLaborales.aportesRais}
                     onChange={(n) => patch((x) => (x.noLaborales.aportesRais = n))}
-                    hint="Aportes voluntarios del afiliado al régimen de ahorro individual (Art. 135 Ley 100/1993)."
+                    hint="Aportes voluntarios adicionales a tu pensión obligatoria en fondo privado (Art. 135 Ley 100/1993). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Otros conceptos no constitutivos de renta (Casilla 76)"
+                    label="Otros ingresos no constitutivos de renta (Casilla 76)"
                     casilla={76}
                     year={y}
                     value={d.noLaborales.incrngo}
                     onChange={(n) => patch((x) => (x.noLaborales.incrngo = n))}
-                    hint="Otros ingresos no gravados de la subcédula no laboral expresamente consagrados en la ley."
+                    hint="Otros conceptos calificados por ley como no gravados en actividades no laborales. Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 4. Costos y Deducciones Procedentes */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">4. Costos y Deducciones Procedentes · Casilla 77</h3>
+                <h3 className="font-display text-base font-semibold text-ink">4. Costos del Negocio y Rentas ECE · Casillas 77 y 79</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Costos y deducciones procedentes no laborales (Casilla 77)"
+                    label="Costos y gastos procedentes del negocio (Casilla 77)"
                     casilla={77}
                     year={y}
                     value={d.noLaborales.costos}
                     onChange={(n) => patch((x) => (x.noLaborales.costos = n))}
-                    hint="Costo de ventas de mercancías, materias primas, nómina operativa, arriendos y gastos del negocio soportados con factura electrónica (Art. 107 E.T.)."
-                    source="Facturas electrónicas recibidas / Documentos soporte en adquisiciones a no obligados"
+                    hint="Lo que te costó la mercancía vendida, materias primas, arriendo de local, empleados, servicios públicos del negocio, combustible o el precio de compra del carro/casa que vendiste con menos de 2 años. Debe tener factura electrónica o documento soporte (Art. 107 E.T.)."
+                    source="Facturas electrónicas de proveedores / Nómina electrónica / Documentos soporte"
                   />
                   <MoneyField
                     label="Rentas pasivas ECE - Sociedades en el exterior (Casilla 79)"
@@ -1957,131 +2132,129 @@ function DeclaracionPage() {
                     year={y}
                     value={d.noLaborales.ecePasiva}
                     onChange={(n) => patch((x) => (x.noLaborales.ecePasiva = n))}
-                    hint="Rentas pasivas imputadas de sociedades controladas en el exterior (Régimen ECE - Arts. 882 a 893 E.T.)."
+                    hint="Solo aplica si controlas (≥ 10 %) una empresa en el exterior con ingresos pasivos (Arts. 882–893 E.T.). La mayoría de declarantes deja esto en $ 0."
                     source="Estados financieros de sociedades en el exterior"
                   />
                 </div>
-                {c.casillas[140] ? (
-                  <p className="rounded-lg bg-warn-mist border border-warn/25 px-3 py-2 text-xs text-warn font-medium flex items-start gap-2">
-                    <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-                    <span>
-                      Casilla 140 marcada: Los costos y deducciones superan el 60 % de los ingresos brutos. Deben contar con soporte de factura electrónica y bancarización.
-                    </span>
-                  </p>
-                ) : null}
               </div>
 
               {/* 5. Rentas Exentas */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">5. Rentas Exentas No Laborales · Casillas 81 a 83</h3>
+                <h3 className="font-display text-base font-semibold text-ink">5. Rentas Exentas No Laborales · Casillas 80 a 82</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Aportes voluntarios a fondos de pensiones (FVP) y cuentas AFC / AVC (Casilla 81)"
-                    casilla={81}
+                    label="Ahorro voluntario en fondos FVP y cuentas AFC / AVC (Casilla 80)"
+                    casilla={80}
                     year={y}
                     value={d.noLaborales.aportesAfc}
                     onChange={(n) => patch((x) => (x.noLaborales.aportesAfc = n))}
-                    hint="Ahorro voluntario a pensiones (FVP) y cuentas AFC/AVC (Arts. 126-1 y 126-4 E.T. - Límite 30% del ingreso y 3.800 UVT)."
-                    source="Certificados tributarios de entidades financieras / FVP"
+                    hint="Ahorro voluntario a pensiones (FVP) o cuentas AFC/AVC (tope global 30 % y 3.800 UVT, Arts. 126-1 y 126-4 E.T.)."
+                    source="Certificados tributarios bancarios / FVP"
                   />
                   <MoneyField
-                    label="Rentas exentas por Convenios CAN (Decisión 578)"
+                    label="Rentas no laborales exentas por Convenios CAN (Decisión 578)"
+                    casilla={81}
                     year={y}
                     value={d.noLaborales.rentasCan}
                     onChange={(n) => patch((x) => (x.noLaborales.rentasCan = n))}
-                    hint="Utilidades comerciales obtenidas en países de la Comunidad Andina (Ecuador, Perú, Bolivia)."
+                    hint="Utilidades comerciales obtenidas en Ecuador, Perú o Bolivia (exentas fuera del límite del 40 %)."
                     source="Certificados tributarios de origen CAN"
                   />
                   <MoneyField
-                    label="Otras rentas exentas no laborales (Casilla 83)"
-                    casilla={83}
+                    label="Otras rentas exentas no laborales (Casilla 81)"
+                    casilla={81}
                     year={y}
                     value={d.noLaborales.otrasExentas}
                     onChange={(n) => patch((x) => (x.noLaborales.otrasExentas = n))}
-                    hint="Otras exenciones tributarias legalmente aplicables a las actividades no laborales."
+                    hint="Otras exenciones legales aplicables a actividades no laborales. Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 6. Deducciones Imputables */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">6. Deducciones Imputables No Laborales · Casillas 84 a 87</h3>
+                <h3 className="font-display text-base font-semibold text-ink">6. Deducciones Imputables No Laborales · Casillas 83 a 85</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Intereses de crédito hipotecario o leasing de vivienda (Casilla 84)"
-                    casilla={84}
+                    label="Intereses de crédito hipotecario o leasing de vivienda (Casilla 83)"
+                    casilla={83}
                     year={y}
                     value={d.noLaborales.interesesVivienda}
                     onChange={(n) => patch((x) => (x.noLaborales.interesesVivienda = n))}
-                    hint="Intereses de crédito de vivienda efectivamente pagados en el año (Art. 119 E.T. - Límite anual 1.200 UVT)."
+                    hint="Intereses de vivienda propia (tope global 1.200 UVT, Art. 119 E.T.). No repitas si ya los pusiste en Trabajo."
                     source="Certificado bancario de crédito de vivienda"
                   />
                   <MoneyField
-                    label="Gravamen a los Movimientos Financieros - 4x1000 (Deducción 50%)"
+                    label="4x1000 pagado en el año (GMF · la app deduce el 50 %)"
+                    casilla={84}
                     year={y}
                     value={d.noLaborales.gmf}
                     onChange={(n) => patch((x) => (x.noLaborales.gmf = n))}
-                    hint="Deducción del 50 % del 4x1000 certificado en cuentas bancarias del negocio (Art. 115 E.T.)."
-                    source="Art. 115 E.T. / Certificado bancario anual de GMF"
+                    hint="Escribe el 100 % del 4x1000 certificado por tus bancos; el sistema deduce el 50 % (Art. 115 E.T.)."
+                    source="Certificado bancario anual de GMF"
                   />
                   <MoneyField
-                    label="Intereses en créditos educativos ICETEX (Casilla 85)"
-                    casilla={85}
+                    label="Intereses en créditos educativos ICETEX (Casilla 84)"
+                    casilla={84}
                     year={y}
                     value={d.noLaborales.icetex}
                     onChange={(n) => patch((x) => (x.noLaborales.icetex = n))}
-                    hint="Intereses pagados al ICETEX para estudios superiores del contribuyente (Art. 119 E.T. - Tope 100 UVT)."
+                    hint="Intereses pagados al ICETEX (tope global 100 UVT, Art. 119 E.T.)."
                     source="Certificado anual ICETEX"
                   />
                   <MoneyField
-                    label="Aportes a fondos de cesantías del independiente (Casilla 86)"
-                    casilla={86}
+                    label="Aportes voluntarios a cesantías del independiente (Casilla 84)"
+                    casilla={84}
                     year={y}
                     value={d.noLaborales.aportesCesantiasIndependiente}
                     onChange={(n) => patch((x) => (x.noLaborales.aportesCesantiasIndependiente = n))}
-                    hint="Ahorro en fondos de cesantías para independientes (Art. 126-1 E.T. - Límite 2.500 UVT y 1/12 del ingreso)."
+                    hint="Ahorro voluntario en fondo de cesantías (tope 2.500 UVT y 1/12 del ingreso gravable, Art. 126-1 E.T.)."
                     source="Certificado del fondo de cesantías"
                   />
                   <MoneyField
-                    label="Deducción anual FNCE / Movilidad eléctrica"
+                    label="Inversiones en energías limpias (FNCE) y movilidad eléctrica"
+                    casilla={84}
                     year={y}
                     value={d.noLaborales.fnceAnual}
                     onChange={(n) => patch((x) => (x.noLaborales.fnceAnual = n))}
-                    hint="Deducción del 50 % de la inversión en energías limpias y vehículos eléctricos (Ley 1715 de 2014)."
+                    hint="50 % de la inversión en energías renovables con certificado UPME (Ley 1715/2014). Si no aplica, déjalo en $ 0."
                   />
                   <MoneyField
-                    label="Otras deducciones imputables no laborales (Casilla 87)"
-                    casilla={87}
+                    label="Otras deducciones imputables no laborales (Casilla 84)"
+                    casilla={84}
                     year={y}
                     value={d.noLaborales.otrasDeducciones}
                     onChange={(n) => patch((x) => (x.noLaborales.otrasDeducciones = n))}
-                    hint="Otras deducciones autorizadas expresamente en el régimen tributario para la subcédula no laboral."
+                    hint="Otras deducciones autorizadas para la subcédula no laboral. Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 7. Compensaciones */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">7. Compensación de Pérdidas No Laborales · Casilla 89</h3>
+                <h3 className="font-display text-base font-semibold text-ink">7. Compensación de Pérdidas Fiscales No Laborales · Casilla 89</h3>
+                <ConceptNote title="¿Qué va en la Casilla 89?">
+                  Solo si en un año anterior tu negocio dio <strong>pérdida fiscal</strong> (tus costos y gastos fueron mayores que tus ventas y declaraste un valor en la Casilla 88 de ese año). Esa pérdida se puede restar de las ganancias de este año. <strong>Si nunca has tenido negocio con pérdida declarada, déjalo en $ 0.</strong>
+                </ConceptNote>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Compensación de pérdidas fiscales no laborales (Casilla 89)"
+                    label="Pérdidas fiscales no laborales de años anteriores a compensar (Casilla 89)"
                     casilla={89}
                     year={y}
                     value={d.noLaborales.compensacionPerdidas}
                     onChange={(n) => patch((x) => (x.noLaborales.compensacionPerdidas = n))}
-                    hint="Pérdidas fiscales arrastradas de años gravables anteriores en la subcédula no laboral (Art. 147 E.T.)."
-                    source="Declaraciones de renta de años anteriores"
+                    hint="Pérdidas fiscales declaradas en años anteriores dentro de la subcédula no laboral (Art. 147 E.T.). Déjalo en $ 0 si no tienes pérdidas previas."
+                    source="Casilla 88 de tus Formularios 210 de años anteriores"
                   />
                   <div className="col-span-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="w-full justify-start text-xs text-forest"
+                      className="w-full h-auto min-h-9 py-2 justify-start text-xs text-forest whitespace-normal text-left leading-snug"
                       onClick={() => openCompensaciones("noLaborales")}
                     >
-                      <History className="mr-1.5 size-3.5" />
+                      <History className="size-3.5 shrink-0" />
                       Gestionar historial y reajuste de pérdidas no laborales (Art. 147 E.T.)
                     </Button>
                   </div>
@@ -2091,33 +2264,47 @@ function DeclaracionPage() {
           )}
 
           {sec === "pen" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Cédula de pensiones</CardTitle>
                 <CardHint>
-                  Numeral 5 del Art. 206 del Estatuto Tributario: las pensiones de jubilación, invalidez, vejez, de sobrevivientes y sobre riesgos laborales están exentas hasta 1.000 UVT mensuales ({formatCOP(c.uvt * 1000)}/mes), previa detracción de los aportes obligatorios a salud y fondo de solidaridad.
+                  Exclusiva para personas que YA reciben mesada pensional (vejez, invalidez, sobrevivientes o riesgos laborales). Están exentas hasta 1.000 UVT mensuales ({formatCOP(c.uvt * 1000)}/mes, Art. 206 Num. 5 E.T.).
                 </CardHint>
               </div>
+
+              <SectionGuide
+                title="Guía práctica · Solo si ya estás pensionado"
+                summary="Esta pestaña es únicamente para quienes reciben mesadas pensionales cada mes. Si eres trabajador activo, no pongas nada aquí."
+                includes={[
+                  "Total de mesadas ordinarias y mesada adicional (13 o 14) recibidas durante el año de Colpensiones, fondos privados, aseguradoras o pensiones del exterior.",
+                  "Descuento obligatorio a salud (EPS) y fondo de solidaridad que te retienen directamente de la mesada pensional (Casilla 100).",
+                ]}
+                excludes={[
+                  "NO pongas aquí el 4 % de aporte a pensión que te descuentan en tu nómina de empleado → eso va en la pestaña Trabajo (Casilla 33).",
+                  "NO pongas retiros de ahorros voluntarios (FVP) ni devoluciones de saldos sin requisito de pensión.",
+                ]}
+                whereToFind="Certificado de Ingresos y Retenciones (Formato 220) emitido por Colpensiones, tu fondo privado o tu aseguradora, más tus desprendibles de mesada."
+              />
 
               {/* 1. Ingresos Brutos */}
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">1. Ingresos Brutos por Pensiones · Casilla 99</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Ingresos brutos por pensiones del país y del exterior (Casilla 99)"
+                    label="Total de mesadas pensionales recibidas en el año (Casilla 99)"
                     casilla={99}
                     year={y}
                     value={d.pensiones.ingresos}
                     onChange={(n) => patch((x) => (x.pensiones.ingresos = n))}
-                    hint="Total de mesadas pensionales ordinarias y extraordinarias recibidas de Colpensiones, fondos privados, aseguradoras o entidades del exterior."
-                    source="Formato 220 de pensionados / Certificado tributario del fondo de pensiones"
+                    hint="Suma bruta (antes de descuentos de salud) de todas las mesadas ordinarias y extraordinarias recibidas de Colpensiones, fondos privados o del exterior."
+                    source="Formato 220 de pensionados / Certificado anual del fondo de pensiones"
                   />
                 </div>
               </div>
 
               {/* 2. Ingresos No Constitutivos de Renta */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Ingresos No Constitutivos de Renta (Salud) · Casilla 100</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Descuentos Obligatorios de Salud (No Gravados) · Casilla 100</h3>
                 <div className={fieldGrid}>
                   <MoneyField
                     label="Aportes obligatorios a salud y fondo de solidaridad pensional (Casilla 100)"
@@ -2125,8 +2312,8 @@ function DeclaracionPage() {
                     year={y}
                     value={d.pensiones.incrngo}
                     onChange={(n) => patch((x) => (x.pensiones.incrngo = n))}
-                    hint="Descuentos obligatorios efectuados en la mesada pensional con destino a la EPS y al Fondo de Solidaridad Pensional (Art. 56 E.T.)."
-                    source="Formato 220 de pensionados (Casilla aportes a salud) / Desprendibles de pago"
+                    hint="Total que te descontaron de tus mesadas pensionales en el año para la EPS y el Fondo de Solidaridad Pensional (Art. 56 E.T.)."
+                    source="Formato 220 de pensionados (renglón aportes a salud) / Desprendibles de pago"
                   />
                 </div>
               </div>
@@ -2135,9 +2322,9 @@ function DeclaracionPage() {
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">3. Exención Pensional Legal (Art. 206 Num. 5 E.T.) · Casilla 102</h3>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">Meses de mesada pensional pagados en el año gravable</p>
-                    <span className="text-xs font-mono text-forest font-bold bg-forest-mist px-2.5 py-1 rounded-md border border-forest/20">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink min-w-0">Mesadas pensionales recibidas en el año</p>
+                    <span className="text-xs font-mono text-forest font-bold bg-forest-mist px-2.5 py-1 rounded-md border border-forest/20 whitespace-nowrap shrink-0">
                       {d.pensiones.meses} mesadas seleccionadas
                     </span>
                   </div>
@@ -2150,7 +2337,7 @@ function DeclaracionPage() {
                     className="w-full accent-(--color-forest) cursor-pointer"
                   />
                   <p className="text-xs text-muted leading-relaxed">
-                    Exención máxima legal calculada para {d.pensiones.meses} mesadas: <strong>{formatCOP((c.casillas[102] ?? 0))}</strong> ({d.pensiones.meses * 1000} UVT). Si la mesada mensual no supera 1.000 UVT ({formatCOP(c.uvt * 1000)}/mes), el 100 % de la pensión es exenta de renta.
+                    Exención máxima legal calculada para {d.pensiones.meses} mesadas: <strong>{formatCOP((c.casillas[102] ?? 0))}</strong> ({d.pensiones.meses * 1000} UVT). Si tu mesada mensual es menor a 1.000 UVT ({formatCOP(c.uvt * 1000)}/mes), pagas <strong>$ 0</strong> de impuesto sobre tu pensión.
                   </p>
                 </div>
               </div>
@@ -2158,34 +2345,48 @@ function DeclaracionPage() {
           )}
 
           {sec === "div" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Dividendos y participaciones</CardTitle>
                 <CardHint>
-                  Arts. 49, 242 y 245 del Estatuto Tributario: el tratamiento tributario depende del año en que se generaron las utilidades en la sociedad y de si corresponden a utilidades no gravadas (Num. 3 Art. 49) o gravadas en cabeza de la sociedad (Par. 2 Art. 49).
+                  Utilidades repartidas por ser socio o accionista de empresas colombianas o extranjeras (Arts. 49, 242 y 245 E.T.). Si no tienes acciones ni participaciones en empresas, deja esta pestaña en $ 0.
                 </CardHint>
               </div>
 
+              <SectionGuide
+                title="Guía práctica · Dividendos de acciones o empresas"
+                summary="Aplica solo si eres dueño de acciones (por ejemplo Ecopetrol, Bancolombia, Grupo Sura, acciones en EE. UU.) o socio de una SAS / Ltda. que repartió utilidades en el año."
+                includes={[
+                  "Dividendos recibidos de empresas colombianas (el certificado te dirá exactamente cuánto es 'No gravado / Art. 49 Num. 3' para Casilla 107 y cuánto es 'Gravado / Par. 2' para Casilla 108).",
+                  "Dividendos de acciones o ETFs extranjeros recibidos a través de brókers internacionales (Casilla 109).",
+                ]}
+                excludes={[
+                  "NO pongas aquí rendimientos de cuentas de ahorro, CDTs ni fondos de inversión colectiva de renta fija → van en Capital.",
+                  "NO pongas el valor total de tus acciones (eso va en Patrimonio → Acciones o aportes en empresas); aquí solo van los DIVIDENDOS pagados en el año.",
+                ]}
+                whereToFind="Certificado anual de dividendos emitido por la sociedad, Deceval o tu comisionista de bolsa (Trii, Bancolombia Valores, Davivienda Corredores, Interactive Brokers) y Exógena Formato 1010."
+              />
+
               {/* 1. Dividendos Históricos 2016 y Anteriores */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">1. Dividendos Históricos (Años 2016 y Anteriores) · Casillas 104 y 105</h3>
+                <h3 className="font-display text-base font-semibold text-ink">1. Dividendos de Utilidades 2016 y Anteriores · Casillas 104 y 105</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Dividendos año 2016 y anteriores gravados (Casilla 104)"
+                    label="Dividendos 2016 y anteriores gravados (Casilla 104)"
                     casilla={104}
                     year={y}
                     value={d.dividendos.div2016}
                     onChange={(n) => patch((x) => (x.dividendos.div2016 = n))}
-                    hint="Utilidades comerciales generadas antes de 2017 que no pagaron impuesto en la sociedad (Parágrafo 2 Art. 49 E.T.). Tributan a la tabla del Art. 241 E.T."
-                    source="Certificado tributario de dividendos y participaciones expedido por la sociedad"
+                    hint="Solo si el certificado indica expresamente que son utilidades generadas antes de 2017 que NO pagaron impuesto en la empresa (Par. 2 Art. 49 E.T.). Lo habitual es $ 0."
+                    source="Certificado tributario de dividendos expedido por la sociedad"
                   />
                   <MoneyField
-                    label="Dividendos año 2016 y anteriores no gravados (Casilla 105)"
+                    label="Dividendos 2016 y anteriores no gravados (Casilla 105)"
                     casilla={105}
                     year={y}
                     value={d.dividendos.incrngo2016}
                     onChange={(n) => patch((x) => (x.dividendos.incrngo2016 = n))}
-                    hint="Utilidades generadas hasta 2016 que tributaron plenamente en la sociedad (Num. 3 Art. 49 E.T.). Constituyen ingreso no constitutivo de renta ni ganancia ocasional."
+                    hint="Utilidades generadas hasta 2016 que ya pagaron impuesto en la sociedad (Num. 3 Art. 49 E.T.). No son gravados en tu declaración."
                     source="Certificado tributario de dividendos"
                   />
                 </div>
@@ -2193,24 +2394,24 @@ function DeclaracionPage() {
 
               {/* 2. Dividendos 2017 y Siguientes */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Dividendos Año 2017 y Siguientes · Casillas 107 y 108</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Dividendos Año 2017 y Siguientes (Más Comunes) · Casillas 107 y 108</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="1ª Subcédula 2017+ (No gravados en sociedad - Num. 3 Art. 49 - Casilla 107)"
+                    label="1ª Subcédula 2017+ · No gravados en sociedad (Casilla 107)"
                     casilla={107}
                     year={y}
                     value={d.dividendos.subcedula1}
                     onChange={(n) => patch((x) => (x.dividendos.subcedula1 = n))}
-                    hint="Utilidades pagaron impuesto en la sociedad. Se suman a la renta líquida de la tabla del Art. 241 E.T. con descuento tributario del 19 % (Art. 242 E.T.)."
+                    hint="El caso más frecuente: utilidades que ya pagaron impuesto en la empresa (Num. 3 Art. 49 E.T.). Se suman a la tabla general con descuento tributario automático del 19 % sobre el exceso de 1.090 UVT (Art. 242 E.T.)."
                     source="Certificado tributario de dividendos / Formato 1010"
                   />
                   <MoneyField
-                    label="2ª Subcédula 2017+ (Gravados en sociedad - Par. 2 Art. 49 - Casilla 108)"
+                    label="2ª Subcédula 2017+ · Gravados en sociedad (Casilla 108)"
                     casilla={108}
                     year={y}
                     value={d.dividendos.subcedula2}
                     onChange={(n) => patch((x) => (x.dividendos.subcedula2 = n))}
-                    hint="Utilidades NO pagaron impuesto en la sociedad. Tributan primero a la tarifa general de sociedades (35 %) y el remanente a la tabla general."
+                    hint="Utilidades que NO pagaron impuesto en la empresa (Par. 2 Art. 49 E.T.). Tributan primero al 35 % y el remanente a la tabla general."
                     source="Certificado tributario de dividendos"
                   />
                 </div>
@@ -2218,24 +2419,24 @@ function DeclaracionPage() {
 
               {/* 3. Dividendos del Exterior */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">3. Dividendos del Exterior · Casillas 109 a 111</h3>
+                <h3 className="font-display text-base font-semibold text-ink">3. Dividendos del Exterior · Casillas 109 y 110</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Dividendos recibidos del exterior (Casilla 109)"
+                    label="Dividendos recibidos de empresas o acciones en el exterior (Casilla 109)"
                     casilla={109}
                     year={y}
                     value={d.dividendos.exterior}
                     onChange={(n) => patch((x) => (x.dividendos.exterior = n))}
-                    hint="Dividendos y participaciones decretados por sociedades extranjeras o vehículos de inversión internacionales (Renta mundial)."
-                    source="Certificado de dividendos internacional / Extracto de bróker"
+                    hint="Dividendos brutos (antes de retención en EE. UU. u otro país) convertidos a pesos colombianos. El impuesto que te retuvieron afuera lo descuentas en la pestaña Descuentos (Casilla 122)."
+                    source="Extracto anual de bróker internacional (Formulario 1042-S o equivalente)"
                   />
                   <MoneyField
-                    label="Rentas exentas de dividendos del exterior CAN / CDI (Casilla 110)"
+                    label="Dividendos del exterior exentos por Convenio CAN / CDI (Casilla 110)"
                     casilla={110}
                     year={y}
                     value={d.dividendos.exentasExterior}
                     onChange={(n) => patch((x) => (x.dividendos.exentasExterior = n))}
-                    hint="Dividendos exentos amparados por Convenios para Evitar la Doble Imposición (CDI) o Decisión 578 CAN."
+                    hint="Solo si provienen de países de la Comunidad Andina (Perú, Ecuador, Bolivia) o convenios que los declaren exentos."
                     source="Certificado de residencia fiscal del país emisor"
                   />
                 </div>
@@ -2244,34 +2445,50 @@ function DeclaracionPage() {
           )}
 
           {sec === "go" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Ganancias ocasionales</CardTitle>
                 <CardHint>
-                  Arts. 300 a 317 del Estatuto Tributario: grava con tarifa del 15 % la enajenación de activos fijos poseídos 2 años o más, herencias, legados, donaciones y porción conyugal. Tarifa especial del 20 % en premios por loterías, rifas y apuestas.
+                  Ingresos extraordinarios que no son parte de tu actividad de todos los días: venta de bienes poseídos 2 años o más, herencias, donaciones, seguros de vida y premios de loterías (Arts. 300 a 317 E.T.). Tarifa: 15 % general · 20 % loterías.
                 </CardHint>
               </div>
 
+              <SectionGuide
+                title="Guía práctica · Qué es una Ganancia Ocasional"
+                summary="Solo llenas esta pestaña si tuviste un evento extraordinario en el año (vendiste una casa o carro antiguo, recibiste una herencia o ganaste un premio). Si no ocurrió nada de esto, déjala en $ 0."
+                includes={[
+                  "Venta de una casa, apartamento, lote, finca, carro, moto o acciones que tuviste a tu nombre 2 AÑOS O MÁS (pon el precio de venta en Casilla 112 y lo que te costó en Casilla 113).",
+                  "Herencias, legados, sucesiones y donaciones en dinero o bienes recibidas durante el año.",
+                  "Indemnizaciones de pólizas de seguro de vida (las primeras 3.250 UVT están exentas).",
+                  "Premios de loterías, Baloto, chance, rifas o apuestas (tributan al 20 %).",
+                ]}
+                excludes={[
+                  "NO pongas aquí la venta de un carro o apartamento que tuviste MENOS de 2 años → eso va en la pestaña No laborales.",
+                  "NO pongas aquí bonos laborales, primas ni indemnizaciones laborales → van en Trabajo.",
+                ]}
+                whereToFind="Escritura pública de venta o sucesión, contrato de traspaso vehicular, recibo predial del año anterior a la venta (para el costo fiscal), liquidación de seguro o certificado de lotería."
+              />
+
               {/* 1. Activos Fijos */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">1. Enajenación de Activos Fijos Poseídos 2 Años o Más · Casillas 112 y 113</h3>
+                <h3 className="font-display text-base font-semibold text-ink">1. Venta de Casa, Carro o Bienes Poseídos 2 Años o Más · Casillas 112 y 113</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Venta de activos fijos poseídos 2 años o más (Casilla 112)"
+                    label="Precio de venta de bienes poseídos 2 años o más (Casilla 112)"
                     casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.enajenacionActivos}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.enajenacionActivos = n))}
-                    hint="Valor de venta declarado en la enajenación de bienes raíces, vehículos, maquinaria o acciones poseídos por 2 años o más (Art. 300 E.T.)."
-                    source="Escritura pública de venta / Formato 1007"
+                    hint="Valor por el que vendiste una casa, lote, carro, moto o acciones que fueron tuyos durante 2 años o más (Art. 300 E.T.)."
+                    source="Escritura pública de venta / Contrato de compraventa / Formato 1007"
                   />
                   <MoneyField
-                    label="Costo fiscal de los activos fijos enajenados (Casilla 113)"
+                    label="Costo fiscal de los bienes vendidos (Casilla 113)"
                     casilla={113}
                     year={y}
                     value={d.gananciasOcasionales.costos}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.costos = n))}
-                    hint="Costo fiscal determinado por el mayor entre costo de adquisición con ajustes, avalúo catastral o autoavalúo declarado (Arts. 72, 73 y 277 E.T.)."
+                    hint="Valor que restas del precio de venta para pagar impuesto solo sobre la ganancia: toma el mayor entre el costo de compra ajustado y el avalúo catastral/declarado el año anterior (Arts. 72, 73 y 277 E.T.)."
                     source="Declaración de renta anterior / Recibo predial del año anterior a la venta"
                   />
                 </div>
@@ -2279,54 +2496,60 @@ function DeclaracionPage() {
 
               {/* 2. Herencias, Donaciones y Loterías */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Herencias, Donaciones y Loterías · Casilla 112</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Herencias, Donaciones, Seguros y Premios · Casilla 112</h3>
                 <div className={fieldGrid}>
                   <MoneyField
                     label="Herencias, legados y porción conyugal"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.herencias}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.herencias = n))}
-                    hint="Bienes, inmuebles, dinero y derechos adjudicados en sucesiones líquidas por causa de muerte (Art. 302 E.T.)."
+                    hint="Valor de inmuebles, dinero o bienes recibidos en una sucesión por fallecimiento de un familiar (Art. 302 E.T.). Parte de esto tiene exención en Casilla 114."
                     source="Escritura pública de sucesión o sentencia judicial de partición"
                   />
                   <MoneyField
-                    label="Donaciones y actos a título gratuito entre vivos"
+                    label="Donaciones recibidas en dinero o bienes"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.donaciones}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.donaciones = n))}
-                    hint="Recursos, dinero y bienes recibidos como donación a título gratuito entre personas vivas (Art. 302 E.T.)."
+                    hint="Dinero o bienes recibidos como regalo o donación entre personas vivas (Art. 302 E.T.)."
                     source="Escritura pública de donación / Extractos bancarios"
                   />
                   <MoneyField
-                    label="Premios por loterías, rifas, apuestas y similares"
+                    label="Premios de loterías, Baloto, rifas y apuestas"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.loterias}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.loterias = n))}
-                    hint="Premios brutos en juegos de suerte y azar. Tributan a tarifa del 20 % retenida en la fuente por el operador del juego (Arts. 306 y 317 E.T.)."
-                    source="Certificado de retención en la fuente expedido por el operador del juego"
+                    hint="Valor bruto del premio (antes del descuento del 20 % que retuvo la lotería; esa retención la ingresas en Descuentos Casilla 132 para no pagarla dos veces)."
+                    source="Certificado de retención expedido por el operador del juego"
                   />
                   <MoneyField
                     label="Indemnizaciones por seguro de vida"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.seguroVida}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.seguroVida = n))}
-                    hint="Indemnizaciones de pólizas de seguro de vida (Art. 303-1 E.T. - No gravadas hasta 3.250 UVT). El exceso tributa al 15 %."
+                    hint="Valor recibido como beneficiario de una póliza de seguro de vida. Las primeras 3.250 UVT están exentas (Art. 303-1 E.T.) y se descuentan en Casilla 114."
                     source="Liquidación de póliza expedida por la aseguradora"
                   />
                   <MoneyField
-                    label="Venta de casa o apartamento de habitación"
+                    label="Venta de tu casa o apartamento de habitación (vivienda donde vivías)"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.ventaVivienda}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.ventaVivienda = n))}
-                    hint="Utilidad en venta de vivienda urbana o rural exenta hasta 5.000 UVT si se destina a adquirir otra vivienda o pagar hipoteca (Art. 311-1 E.T.)."
+                    hint="Si vendiste tu vivienda principal y depositaste el dinero en cuenta AFC para comprar otra vivienda o pagar tu hipoteca, las primeras 5.000 UVT de utilidad son exentas (Art. 311-1 E.T.)."
                     source="Escritura de venta y soporte de abono en cuenta AFC / Hipoteca"
                   />
                   <MoneyField
                     label="Otros ingresos por ganancia ocasional"
+                    casilla={112}
                     year={y}
                     value={d.gananciasOcasionales.otros}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.otros = n))}
-                    hint="Otras ganancias ocasionales no especificadas en las casillas anteriores."
+                    hint="Otros ingresos ocasionales extraordinarios no listados arriba. Lo habitual es $ 0."
                   />
                 </div>
               </div>
@@ -2341,7 +2564,7 @@ function DeclaracionPage() {
                     year={y}
                     value={d.gananciasOcasionales.goNoGravadas}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.goNoGravadas = n))}
-                    hint="Porción exenta de herencias (Art. 307 E.T.), indemnizaciones de seguro de vida y utilidad exenta de vivienda de habitación (Art. 311-1 E.T.)."
+                    hint="Porción legalmente exenta de herencias (Art. 307 E.T.), seguros de vida (hasta 3.250 UVT) o utilidad exenta por venta de vivienda principal (hasta 5.000 UVT, Art. 311-1 E.T.)."
                   />
                   <MoneyField
                     label="Impuesto pagado en el exterior por ganancia ocasional (Casilla 128)"
@@ -2349,8 +2572,8 @@ function DeclaracionPage() {
                     year={y}
                     value={d.gananciasOcasionales.impuestoExterior}
                     onChange={(n) => patch((x) => (x.gananciasOcasionales.impuestoExterior = n))}
-                    hint="Descuento tributario (Tax Credit) por impuestos pagados en otros países sobre ganancias ocasionales de fuente extranjera (Art. 254 E.T.)."
-                    source="Certificado de impuesto pagado expedido por la autoridad fiscal extranjera"
+                    hint="Descuento directo por impuestos ya pagados en otro país sobre una ganancia ocasional obtenida afuera (Art. 254 E.T.)."
+                    source="Certificado de impuesto pagado de la autoridad fiscal extranjera"
                   />
                 </div>
               </div>
@@ -2358,122 +2581,140 @@ function DeclaracionPage() {
           )}
 
           {sec === "dsc" && (
-            <Card className="space-y-5">
+            <Card className="space-y-5 p-4 sm:p-5 min-w-0">
               <div>
                 <CardTitle>Descuentos tributarios, retenciones y liquidación privada</CardTitle>
                 <CardHint>
-                  Arts. 254 a 258 del Estatuto Tributario: descuentos tributarios que restan directamente del impuesto sobre la renta líquida, retenciones en la fuente practicadas, anticipos y saldos a favor anteriores.
+                  Aquí ingresas lo que YA pagaste por adelantado durante el año (retenciones en la fuente, anticipos y saldos a favor previos) más descuentos que bajan directamente tu impuesto (Arts. 254 a 258 y 807 E.T.).
                 </CardHint>
               </div>
+
+              <SectionGuide
+                title="Guía práctica · Lo que reduce directamente tu pago (o genera saldo a favor)"
+                summary="¡No olvides llenar tus retenciones en la fuente (Casilla 132)! Todo lo que tu empresa, bancos o clientes ya te retuvieron durante el año se descuenta peso a peso de tu impuesto final."
+                includes={[
+                  "Retenciones en la fuente practicadas durante el año (Casilla 132): suma la retención laboral de tu Formato 220 + retenciones de bancos + retenciones de clientes.",
+                  "1 % de tus compras personales con Factura Electrónica pagadas con tarjeta, PSE o transferencia (Casilla 28).",
+                  "Anticipo que pagaste el año pasado (Casilla 130) y saldo a favor del año pasado que dejaste sin pedir devolución (Casilla 131).",
+                  "Donaciones certificadas a fundaciones del Régimen Tributario Especial (Casilla 123) e impuestos pagados en el exterior (Casilla 122).",
+                ]}
+                excludes={[
+                  "Si es tu PRIMERA VEZ declarando renta, deja en $ 0 las casillas 130 (anticipo anterior), 131 (saldo a favor anterior), 94 y 95.",
+                  "Las casillas 94, 95, 96 y 98 (pérdidas históricas, omisión de activos y renta presuntiva) casi nunca aplican para empleados o declarantes comunes: déjalas en $ 0 salvo que un contador te indique lo contrario.",
+                ]}
+                whereToFind="Formato 220 casilla 60 (retención laboral), certificados tributarios bancarios, Exógena DIAN (Formato 1003) y tu Formulario 210 del año pasado (Casillas 126, 133 y 137)."
+              />
 
               {/* 1. Deducción 1% Factura Electrónica */}
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">1. Deducción Especial por Factura Electrónica (1 %) · Casilla 28</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Compras con Factura Electrónica (Base para deducción del 1 %)"
+                    label="Total de compras con Factura Electrónica (Base para el 1 %)"
                     casilla={28}
                     year={y}
                     value={d.trabajo.comprasFacturaElectronica}
                     onChange={(n) => patch((x) => (x.trabajo.comprasFacturaElectronica = n))}
-                    hint={`Art. 336 num. 5 E.T. Se resta como deducción el 1% del total de compras de bienes o servicios soportadas con factura electrónica de validación previa pagadas por medios electrónicos. Deducción calculada: ${formatCOP(c.casillas[28] ?? 0)} (límite máx. 240 UVT).`}
-                    source="Facturas electrónicas emitidas a su nombre con medio de pago bancario (Tarjeta débito, crédito, PSE, transferencia)"
+                    hint={`Escribe el total de tus compras personales con factura electrónica pagadas por banco/tarjeta/PSE (Art. 336 Num. 5 E.T.). Deducción del 1 % aplicada hoy: ${formatCOP(c.casillas[28] ?? 0)} (máx. 240 UVT, fuera del 40 %).`}
+                    source="Portal DIAN → Facturación electrónica → Documentos recibidos"
                   />
                 </div>
               </div>
 
               {/* 2. Descuentos Tributarios */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">2. Descuentos Tributarios Directos al Impuesto · Casillas 122 a 125</h3>
+                <h3 className="font-display text-base font-semibold text-ink">2. Descuentos Directos al Impuesto · Casillas 122 a 125</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Impuestos pagados en el exterior (Tax Credit - Casilla 122)"
+                    label="Impuestos pagados en el exterior (Tax Credit · Casilla 122)"
                     casilla={122}
                     year={y}
                     value={d.descuentos.impuestosExterior}
                     onChange={(n) => patch((x) => (x.descuentos.impuestosExterior = n))}
-                    hint="Descuento tributario directo por impuestos a la renta pagados en otros países sobre rentas de fuente extranjera (Art. 254 E.T.)."
-                    source="Art. 254 E.T. / Certificado de retención e impuesto de la administración tributaria extranjera"
+                    hint="Si declaraste ingresos del exterior y ya pagaste impuesto de renta allá (por ejemplo retención sobre dividendos o salarios en EE. UU./Europa), descuéntalo aquí para no tributar doble (Art. 254 E.T.)."
+                    source="Certificado fiscal del país extranjero / Formulario 1042-S"
                   />
                   <MoneyField
-                    label="Donaciones a entidades sin ánimo de lucro ESAL (Casilla 123)"
+                    label="Donaciones a fundaciones sin ánimo de lucro ESAL (Casilla 123)"
                     casilla={123}
                     year={y}
                     value={d.descuentos.donaciones}
                     onChange={(n) => patch((x) => (x.descuentos.donaciones = n))}
-                    hint="Descuento del 25 % del valor donado a entidades del Régimen Tributario Especial (Art. 257 E.T.) o 30 % en proyectos de I+D+i (Art. 256 E.T.). Límite conjunto 30 % del impuesto básico."
-                    source="Certificado de donación firmado por el Revisor Fiscal / Contador de la entidad beneficiaria"
+                    hint="Escribe el valor total donado; el motor aplica el descuento del 25 % sobre el impuesto (Art. 257 E.T.). Exige certificado de donación firmado por contador/revisor fiscal de la fundación."
+                    source="Certificado oficial de donación de la fundación (RTE)"
                   />
                   <MoneyField
-                    label="IVA de activos fijos reales productivos (Casilla 124)"
+                    label="IVA pagado en compra de maquinaria productiva (Casilla 124)"
                     casilla={124}
                     year={y}
                     value={d.descuentos.ivaActivosFijos}
                     onChange={(n) => patch((x) => (x.descuentos.ivaActivosFijos = n))}
-                    hint="Descuento tributario del IVA pagado en la importación o compra de maquinaria y bienes de capital productivos (Art. 258-1 E.T.)."
-                    source="Facturas electrónicas de compra / Declaraciones de importación de maquinaria"
+                    hint="Solo para negocios/independientes que compraron maquinaria o bienes de capital productivos y pagaron IVA en la factura (Art. 258-1 E.T.). Empleados: déjalo en $ 0."
+                    source="Facturas electrónicas de compra / Declaraciones de importación"
                   />
                   <MoneyField
-                    label="Otros descuentos tributarios legalmente autorizados (Casilla 125)"
+                    label="Otros descuentos tributarios autorizados (Casilla 124)"
+                    casilla={124}
                     year={y}
                     value={d.descuentos.otros}
                     onChange={(n) => patch((x) => (x.descuentos.otros = n))}
-                    hint="Otros descuentos fiscales contemplados taxativamente en la normativa."
+                    hint="Otros descuentos fiscales especiales (p. ej. becas deportivas o inversiones ambientales). Lo habitual es $ 0."
                   />
                 </div>
               </div>
 
               {/* 3. Retenciones y Anticipos */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">3. Retenciones en la Fuente y Anticipos · Casillas 130 a 132</h3>
+                <h3 className="font-display text-base font-semibold text-ink">3. Retenciones en la Fuente y Anticipos · Casillas 130 a 133</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Retenciones en la fuente practicadas en el año (Casilla 132)"
+                    label="Total retenciones en la fuente que te practicaron en el año (Casilla 132)"
                     casilla={132}
                     year={y}
                     value={d.extra.retenciones}
                     onChange={(n) => patch((x) => (x.extra.retenciones = n))}
-                    hint="Total de retenciones en la fuente que le practicaron clientes, empleadores o entidades financieras durante el año. Restan directamente del impuesto."
-                    source="Formato 220 casilla 60 / Certificados tributarios bancarios y de retención / Formato 1003 de Exógena"
+                    hint="Suma TODAS las retenciones en la fuente que te descontaron durante el año: en nómina (tu empleador), en intereses bancarios/CDT y en cuentas de cobro o facturas. Se descuentan 100 % del impuesto a pagar."
+                    source="Formato 220 casilla 60 / Certificados tributarios bancarios y de clientes / Exógena Formato 1003"
                   />
                   <MoneyField
-                    label="Anticipo de renta liquidado el año gravable anterior (Casilla 130)"
+                    label="Anticipo de renta que liquidaste el año anterior (Casilla 130)"
                     casilla={130}
                     year={y}
                     value={d.extra.anticipoAnterior}
                     onChange={(n) => patch((x) => (x.extra.anticipoAnterior = n))}
-                    hint="Anticipo liquidado en la declaración del año previo (Casilla 134 del Formulario 210 anterior) imputable a este período."
-                    source="Declaración de renta del año anterior (Casilla 134)"
+                    hint="Si en tu declaración del año pasado te cobraron 'Anticipo renta año siguiente' (Casilla 133 del 210 anterior), pon ese valor aquí para descontarlo hoy."
+                    source="Casilla 133 de tu Formulario 210 del año anterior"
                   />
                   <MoneyField
-                    label="Saldo a favor del año gravable anterior sin devolución (Casilla 131)"
+                    label="Saldo a favor del año anterior sin solicitar devolución (Casilla 131)"
                     casilla={131}
                     year={y}
                     value={d.extra.saldoFavorAnterior}
                     onChange={(n) => patch((x) => (x.extra.saldoFavorAnterior = n))}
-                    hint="Saldo a favor de la declaración del año anterior (Casilla 137) arrastrado sin solicitud de devolución o compensación."
-                    source="Declaración de renta del año previo (Casilla 137)"
+                    hint="Si el año pasado te quedó saldo a favor (Casilla 137) y NO pediste que la DIAN te devolviera el dinero, puedes arrastrarlo aquí para cruzarlo contra este año."
+                    source="Casilla 137 de tu Formulario 210 del año anterior"
                   />
                   <MoneyField
-                    label="Impuesto neto de renta del año anterior"
+                    label="Impuesto neto de renta del año anterior (para calcular Anticipo Proc. 2)"
+                    casilla={133}
                     year={y}
                     value={d.extra.impuestoNetoAnterior}
                     onChange={(n) => patch((x) => (x.extra.impuestoNetoAnterior = n))}
-                    hint="Base para evaluar el Beneficio de Auditoría (Art. 689-3 E.T.) y el Procedimiento 2 del Anticipo de Renta (Art. 807 literal b E.T.)."
-                    source="Declaración de renta del año anterior (Casilla 126)"
+                    hint="Valor de la Casilla 126 de tu declaración del año pasado. Sirve para evaluar el Beneficio de Auditoría (Art. 689-3 E.T.) y para elegir el procedimiento más bajo en el Anticipo del próximo año."
+                    source="Casilla 126 de tu Formulario 210 del año anterior"
                   />
                   {/* Selector y Sincronizador de Anticipo de Renta Siguiente (Casilla 133) */}
-                  <div className="col-span-full rounded-xl border border-line bg-muted-mist/40 p-3.5 space-y-2.5">
+                  <div className="col-span-full rounded-xl border border-line bg-muted-mist/40 p-3.5 space-y-2.5 min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10.5px] font-bold text-forest bg-forest-mist border border-forest/20 px-2 py-0.5 rounded">
+                      <div className="flex items-center gap-2 min-w-[160px] flex-1">
+                        <span className="font-mono text-[10.5px] font-bold text-forest bg-forest-mist border border-forest/20 px-2 py-0.5 rounded shrink-0">
                           c.133
                         </span>
-                        <span className="text-xs font-bold text-ink">
+                        <span className="text-xs font-bold text-ink leading-snug break-words">
                           Anticipo de renta año gravable siguiente (Art. 807 E.T.)
                         </span>
                       </div>
-                      <span className="font-mono text-sm font-bold text-forest-deep">
+                      <span className="font-mono text-sm font-bold text-forest-deep whitespace-nowrap">
                         {formatCOP(c.casillas[133] ?? 0)}
                       </span>
                     </div>
@@ -2485,9 +2726,9 @@ function DeclaracionPage() {
                           type="button"
                           onClick={() => patch((x) => (x.extra.usarPromedioAnticipo = false))}
                           className={cn(
-                            "px-2.5 py-1 text-xs rounded-lg font-medium transition-colors border",
+                            "px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors border h-auto whitespace-normal text-left leading-snug",
                             !d.extra.usarPromedioAnticipo
-                              ? "bg-forest text-white border-forest font-bold shadow-2xs"
+                              ? "bg-forest text-primary-fg border-forest font-bold shadow-2xs"
                               : "bg-surface border-line text-ink hover:bg-forest-mist"
                           )}
                         >
@@ -2498,11 +2739,11 @@ function DeclaracionPage() {
                           disabled={d.identity.primeraVez || d.identity.aniosDeclarando === 1}
                           onClick={() => patch((x) => (x.extra.usarPromedioAnticipo = true))}
                           className={cn(
-                            "px-2.5 py-1 text-xs rounded-lg font-medium transition-colors border",
+                            "px-2.5 py-1.5 text-xs rounded-lg font-medium transition-colors border h-auto whitespace-normal text-left leading-snug",
                             d.identity.primeraVez || d.identity.aniosDeclarando === 1
                               ? "opacity-50 cursor-not-allowed bg-muted-mist border-line text-muted"
                               : d.extra.usarPromedioAnticipo
-                              ? "bg-forest text-white border-forest font-bold shadow-2xs"
+                              ? "bg-forest text-primary-fg border-forest font-bold shadow-2xs"
                               : "bg-surface border-line text-ink hover:bg-forest-mist"
                           )}
                         >
@@ -2511,7 +2752,7 @@ function DeclaracionPage() {
                       </div>
                       <Link
                         to="/liquidacion"
-                        className="text-[11px] text-forest hover:text-forest-deep underline font-medium"
+                        className="text-[11px] text-forest hover:text-forest-deep underline font-medium whitespace-nowrap"
                       >
                         Ver simulador en Liquidación →
                       </Link>
@@ -2522,15 +2763,18 @@ function DeclaracionPage() {
 
               {/* 4. Rentas Gravables Especiales y Compensaciones Globales */}
               <div className="space-y-3 pt-2 border-t border-line">
-                <h3 className="font-display text-base font-semibold text-ink">4. Rentas Gravables Especiales y Compensaciones · Casillas 94 a 98</h3>
+                <h3 className="font-display text-base font-semibold text-ink">4. Compensaciones Históricas y Casillas Especiales · Casillas 94 a 98</h3>
+                <ConceptNote title="¿Debo llenar estas casillas especiales?">
+                  En el <strong>95 % de los casos</strong> (empleados, pensionados e independientes sin pérdidas declaradas antes de 2019), <strong>todas las casillas de esta sección van en $ 0</strong>. Solo se usan si arrastras pérdidas fiscales anteriores a 2019, excesos de renta presuntiva viejos o si estás declarando activos omitidos de años anteriores.
+                </ConceptNote>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Rentas líquidas gravables por omisión de activos o comparación (Casilla 96)"
+                    label="Rentas gravables por activos omitidos o pasivos inexistentes (Casilla 96)"
                     casilla={96}
                     year={y}
                     value={d.extra.rentasGravables}
                     onChange={(n) => patch((x) => (x.extra.rentasGravables = n))}
-                    hint="Renta líquida gravable especial por activos omitidos, pasivos inexistentes o incremento patrimonial no justificado (Arts. 236 a 239 E.T.)."
+                    hint="Solo si estás corrigiendo bienes que olvidaste declarar en años anteriores o existe un incremento patrimonial sin justificar (Arts. 236 a 239 E.T.). Si todo está en orden, déjalo en $ 0."
                   />
                   <MoneyField
                     label="Compensación de pérdidas fiscales 2018 y anteriores (Casilla 94)"
@@ -2538,7 +2782,7 @@ function DeclaracionPage() {
                     year={y}
                     value={d.extra.compensacionPerdidas2018}
                     onChange={(n) => patch((x) => (x.extra.compensacionPerdidas2018 = n))}
-                    hint="Pérdidas fiscales generadas hasta el año 2018 compensables contra la renta líquida cedular (Art. 147 E.T.)."
+                    hint="Solo si en 2018 o antes declaraste una pérdida fiscal que todavía tiene saldo pendiente por compensar (Art. 147 E.T.). De lo contrario, déjalo en $ 0."
                   />
                   <MoneyField
                     label="Compensación de exceso de renta presuntiva (Casilla 95)"
@@ -2546,27 +2790,27 @@ function DeclaracionPage() {
                     year={y}
                     value={d.extra.compensacionExcesoPresuntiva}
                     onChange={(n) => patch((x) => (x.extra.compensacionExcesoPresuntiva = n))}
-                    hint="Excesos de renta presuntiva sobre renta líquida ordinaria de los últimos 5 años (Art. 189 E.T. reajustados fiscalmente)."
+                    hint="Solo si en los últimos 5 años tributaste por renta presuntiva por encima de tu renta ordinaria (Art. 189 E.T.). Desde 2021 la renta presuntiva es 0 %, así que casi siempre va en $ 0."
                   />
                   <div className="col-span-full">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="w-full justify-start text-xs text-forest"
+                      className="w-full h-auto min-h-9 py-2 justify-start text-xs text-forest whitespace-normal text-left leading-snug"
                       onClick={() => openCompensaciones("presuntiva")}
                     >
-                      <History className="mr-1.5 size-3.5" />
+                      <History className="size-3.5 shrink-0" />
                       Gestionar historial de pérdidas históricas y exceso de renta presuntiva (Arts. 147, 189 y 330 E.T.)
                     </Button>
                   </div>
                   <MoneyField
-                    label="Renta presuntiva manual (si aplica - Casilla 98)"
+                    label="Renta presuntiva manual (si aplica · Casilla 98)"
                     casilla={98}
                     year={y}
                     value={d.extra.rentaPresuntivaManual}
                     onChange={(n) => patch((x) => (x.extra.rentaPresuntivaManual = n))}
-                    hint="Tarifa 0 % en años recientes; informe únicamente rentas de activos exceptuados de presuntiva (Art. 189 E.T.)."
+                    hint="Para los años gravables 2021 en adelante la tarifa legal de renta presuntiva es 0 %. Déjalo en $ 0 salvo que declares un año gravable 2020 o anterior."
                   />
                 </div>
               </div>
@@ -2576,21 +2820,21 @@ function DeclaracionPage() {
                 <h3 className="font-display text-base font-semibold text-ink">5. Sanciones y Aportes Voluntarios · Casillas 135 y 141</h3>
                 <div className={fieldGrid}>
                   <MoneyField
-                    label="Sanciones tributarias liquidadas (Casilla 135)"
+                    label="Sanciones tributarias por extemporaneidad o corrección (Casilla 135)"
                     casilla={135}
                     year={y}
                     value={d.extra.sanciones}
                     onChange={(n) => patch((x) => (x.extra.sanciones = n))}
-                    hint={`Sanción por extemporaneidad (Art. 641 E.T.) o corrección (Art. 644 E.T.). Sanción mínima legal de 10 UVT: ${formatCOP(c.uvtFiling * 10)}.`}
+                    hint={`Si presentas a tiempo, déjalo en $ 0. Solo aplica si declaras después de tu fecha límite (Art. 641 E.T.) o corriges aumentando impuesto (Art. 644 E.T.). Sanción mínima legal de 10 UVT: ${formatCOP(c.uvtFiling * 10)}.`}
                     source="Liquidación de sanciones tributarias (Art. 639 E.T.)"
                   />
                   <MoneyField
-                    label="Aporte voluntario no reembolsable a programas sociales (Casilla 141)"
+                    label="Aporte voluntario adicional para programas sociales (Casilla 141)"
                     casilla={141}
                     year={y}
                     value={d.extra.aporteVoluntario}
                     onChange={(n) => patch((x) => (x.extra.aporteVoluntario = n))}
-                    hint="Aporte voluntario no reembolsable destinado a la erradicación de la pobreza extrema y proyectos de paz (Art. 244-1 E.T.)."
+                    hint="Totalmente opcional: dinero extra que decides donar voluntariamente al Estado (no es reembolsable, Art. 244-1 E.T.). Lo normal es dejarlo en $ 0."
                   />
                 </div>
               </div>
@@ -2619,7 +2863,10 @@ function DeclaracionPage() {
                   maxSize="75%"
                   className="min-w-0 h-full"
                 >
-                  <div className="h-full overflow-y-auto pr-2 pb-6 scrollbar-subtle">
+                  <div
+                    data-testid="form-scroll-panel"
+                    className="h-full min-w-0 overflow-y-auto pr-2 pb-6 scrollbar-subtle"
+                  >
                     {formSections}
                   </div>
                 </Panel>
@@ -2981,11 +3228,11 @@ function DeclaracionPage() {
       </Suspense>
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between border-t border-line pt-6 mt-8">
-        <Button asChild variant="outline">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 mt-8">
+        <Button asChild variant="outline" className="h-auto min-h-10 py-2 whitespace-normal text-center">
           <Link to="/documentos">← 2. Soportes y Documentos</Link>
         </Button>
-        <Button asChild className="gap-2">
+        <Button asChild className="gap-2 h-auto min-h-10 py-2 whitespace-normal text-center">
           <Link to="/cedulas">4. Continuar a Depuración Cedular →</Link>
         </Button>
       </div>

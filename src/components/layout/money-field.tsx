@@ -35,7 +35,7 @@ export function MoneyField({
   return (
     <div className="space-y-1.5 min-w-0 w-full" data-field-casilla={casilla ?? undefined}>
       <div className="flex items-start justify-between gap-2">
-        <label htmlFor={id} className="text-xs font-semibold text-ink leading-snug block wrap-anywhere flex-1 min-w-0">
+        <label htmlFor={id} className="text-xs font-semibold text-ink leading-snug block break-words flex-1 min-w-0">
           {label}
         </label>
         {casilla ? (
@@ -61,8 +61,8 @@ export function MoneyField({
           {value ? formatUvt(uvt, 1) : ""}
         </span>
       </div>
-      {hint ? <p className="text-[11.5px] leading-relaxed text-muted wrap-anywhere">{hint}</p> : null}
-      {source ? <p className="text-[10.5px] text-faint wrap-anywhere font-medium">{source}</p> : null}
+      {hint ? <p className="text-[11.5px] leading-relaxed text-muted break-words">{hint}</p> : null}
+      {source ? <p className="text-[10.5px] text-faint break-words font-medium">{source}</p> : null}
     </div>
   );
 }
@@ -86,8 +86,8 @@ export function TextField({
 }) {
   const id = useId();
   return (
-    <div className="space-y-1.5" data-field-casilla={casilla ?? undefined}>
-      <Label htmlFor={id}>{label}</Label>
+    <div className="space-y-1.5 min-w-0 w-full" data-field-casilla={casilla ?? undefined}>
+      <Label htmlFor={id} className="break-words leading-snug block">{label}</Label>
       <Input
         id={id}
         value={value}
@@ -95,7 +95,7 @@ export function TextField({
         inputMode={inputMode}
         onChange={(e) => onChange(e.target.value)}
       />
-      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted break-words leading-relaxed">{hint}</p> : null}
     </div>
   );
 }
@@ -116,13 +116,13 @@ export function ToggleField({
       type="button"
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex w-full items-start justify-between gap-4 rounded-lg border px-3 py-3 text-left transition-colors duration-150",
+        "flex w-full min-w-0 items-start justify-between gap-3 rounded-lg border px-3 py-3 text-left transition-colors duration-150",
         checked ? "border-forest/30 bg-forest-mist" : "border-line bg-surface",
       )}
     >
-      <span>
-        <span className="block text-sm font-medium text-ink">{label}</span>
-        {hint ? <span className="mt-0.5 block text-xs text-muted">{hint}</span> : null}
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium text-ink leading-snug break-words">{label}</span>
+        {hint ? <span className="mt-0.5 block text-xs text-muted leading-relaxed break-words">{hint}</span> : null}
       </span>
       <span
         className={cn(
