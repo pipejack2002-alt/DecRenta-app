@@ -6,7 +6,7 @@ export function FormattedMarkdown({ content }: { content: string }) {
   // 1. Limpieza de bloques de LaTeX multilínea o fórmulas ($$ ... $$)
   // ¡IMPORTANTE!: NO reemplazar '$' individuales porque en Colombia '$' es el signo de pesos ($ 49.799).
   const clean = content
-    .replace(/\$\$\\text\{([^}]+)\}\s*=\s*\\text\{([^}]+)\}\s*-\s*\\text\{([^}]+)\}\$\$/g, "🔹 $1 = $2 − $3")
+    .replace(/\$\$\\text\{([^}]+)\}\s*=\s*\\text\{([^}]+)\}\s*-\s*\\text\{([^}]+)\}\$\$/g, "Fórmula: $1 = $2 − $3")
     .replace(/\$\$([^$]+)\$\$/g, (_, math) => cleanLatex(math))
     .replace(/\\text\{([^}]+)\}/g, "$1")
     .replace(/\\\$/g, "$");
@@ -123,10 +123,10 @@ export function FormattedMarkdown({ content }: { content: string }) {
     }
 
     // Bloque de fórmula destacada
-    if (line.startsWith("🔹 ") || line.startsWith("Formula:") || line.startsWith("Fórmula:")) {
+    if (line.startsWith("Formula:") || line.startsWith("Fórmula:")) {
       flushList();
       elements.push(
-        <div key={`formula-${idx}`} className="my-2.5 rounded-xl border border-forest/30 bg-forest-mist/30 px-3.5 py-2.5 font-medium text-xs text-forest-deep shadow-sm">
+        <div key={`formula-${idx}`} className="my-2.5 rounded-xl border border-forest/30 bg-forest-mist/35 px-3.5 py-2.5 font-medium text-xs text-ink shadow-xs">
           {renderInline(line)}
         </div>
       );

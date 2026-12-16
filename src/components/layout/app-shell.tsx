@@ -8,6 +8,7 @@ import {
   FileCheck2,
   FolderOpen,
   Gauge,
+  GripVertical,
   Layers,
   LayoutDashboard,
   Lock,
@@ -21,7 +22,17 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { lazy, Suspense, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { NAV } from "@/lib/catalogs";
 import { useAppStore, useComputed } from "@/lib/store";
 import { useAppTheme } from "@/lib/theme";
@@ -37,6 +48,12 @@ const GeminiAsistenteModal = lazy(() =>
     default: m.GeminiAsistenteModal,
   })),
 );
+
+const SIDEBAR_STORAGE_KEY = "declarapro_sidebar_width";
+const DEFAULT_SIDEBAR_WIDTH = 256;
+const MIN_SIDEBAR_WIDTH = 200;
+const MAX_SIDEBAR_WIDTH = 380;
+const COLLAPSE_THRESHOLD = 148;
 
 const NAV_ICONS: Record<string, LucideIcon> = {
   "/": LayoutDashboard,
@@ -75,7 +92,75 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [asistenteOpen, setAsistenteOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(DEFAULT_SIDEBAR_WIDTH);
+  const [isDraggingSidebar, setIsDraggingSidebar] = useState(false);
   const [saveToast, setSaveToast] = useState<string | null>(null);
+
+  const dragStartRef = useRef<{ x: number; startWidth: number } | null>(null);
+
+  // Restaurar ancho guardado del menú lateral en el navegador
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(SIDEBAR_STORAGE_KEY));
+      if (Number.isFinite(saved) && saved >= MIN_SIDEBAR_WIDTH && saved <= MAX_SIDEBAR_WIDTH) {
+        setSidebarWidth(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistSidebarWidth = useCallback((w: number) => {
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(Math.round(w)));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleSidebarPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const currentWidth = sidebarCollapsed ? 64 : sidebarWidth;
+      dragStartRef.current = { x: e.clientX, startWidth: currentWidth };
+      setIsDraggingSidebar(true);
+      document.body.classList.add("is-resizing-panel");
+    },
+    [sidebarCollapsed, sidebarWidth],
+  );
+
+  const handleSidebarPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const drag = dragStartRef.current;
+      if (!drag) return;
+      const next = drag.startWidth + (e.clientX - drag.x);
+      if (next < COLLAPSE_THRESHOLD) {
+        setSidebarCollapsed(true);
+      } else {
+        setSidebarCollapsed(false);
+        const clamped = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, Math.round(next)));
+        setSidebarWidth(clamped);
+      }
+    },
+    [],
+  );
+
+  const handleSidebarPointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!dragStartRef.current) return;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      dragStartRef.current = null;
+      setIsDraggingSidebar(false);
+      document.body.classList.remove("is-resizing-panel");
+      if (!sidebarCollapsed) {
+        persistSidebarWidth(sidebarWidth);
+      }
+    },
+    [persistSidebarWidth, sidebarCollapsed, sidebarWidth],
+  );
 
   // Cálculo de progreso en los 6 pasos del expediente activo
   const stepStatus = useMemo(() => {
@@ -159,21 +244,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navByPath = useMemo(() => new Map<string, (typeof NAV)[number]>(NAV.map((item) => [item.to, item])), []);
 
   return (
-    <div className="min-h-screen bg-bg text-ink transition-colors duration-200">
+    <div className="min-h-screen bg-bg text-ink transition-colors duration-200 flex flex-col">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-forest focus:px-4 py-2 text-primary-fg font-semibold"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-forest focus:px-4 py-2 text-primary-fg font-semibold"
       >
         Saltar al contenido principal
       </a>
 
-      {/* Barra Superior Moderna (Frosted Glass) */}
+      {/* Barra Superior Moderna (Frosted Glass · Fluida en Vertical y Horizontal) */}
       <header
         className="sticky top-0 z-40 border-b border-line surface-glass print:hidden no-print"
         data-print-hide
       >
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 h-16">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 h-15">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <Link
               to="/"
               className="flex shrink-0 items-center gap-2 hover:opacity-95 transition-opacity"
@@ -183,7 +268,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setSidebarCollapsed((v) => !v)}
-              className="hidden lg:flex items-center justify-center size-9 rounded-xl border border-line bg-surface hover:bg-forest-mist hover:text-forest text-muted transition-colors"
+              className="hidden lg:flex items-center justify-center size-9 rounded-lg border border-line bg-surface hover:bg-forest-mist hover:text-forest text-muted transition-colors shrink-0"
               aria-label={sidebarCollapsed ? "Expandir menú lateral" : "Colapsar menú lateral"}
               title={
                 sidebarCollapsed
@@ -201,7 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to="/topes"
               title={`Año gravable activo ${declaration.year} (presentación ${computed.filingYear}). Clic para cambiar año o UVT.`}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-xl border border-forest/20 bg-forest-mist/70 px-2.5 py-1.5 font-mono text-[11px] font-bold text-forest hover:bg-forest-mist transition-colors shrink-0"
+              className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-forest/20 bg-forest-mist/70 px-2.5 py-1.5 font-mono text-[11px] font-bold text-forest hover:bg-forest-mist transition-colors shrink-0"
             >
               <span>AG {declaration.year}</span>
               <span className="text-forest/45">→</span>
@@ -209,14 +294,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Indicador Financiero en Vivo */}
             <Link
               to="/liquidacion"
-              className="hidden md:flex flex-col items-end rounded-xl border border-line bg-surface px-3 py-1.5 hover:border-forest/35 transition-colors"
+              className="hidden lg:flex flex-col items-end rounded-lg border border-line bg-surface px-3 py-1.5 hover:border-forest/35 transition-colors"
               title="Ver detalle de liquidación privada"
             >
-              <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted leading-none">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted leading-none">
                 {balanceLabel}
               </span>
               <span
@@ -234,7 +319,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               variant="outline"
               size="sm"
               onClick={() => setAsistenteOpen(true)}
-              className="hidden sm:inline-flex h-9 gap-1.5 border-forest/30 bg-forest-mist/60 text-forest hover:bg-forest hover:text-primary-fg px-3"
+              className="hidden sm:inline-flex h-9 gap-1.5 rounded-lg border-forest/30 bg-forest-mist/60 text-forest hover:bg-forest hover:text-primary-fg px-3"
               title="Abrir Especialista Tributario IA (Ctrl + K)"
             >
               <Sparkles className="size-3.5" />
@@ -250,17 +335,17 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              className="flex size-9 items-center justify-center rounded-xl border border-line bg-surface text-muted hover:bg-forest-mist hover:text-forest transition-colors"
+              className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-muted hover:bg-forest-mist hover:text-forest transition-colors"
             >
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
 
-            {/* Menú Móvil */}
+            {/* Menú Móvil / Tablet */}
             <div className="lg:hidden">
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 rounded-xl border border-line bg-surface"
+                className="size-9 rounded-lg border border-line bg-surface"
                 onClick={() => setOpen((v) => !v)}
                 aria-label={open ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={open}
@@ -278,30 +363,30 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
       </Suspense>
 
-      <div
-        className={cn(
-          "mx-auto flex gap-6 px-3 sm:px-5 py-5 sm:py-6 print:m-0 print:p-0 print:block print:max-w-none transition-all duration-200",
-          pathname.startsWith("/declaracion")
-            ? "max-w-[98vw] 2xl:max-w-[1800px]"
-            : "max-w-[1440px]",
-        )}
-      >
-        {/* Sidebar Agrupado */}
+      {/* Workspace Fluido con Menú Lateral Redimensionable por Arrastre */}
+      <div className="mx-auto flex w-full max-w-[1920px] flex-1 px-3 sm:px-5 lg:px-6 py-4 sm:py-6 print:m-0 print:p-0 print:block print:max-w-none">
+        {/* Sidebar Agrupado + Redimensionable */}
         <aside
           data-print-hide
           aria-label="Navegación principal"
+          style={
+            !open
+              ? {
+                  width: sidebarCollapsed ? 60 : sidebarWidth,
+                }
+              : undefined
+          }
           className={cn(
-            "z-30 flex-col print:hidden no-print transition-all duration-200",
+            "z-30 flex-col print:hidden no-print",
+            !isDraggingSidebar && "transition-[width] duration-150 ease-out",
             open
               ? "fixed inset-0 flex bg-bg p-5 pt-20 pb-24 overflow-y-auto"
-              : sidebarCollapsed
-                ? "hidden lg:sticky lg:top-22 lg:self-start lg:flex lg:w-15 lg:shrink-0 lg:bg-transparent lg:p-0"
-                : "hidden lg:sticky lg:top-22 lg:self-start lg:flex lg:w-64 lg:shrink-0 lg:bg-transparent lg:p-0 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto",
+              : "hidden lg:sticky lg:top-20 lg:self-start lg:flex lg:shrink-0 lg:bg-transparent lg:pr-2 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto scrollbar-subtle",
           )}
         >
           {/* Tarjeta de Avance del Expediente */}
           {!sidebarCollapsed && (
-            <div className="mb-4 rounded-2xl border border-line bg-surface p-3.5 shadow-(--shadow-raise)">
+            <div className="mb-4 rounded-xl border border-line bg-surface p-3.5 shadow-(--shadow-raise)">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-bold text-ink">Avance AG {declaration.year}</span>
                 <span className="font-mono font-bold text-forest">
@@ -328,7 +413,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
                 {!sidebarCollapsed && (
-                  <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-faint">
+                  <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.15em] text-faint">
                     {group.title}
                   </p>
                 )}
@@ -348,10 +433,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                         aria-current={active ? "page" : undefined}
                         title={sidebarCollapsed ? `${item.label} — ${item.hint}` : undefined}
                         className={cn(
-                          "group rounded-xl transition-all duration-150 flex items-center gap-2.5",
-                          sidebarCollapsed
-                            ? "p-2.5 justify-center"
-                            : "px-3 py-2",
+                          "group rounded-lg transition-all duration-150 flex items-center gap-2.5",
+                          sidebarCollapsed ? "p-2 justify-center" : "px-2.5 py-2",
                           active
                             ? "bg-forest text-primary-fg shadow-xs"
                             : "text-ink-soft hover:bg-surface hover:text-ink hover:shadow-(--shadow-raise)",
@@ -359,7 +442,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         <span
                           className={cn(
-                            "flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors",
+                            "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
                             active
                               ? "bg-white/15 text-primary-fg"
                               : "bg-bg-raised text-forest group-hover:bg-forest-mist",
@@ -403,7 +486,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           {!sidebarCollapsed ? (
             <p
-              className="mt-6 rounded-xl border border-line/70 bg-bg-raised/70 p-3 text-[11px] leading-relaxed text-muted print:hidden no-print"
+              className="mt-6 rounded-lg border border-line/70 bg-bg-raised/70 p-3 text-[11px] leading-relaxed text-muted print:hidden no-print"
               data-print-hide
             >
               Orientación tributaria basada en el Estatuto Tributario y fuentes DIAN. No sustituye el SI de Diligenciamiento oficial.
@@ -411,14 +494,78 @@ export function AppShell({ children }: { children: ReactNode }) {
           ) : null}
         </aside>
 
-        {/* Contenido Principal */}
+        {/* Tirador Interactivo de Arrastre para Redimensionar el Menú Lateral */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Arrastrar para cambiar el ancho del menú lateral"
+          aria-valuenow={sidebarCollapsed ? 60 : sidebarWidth}
+          aria-valuemin={MIN_SIDEBAR_WIDTH}
+          aria-valuemax={MAX_SIDEBAR_WIDTH}
+          tabIndex={0}
+          data-print-hide
+          data-testid="sidebar-resize-handle"
+          onPointerDown={handleSidebarPointerDown}
+          onPointerMove={handleSidebarPointerMove}
+          onPointerUp={handleSidebarPointerUp}
+          onPointerCancel={handleSidebarPointerUp}
+          onDoubleClick={() => {
+            setSidebarCollapsed(false);
+            setSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+            persistSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              setSidebarCollapsed(false);
+              const next = Math.min(MAX_SIDEBAR_WIDTH, sidebarWidth + 16);
+              setSidebarWidth(next);
+              persistSidebarWidth(next);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              const next = Math.max(MIN_SIDEBAR_WIDTH, sidebarWidth - 16);
+              setSidebarWidth(next);
+              persistSidebarWidth(next);
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              setSidebarCollapsed(false);
+              setSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+              persistSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
+            }
+          }}
+          title="Arrastra para ajustar el ancho del menú lateral · Doble clic para restablecer"
+          className={cn(
+            "hidden lg:flex relative z-20 w-4 mx-1 shrink-0 cursor-col-resize items-start justify-center group select-none print:hidden no-print focus:outline-none",
+          )}
+        >
+          <div
+            className={cn(
+              "sticky top-20 h-[calc(100vh-7rem)] w-[2px] rounded-full transition-colors duration-150",
+              isDraggingSidebar
+                ? "bg-forest"
+                : "bg-line/70 group-hover:bg-forest/65 group-focus-visible:bg-forest",
+            )}
+          />
+          <div
+            className={cn(
+              "sticky top-1/2 -translate-y-1/2 -ml-[11px] flex h-8 w-5 items-center justify-center rounded-md border transition-all duration-150",
+              isDraggingSidebar
+                ? "border-forest bg-forest text-primary-fg opacity-100 shadow-sm"
+                : "border-line bg-surface text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 shadow-xs",
+            )}
+          >
+            <GripVertical className="size-3.5" />
+          </div>
+        </div>
+
+        {/* Contenido Principal Fluido */}
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-24 lg:pb-16 outline-none print:p-0 print:m-0 print:w-full print:max-w-none animate-page-enter"
+          className="min-w-0 flex-1 pb-24 lg:pb-14 outline-none print:p-0 print:m-0 print:w-full print:max-w-none animate-page-enter"
         >
           {activeProfile?.status === "presentado" ? (
-            <div className="mb-5 rounded-2xl border border-forest/25 bg-forest-mist/70 px-4 py-3 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-5 rounded-xl border border-forest/25 bg-forest-mist/70 px-4 py-3 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-forest text-primary-fg shrink-0">
                   <Lock className="size-3.5" />
@@ -439,13 +586,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Barra Rápida Inferior para Móvil */}
+      {/* Barra Rápida Inferior para Móvil y Tablet vertical (oculta en móvil horizontal de poca altura) */}
       <nav
         aria-label="Accesos rápidos móviles"
         data-print-hide
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line surface-glass px-2 py-1.5 print:hidden no-print"
+        className="lg:hidden [@media(max-height:460px)]:hidden fixed bottom-0 inset-x-0 z-30 border-t border-line surface-glass px-2 py-1.5 print:hidden no-print"
       >
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-5 gap-1 max-w-xl mx-auto">
           {[
             { to: "/", label: "Inicio", icon: LayoutDashboard },
             { to: "/declaracion", label: "210", icon: ClipboardPen },
@@ -459,7 +606,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={tab.to}
                 to={tab.to}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors",
+                  "flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 [@media(max-height:500px)]:py-1 text-[10px] font-semibold transition-colors",
                   active ? "bg-forest-mist text-forest" : "text-muted hover:text-ink",
                 )}
               >
@@ -471,7 +618,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setAsistenteOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-forest hover:bg-forest-mist transition-colors"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 [@media(max-height:500px)]:py-1 text-[10px] font-semibold text-forest hover:bg-forest-mist transition-colors"
           >
             <Sparkles className="size-4" />
             <span>IA</span>
@@ -483,7 +630,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 lg:bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-2xl bg-forest px-4 py-3 text-xs font-semibold text-primary-fg shadow-(--shadow-emerald) animate-in fade-in slide-in-from-bottom-2"
+          className="fixed bottom-20 lg:bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-xl bg-forest px-4 py-3 text-xs font-semibold text-primary-fg shadow-(--shadow-emerald) animate-in fade-in slide-in-from-bottom-2"
         >
           <CheckCircle2 className="size-4 text-emerald-300 shrink-0" />
           <span>{saveToast}</span>

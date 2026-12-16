@@ -92,21 +92,21 @@ export function ClientChecklistModal({
     "Estimado(a) Cliente";
 
   function getWhatsAppText() {
-    let text = `📋 *LISTA DE DOCUMENTOS PARA DECLARACIÓN DE RENTA (AG ${d.year})*\n`;
-    text += `👤 *Cliente:* ${clientName}\n`;
-    text += `🆔 *NIT / Cédula:* ${d.identity.nit || "(Por confirmar)"}\n\n`;
+    let text = `*LISTA DE DOCUMENTOS PARA DECLARACIÓN DE RENTA (AG ${d.year})*\n`;
+    text += `*Cliente:* ${clientName}\n`;
+    text += `*NIT / Cédula:* ${d.identity.nit || "(Por confirmar)"}\n\n`;
     text += `Apreciado(a) ${clientName}, para preparar y liquidar correctamente su Declaración de Renta ante la DIAN, por favor reúnanos los siguientes documentos (solo los que apliquen a su caso):\n\n`;
 
     categories.forEach((cat) => {
       text += `*${cat.category.toUpperCase()}*\n`;
       cat.items.forEach((it) => {
-        text += `▫️ [ ] *${it.name}:* ${it.desc}\n`;
+        text += `• [ ] *${it.name}:* ${it.desc}\n`;
       });
       text += `\n`;
     });
 
-    text += `📌 *Nota:* Los certificados bancarios y de empresas suelen descargarse desde el portal web de cada entidad en la sección 'Certificaciones Tributarias / Declaración de Renta'.\n\n`;
-    text += `¡Quedamos atentos a sus documentos para avanzar con su liquidación!`;
+    text += `*Nota:* Los certificados bancarios y de empresas suelen descargarse desde el portal web de cada entidad en la sección 'Certificaciones Tributarias / Declaración de Renta'.\n\n`;
+    text += `Quedamos atentos a sus documentos para avanzar con su liquidación.`;
     return text;
   }
 

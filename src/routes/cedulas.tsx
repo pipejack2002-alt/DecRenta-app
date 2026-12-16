@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Minus, Scale } from "lucide-react";
+import { AlertTriangle, BarChart3, Check, CheckCircle2, Minus, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -365,8 +365,16 @@ function DepuracionPanel() {
               Fundamento legal: Art. 336 numeral 3 del E.T. y Art. 1.2.1.20.4 del DUR 1625 de 2016. La ley unifica las 4 subcédulas y aplica el tope del 40 % sobre la base neta general.
             </CardHint>
           </div>
-          <Badge tone={cupoDisponible > 0 ? "ok" : "warn"} className="text-xs px-3 py-1 font-semibold">
-            {cupoDisponible > 0 ? "✅ Dentro del límite legal" : "⚠️ Límite del 40% alcanzado"}
+          <Badge tone={cupoDisponible > 0 ? "ok" : "warn"} className="text-xs px-3 py-1 font-semibold inline-flex items-center gap-1.5">
+            {cupoDisponible > 0 ? (
+              <>
+                <CheckCircle2 className="size-3.5" /> Dentro del límite legal
+              </>
+            ) : (
+              <>
+                <AlertTriangle className="size-3.5" /> Límite del 40 % alcanzado
+              </>
+            )}
           </Badge>
         </div>
 
@@ -394,7 +402,8 @@ function DepuracionPanel() {
       <Card className="overflow-hidden p-0 border-line shadow-sm">
         <div className="border-b border-line bg-mist/60 px-5 py-3">
           <h3 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span>📊</span> Matriz Comparativa Unificada de las 4 Subcédulas
+            <BarChart3 className="size-4 text-forest shrink-0" />
+            <span>Matriz Comparativa Unificada de las 4 Subcédulas</span>
           </h3>
           <p className="text-xs text-muted mt-0.5">
             Muestra el origen exacto de cada valor en las 4 columnas (Trabajo, Honorarios, Capital y No Laborales) y su consolidación en el Total Unificado.

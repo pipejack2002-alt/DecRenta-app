@@ -170,22 +170,43 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line font-mono text-[11px]">
-                    <tr className={uvtGravable <= 1090 ? "bg-emerald-50/70 font-bold text-emerald-950" : ""}>
+                    <tr className={uvtGravable <= 1090 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
                       <td className="py-1.5">0 a 1.090 UVT</td>
                       <td>Hasta {formatCOP(c.uvt * 1090)}</td>
-                      <td>0 % (Exento) {uvtGravable <= 1090 ? "👈 Tramo actual" : ""}</td>
+                      <td className="flex items-center gap-2 py-1.5">
+                        <span>0 % (Exento)</span>
+                        {uvtGravable <= 1090 ? (
+                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
+                            Tramo actual
+                          </span>
+                        ) : null}
+                      </td>
                     </tr>
-                    <tr className={uvtGravable > 1090 && uvtGravable <= 1700 ? "bg-emerald-50/70 font-bold text-emerald-950" : ""}>
+                    <tr className={uvtGravable > 1090 && uvtGravable <= 1700 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
                       <td className="py-1.5">1.090 a 1.700 UVT</td>
                       <td>{formatCOP(c.uvt * 1090 + 1)} a {formatCOP(c.uvt * 1700)}</td>
-                      <td>19 % sobre el exceso de 1.090 UVT {uvtGravable > 1090 && uvtGravable <= 1700 ? "👈 Tramo actual" : ""}</td>
+                      <td className="flex items-center gap-2 py-1.5">
+                        <span>19 % sobre el exceso de 1.090 UVT</span>
+                        {uvtGravable > 1090 && uvtGravable <= 1700 ? (
+                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
+                            Tramo actual
+                          </span>
+                        ) : null}
+                      </td>
                     </tr>
-                    <tr className={uvtGravable > 1700 && uvtGravable <= 4100 ? "bg-emerald-50/70 font-bold text-emerald-950" : ""}>
+                    <tr className={uvtGravable > 1700 && uvtGravable <= 4100 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
                       <td className="py-1.5">1.700 a 4.100 UVT</td>
                       <td>{formatCOP(c.uvt * 1700 + 1)} a {formatCOP(c.uvt * 4100)}</td>
-                      <td>28 % + 116 UVT {uvtGravable > 1700 && uvtGravable <= 4100 ? "👈 Tramo actual" : ""}</td>
+                      <td className="flex items-center gap-2 py-1.5">
+                        <span>28 % + 116 UVT</span>
+                        {uvtGravable > 1700 && uvtGravable <= 4100 ? (
+                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
+                            Tramo actual
+                          </span>
+                        ) : null}
+                      </td>
                     </tr>
-                    <tr className={uvtGravable > 4100 ? "bg-emerald-50/70 font-bold text-emerald-950" : ""}>
+                    <tr className={uvtGravable > 4100 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
                       <td className="py-1.5">4.100 UVT en adelante</td>
                       <td>Más de {formatCOP(c.uvt * 4100)}</td>
                       <td>33 % a 39 %</td>
@@ -251,13 +272,13 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
                   <p className="font-bold text-ink">1. Porcentaje según Años de Declaración:</p>
                   <div className="grid grid-cols-3 gap-2 pt-1 text-center font-mono text-[11px]">
                     <div className={`p-2 rounded border ${anios === 1 ? "border-forest bg-forest-mist font-bold text-forest" : "border-line bg-surface"}`}>
-                      1.er año: 25 % {anios === 1 ? "👈" : ""}
+                      1.er año: 25 %{anios === 1 ? " · Activo" : ""}
                     </div>
                     <div className={`p-2 rounded border ${anios === 2 ? "border-forest bg-forest-mist font-bold text-forest" : "border-line bg-surface"}`}>
-                      2.º año: 50 % {anios === 2 ? "👈" : ""}
+                      2.º año: 50 %{anios === 2 ? " · Activo" : ""}
                     </div>
                     <div className={`p-2 rounded border ${anios >= 3 ? "border-forest bg-forest-mist font-bold text-forest" : "border-line bg-surface"}`}>
-                      3.er año+: 75 % {anios >= 3 ? "👈" : ""}
+                      3.er año+: 75 %{anios >= 3 ? " · Activo" : ""}
                     </div>
                   </div>
                 </div>

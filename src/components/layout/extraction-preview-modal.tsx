@@ -1,4 +1,20 @@
-import { Check, CheckSquare, Square, Sparkles, X } from "lucide-react";
+import {
+  Briefcase,
+  Check,
+  CheckSquare,
+  ChevronDown,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  FolderOpen,
+  Landmark,
+  Lightbulb,
+  Sparkles,
+  Square,
+  TrendingUp,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/lib/store";
@@ -35,10 +51,10 @@ const FIELD_LABELS: Record<string, { label: string; casilla?: number; source?: s
 };
 
 // ─── Agrupación por cédula ──────────────────────────────────────────────────
-const GROUPS: { label: string; icon: string; keys: (keyof typeof FIELD_LABELS)[] }[] = [
+const GROUPS: { label: string; icon: LucideIcon; keys: (keyof typeof FIELD_LABELS)[] }[] = [
   {
     label: "Rentas de Trabajo",
-    icon: "💼",
+    icon: Briefcase,
     keys: [
       "trabajo.salarios", "trabajo.otrasPrestaciones", "trabajo.cesantiasPagadas",
       "trabajo.cesantiasFondo", "trabajo.promedioMensual6m",
@@ -49,22 +65,22 @@ const GROUPS: { label: string; icon: string; keys: (keyof typeof FIELD_LABELS)[]
   },
   {
     label: "Retenciones en la Fuente",
-    icon: "📋",
+    icon: ClipboardList,
     keys: ["extra.retenciones"],
   },
   {
     label: "Patrimonio — Saldos Bancarios, Cesantías y Bienes al 31/12",
-    icon: "🏦",
+    icon: Landmark,
     keys: ["patrimonio.cuentas", "patrimonio.cesantiasFondos", "patrimonio.inmuebles", "patrimonio.obligacionesFinancieras"],
   },
   {
     label: "Rentas de Capital",
-    icon: "📈",
+    icon: TrendingUp,
     keys: ["capital.intereses", "capital.rendimientosCesantias", "capital.componenteInflacionario", "capital.arrendamientos"],
   },
   {
     label: "Otras Cédulas",
-    icon: "📂",
+    icon: FolderOpen,
     keys: ["honorarios.ingresos", "noLaborales.ingresos", "pensiones.ingresos"],
   },
 ];
@@ -192,9 +208,9 @@ export function ExtractionPreviewModal({
 
           {/* Notes banner */}
           {notes && (
-            <div className="rounded-xl border border-line bg-forest-mist/30 px-4 py-3 text-xs leading-relaxed text-forest-deep">
-              <p className="font-semibold uppercase tracking-wider text-[10px] text-forest mb-1">
-                📄 Documento analizado:
+            <div className="rounded-xl border border-line bg-forest-mist/30 px-4 py-3 text-xs leading-relaxed text-ink">
+              <p className="font-semibold uppercase tracking-wider text-[10px] text-forest mb-1 inline-flex items-center gap-1.5">
+                <FileText className="size-3.5" /> Documento analizado:
               </p>
               <p>{notes}</p>
             </div>
@@ -228,14 +244,17 @@ export function ExtractionPreviewModal({
                 className="h-8 rounded-md border border-line bg-surface px-2 font-medium text-ink focus:border-forest focus:outline-none"
               >
                 <option value="replace">Sustituir valor actual</option>
-                <option value="sum">➕ Sumar al valor existente (varios bancos)</option>
+                <option value="sum">Sumar al valor existente (varios bancos)</option>
               </select>
             </div>
           </div>
 
           {mode === "sum" && (
-            <p className="text-[11px] text-forest-deep bg-forest-mist/20 rounded-lg px-3 py-2">
-              💡 <strong>Modo Sumar:</strong> ideal cuando tiene varios bancos. Suba cada extracto por separado y sus saldos y GMF se acumularán.
+            <p className="text-[11px] text-ink-soft bg-forest-mist/30 border border-forest/20 rounded-lg px-3 py-2 flex items-start gap-2">
+              <Lightbulb className="size-3.5 text-gold shrink-0 mt-0.5" />
+              <span>
+                <strong>Modo Sumar:</strong> ideal cuando tiene varios bancos. Suba cada extracto por separado y sus saldos y GMF se acumularán.
+              </span>
             </p>
           )}
 
@@ -244,6 +263,7 @@ export function ExtractionPreviewModal({
             const isCollapsed = collapsed[group.label];
             const groupDetected = group.keys.filter((k) => (initialAmounts[k] ?? 0) > 0).length;
             const groupSelected = group.keys.filter((k) => selected[k]).length;
+            const GroupIcon = group.icon;
 
             return (
               <div key={group.label} className="overflow-hidden rounded-xl border border-line bg-surface">
@@ -254,7 +274,9 @@ export function ExtractionPreviewModal({
                   className="flex w-full items-center justify-between gap-3 bg-bg-raised px-4 py-2.5 text-left hover:bg-surface transition-colors"
                 >
                   <div className="flex items-center gap-2 font-semibold text-xs text-ink">
-                    <span>{group.icon}</span>
+                    <span className="flex size-6 items-center justify-center rounded-md bg-forest-mist text-forest">
+                      <GroupIcon className="size-3.5" />
+                    </span>
                     <span>{group.label}</span>
                     {groupDetected > 0 && (
                       <span className="rounded-full bg-forest text-primary-fg px-2 py-0.5 text-[10px] font-bold">
@@ -264,7 +286,11 @@ export function ExtractionPreviewModal({
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-muted">
                     <span>{groupSelected} marcado{groupSelected !== 1 ? "s" : ""}</span>
-                    <span className="text-faint">{isCollapsed ? "▶" : "▼"}</span>
+                    {isCollapsed ? (
+                      <ChevronRight className="size-3.5 text-faint" />
+                    ) : (
+                      <ChevronDown className="size-3.5 text-faint" />
+                    )}
                   </div>
                 </button>
 

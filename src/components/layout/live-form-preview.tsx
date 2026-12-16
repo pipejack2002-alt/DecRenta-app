@@ -4,7 +4,6 @@ import {
   Maximize2,
   Minimize2,
   Printer,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useState } from "react";
@@ -76,37 +75,37 @@ export function LiveFormPreview({
             : "flex h-full flex-col overflow-hidden"
         }
       >
-        {/* Barra superior de control */}
-        <div className="border-b border-line bg-bg-raised px-4 py-3 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="flex size-2 rounded-full bg-forest animate-pulse" />
-            <Badge tone="forest" className="font-mono text-[10px] uppercase tracking-wider">
-              210 DIAN OFICIAL
+        {/* Barra superior de control (autoadaptable al ancho del panel) */}
+        <div className="border-b border-line bg-bg-raised px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex size-2 rounded-full bg-forest animate-pulse shrink-0" />
+            <Badge tone="forest" className="font-mono text-[10px] uppercase tracking-wider shrink-0">
+              210 DIAN
             </Badge>
-            <span className="font-display text-sm font-bold text-ink truncate max-w-[200px] sm:max-w-[360px]">
+            <span className="font-display text-xs sm:text-sm font-bold text-ink truncate max-w-[160px] xl:max-w-[260px]">
               AG {d.year} · {name}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
             <Button
               size="sm"
               variant="default"
               onClick={exportXlsx}
               title="Descargar Formulario 210 en Excel (.xlsx) estructurado"
-              className="h-8 bg-forest hover:bg-forest-deep text-white text-xs font-semibold px-2.5"
+              className="h-7.5 text-[11px] font-semibold px-2.5"
             >
-              <FileSpreadsheet className="size-3.5 mr-1" />
-              Excel (.xlsx)
+              <FileSpreadsheet className="size-3.5" />
+              Excel
             </Button>
             <Button
               size="sm"
               variant="outline"
               onClick={exportXml}
               title="Descargar XML Prevalidador"
-              className="h-8 px-2 text-xs"
+              className="h-7.5 px-2 text-[11px]"
             >
-              <FileCode className="size-3.5 mr-1 text-forest" />
+              <FileCode className="size-3.5 text-forest" />
               XML
             </Button>
             <Button
@@ -114,7 +113,7 @@ export function LiveFormPreview({
               variant="outline"
               onClick={exportCsv}
               title="Descargar CSV Excel"
-              className="h-8 px-2 text-xs"
+              className="h-7.5 px-2 text-[11px]"
             >
               CSV
             </Button>
@@ -123,7 +122,7 @@ export function LiveFormPreview({
               variant="outline"
               onClick={() => window.print()}
               title="Imprimir / PDF Oficial"
-              className="h-8 px-2 text-xs"
+              className="h-7.5 px-2 text-[11px]"
             >
               <Printer className="size-3.5" />
             </Button>
@@ -152,8 +151,8 @@ export function LiveFormPreview({
         </div>
 
         {/* Contenido scrolleable con el Formulario Oficial DIAN */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-5 bg-[#f3eee4]/60">
-          <OfficialDian210 hideHeaderActions={false} compact={!isModal} />
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-bg-raised/70 scrollbar-subtle">
+          <OfficialDian210 hideHeaderActions={false} hideExportActions compact={!isModal} />
         </div>
 
         {/* Barra inferior de resumen de saldos */}

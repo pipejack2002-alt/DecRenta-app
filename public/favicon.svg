@@ -1,43 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <!-- Gradiente Esmeralda Corporativo HD -->
-    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#064E3B"/>
-      <stop offset="50%" stop-color="#0F766E"/>
-      <stop offset="100%" stop-color="#042F2E"/>
+    <linearGradient id="dpBg" x1="4" y1="2" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f5c4e"/>
+      <stop offset="55%" stop-color="#093c33"/>
+      <stop offset="100%" stop-color="#05221d"/>
     </linearGradient>
-
-    <!-- Gradiente Oro Financiero Premium -->
-    <linearGradient id="favGold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FDE68A"/>
-      <stop offset="50%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#D97706"/>
+    <linearGradient id="dpGold" x1="28" y1="14" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6d586"/>
+      <stop offset="55%" stop-color="#d99a2b"/>
+      <stop offset="100%" stop-color="#b97b18"/>
     </linearGradient>
-
-    <!-- Sombra suave del icono -->
-    <filter id="favGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.4"/>
-    </filter>
+    <linearGradient id="dpRing" x1="2" y1="2" x2="62" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#d99a2b" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0f766e" stop-opacity="0.2"/>
+    </linearGradient>
   </defs>
-
-  <!-- Escudo Base HD -->
-  <rect width="64" height="64" rx="16" fill="url(#favBg)"/>
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="url(#favGold)" stroke-width="2" stroke-opacity="0.75"/>
-
-  <!-- Brillo superior -->
-  <path d="M4 16C4 9.37258 9.37258 4 16 4H48C54.6274 4 60 9.37258 60 16V28C48 30 16 30 4 28V16Z" fill="#FFFFFF" fill-opacity="0.08"/>
-
-  <!-- Símbolo 'D' de DeclaraPro y Balanza Tributaria -->
-  <g filter="url(#favGlow)">
-    <!-- Letra D -->
-    <path d="M18 16H32C41.9411 16 50 23.1634 50 32C50 40.8366 41.9411 48 32 48H18V16Z" fill="none" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M32 16C41.9411 16 50 23.1634 50 32" fill="none" stroke="url(#favGold)" stroke-width="4.5" stroke-linecap="round"/>
-
-    <!-- Puntos de Balanza -->
-    <circle cx="28" cy="30" r="3" fill="url(#favGold)"/>
-    <circle cx="39" cy="30" r="3" fill="url(#favGold)"/>
-
-    <!-- Checkmark de precisión fiscal -->
-    <path d="M26 36L31 41L42 27" stroke="#34D399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#dpBg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="14" stroke="url(#dpRing)" stroke-width="1.6"/>
+  <rect x="17" y="16" width="6.2" height="32" rx="2.8" fill="#f8fafc"/>
+  <path d="M23.2 18.8H32.5C40.5 18.8 46.5 24.4 46.5 32C46.5 39.6 40.5 45.2 32.5 45.2H23.2" stroke="#f8fafc" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32.5 18.8C39.2 18.8 44.6 22.8 46.1 28.6" stroke="url(#dpGold)" stroke-width="4.8" stroke-linecap="round"/>
+  <rect x="28" y="27.2" width="10" height="3.2" rx="1.6" fill="#34d399"/>
+  <rect x="28" y="33.6" width="6.8" height="3.2" rx="1.6" fill="url(#dpGold)"/>
 </svg>

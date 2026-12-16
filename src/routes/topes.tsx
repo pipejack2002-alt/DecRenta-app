@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   ExternalLink,
@@ -419,8 +421,16 @@ export function TopesPage() {
             </div>
           )}
         </div>
-        <Badge tone={c.obligado ? "stamp" : "ok"} className="text-sm px-3 py-1 font-bold">
-          {c.obligado ? "🚨 OBLIGADO A DECLARAR" : "✅ NO OBLIGADO (POR AHORA)"}
+        <Badge tone={c.obligado ? "stamp" : "ok"} className="text-xs sm:text-sm px-3 py-1.5 font-bold inline-flex items-center gap-1.5">
+          {c.obligado ? (
+            <>
+              <AlertTriangle className="size-4" /> OBLIGADO A DECLARAR
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="size-4" /> NO OBLIGADO (POR AHORA)
+            </>
+          )}
         </Badge>
       </Card>
 

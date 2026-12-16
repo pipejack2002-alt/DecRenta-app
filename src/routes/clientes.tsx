@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   RotateCcw,
   BarChart3,
+  Lightbulb,
   Printer,
 } from "lucide-react";
 import { lazy, Suspense, useState, useMemo } from "react";
@@ -468,20 +469,20 @@ function ClientesRoute() {
                       <select
                         value={p.status || "borrador"}
                         onChange={(e) => updateProfileStatus(p.id, e.target.value as ProfileStatus)}
-                        className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none ${
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border cursor-pointer focus:outline-none ${
                           p.status === "presentado"
-                            ? "bg-purple-50 text-purple-800 border-purple-200"
+                            ? "bg-forest-mist text-forest border-forest/25"
                             : p.status === "listo"
-                              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                              ? "bg-ok-mist text-ok border-ok/25"
                               : p.status === "revision"
-                                ? "bg-amber-50 text-amber-800 border-amber-200"
-                                : "bg-gray-100 text-gray-700 border-gray-200"
+                                ? "bg-warn-mist text-warn border-warn/25"
+                                : "bg-bg-raised text-muted border-line"
                         }`}
                       >
-                        <option value="borrador">⏳ Borrador</option>
-                        <option value="revision">🔍 En Revisión</option>
-                        <option value="listo">✅ Lista para Presentar</option>
-                        <option value="presentado">🏛️ Presentada DIAN</option>
+                        <option value="borrador">Borrador</option>
+                        <option value="revision">En Revisión</option>
+                        <option value="listo">Lista para Presentar</option>
+                        <option value="presentado">Presentada DIAN</option>
                       </select>
 
                       <span className="text-[11px] text-muted">
@@ -716,8 +717,11 @@ function ClientesRoute() {
                 </div>
               </div>
 
-              <p className="text-[11px] text-muted leading-relaxed">
-                💡 Se creará una declaración limpia en ceros para este cliente, manteniendo guardadas tus declaraciones anteriores.
+              <p className="text-[11px] text-muted leading-relaxed flex items-start gap-2">
+                <Lightbulb className="size-3.5 text-gold shrink-0 mt-0.5" />
+                <span>
+                  Se creará una declaración limpia en ceros para este cliente, manteniendo guardadas tus declaraciones anteriores.
+                </span>
               </p>
             </div>
 
@@ -840,10 +844,10 @@ function ClientesRoute() {
                   onChange={(e) => setEditStatus(e.target.value as ProfileStatus)}
                   className="w-full h-9 rounded-lg border border-line bg-bg px-3 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-forest"
                 >
-                  <option value="borrador">⏳ Borrador (En captura)</option>
-                  <option value="revision">🔍 En Revisión / Auditoría</option>
-                  <option value="listo">✅ Lista para Presentar en DIAN</option>
-                  <option value="presentado">🏛️ Presentada / Radicada DIAN</option>
+                  <option value="borrador">Borrador (En captura)</option>
+                  <option value="revision">En Revisión / Auditoría</option>
+                  <option value="listo">Lista para Presentar en DIAN</option>
+                  <option value="presentado">Presentada / Radicada DIAN</option>
                 </select>
               </div>
             </div>

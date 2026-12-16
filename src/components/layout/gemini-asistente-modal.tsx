@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  BarChart3,
   Check,
   ChevronDown,
   ChevronUp,
@@ -7,14 +8,19 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Key,
+  Lightbulb,
   Lock,
+  Scale,
   Send,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -44,32 +50,32 @@ interface ModalTurn {
   streaming?: boolean;
 }
 
-const QUICK_PROMPTS = [
+const QUICK_PROMPTS: { icon: LucideIcon; label: string; prompt: string }[] = [
   {
-    emoji: "📝",
+    icon: FileText,
     label: "Explicar cálculo del impuesto y saldo",
     prompt: "¿Cómo se calculó mi impuesto neto y saldo final según la tabla del art. 241 E.T.?",
   },
   {
-    emoji: "📊",
+    icon: BarChart3,
     label: "Resumen de cifras clave",
     prompt:
       "Haz un resumen ejecutivo de mi patrimonio, ingresos de trabajo, depuración y retenciones con mis cifras actuales.",
   },
   {
-    emoji: "⚖️",
+    icon: Scale,
     label: "Tope del 40 % (1.340 UVT)",
     prompt:
       "¿Cómo se calcula el límite conjunto del 40 % y las 1.340 UVT en la cédula general? ¿Qué deducciones van por fuera?",
   },
   {
-    emoji: "🛡️",
+    icon: ShieldCheck,
     label: "Soportes y auditoría DIAN",
     prompt:
       "¿Qué documentos y soportes probatorios exige la DIAN para blindar mi declaración ante una fiscalización?",
   },
   {
-    emoji: "💡",
+    icon: Lightbulb,
     label: "Optimización tributaria",
     prompt:
       "¿Qué estrategias legales (cuentas AFC, dependientes, 1 % de compras con factura electrónica) puedo aplicar para optimizar mi impuesto?",
@@ -460,18 +466,21 @@ export function GeminiAsistenteModal({
 
           {/* Prompts rápidos */}
           <div className="flex flex-wrap gap-1.5">
-            {QUICK_PROMPTS.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                disabled={busy}
-                onClick={() => void handleConsultar(p.prompt)}
-                className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-ink-soft hover:border-forest hover:bg-forest-mist hover:text-forest disabled:opacity-50 transition-colors"
-              >
-                <span>{p.emoji}</span>
-                <span>{p.label}</span>
-              </button>
-            ))}
+            {QUICK_PROMPTS.map((p) => {
+              const PromptIcon = p.icon;
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void handleConsultar(p.prompt)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11.5px] font-medium text-ink-soft hover:border-forest hover:bg-forest-mist hover:text-forest disabled:opacity-50 transition-colors"
+                >
+                  <PromptIcon className="size-3.5 text-forest shrink-0" />
+                  <span>{p.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Conversación */}

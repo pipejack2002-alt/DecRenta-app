@@ -4,9 +4,15 @@ import {
   FileCode,
   FileSpreadsheet,
   FileText,
+  FolderOpen,
+  GripVertical,
+  Info,
+  Lightbulb,
   ListChecks,
+  Maximize2,
   Pencil,
   Printer,
+  Scale,
   Search,
   Settings2,
   UserCheck,
@@ -14,7 +20,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { CatalogManagerModal } from "@/components/layout/catalog-manager-modal";
 import { Button } from "@/components/ui/button";
 import { useAppStore, useComputed } from "@/lib/store";
@@ -42,12 +48,16 @@ import {
 interface OfficialDian210Props {
   compact?: boolean;
   hideHeaderActions?: boolean;
+  hideExportActions?: boolean;
   className?: string;
 }
+
+const FORM_BASE_WIDTH = 1020;
 
 export function OfficialDian210({
   compact = false,
   hideHeaderActions = false,
+  hideExportActions = false,
   className = "",
 }: OfficialDian210Props) {
   const d = useAppStore((s) => s.declaration);
@@ -61,16 +71,90 @@ export function OfficialDian210({
   const id = d.identity;
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [zoomLevel, setZoomLevel] = useState<number>(compact ? 75 : 100);
+  const [viewMode, setViewMode] = useState<"fit" | "custom">("fit");
+  const [customScale, setCustomScale] = useState<number>(compact ? 0.75 : 1);
+  const [stageWidth, setStageWidth] = useState<number>(0);
+  const [sheetHeight, setSheetHeight] = useState<number>(0);
+  const [isDraggingWidth, setIsDraggingWidth] = useState(false);
   const [selectedCasilla, setSelectedCasilla] = useState<number | null>(null);
   const [isEditingDeclarante, setIsEditingDeclarante] = useState(false);
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
   const [catalogModalTab, setCatalogModalTab] = useState<"seccionales" | "ciiu">("seccionales");
 
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
   const [modalYearInput, setModalYearInput] = useState(String(d.year));
   useEffect(() => {
     setModalYearInput(String(d.year));
   }, [d.year]);
+
+  // ResizeObserver moderno para autoadaptar el Formulario 210 a cualquier ancho de pantalla o panel
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    const sheetEl = sheetRef.current;
+    if (typeof ResizeObserver === "undefined") return;
+
+    const ro = new ResizeObserver(() => {
+      if (stageEl) {
+        setStageWidth(stageEl.clientWidth);
+      }
+      if (sheetEl) {
+        setSheetHeight(sheetEl.offsetHeight);
+      }
+    });
+    if (stageEl) ro.observe(stageEl);
+    if (sheetEl) ro.observe(sheetEl);
+    return () => ro.disconnect();
+  }, []);
+
+  const fitScale =
+    stageWidth > 0
+      ? Math.min(1.18, Math.max(0.32, (stageWidth - 28) / FORM_BASE_WIDTH))
+      : compact
+        ? 0.72
+        : 1;
+  const activeScale = viewMode === "fit" ? fitScale : customScale;
+  const zoomPercent = Math.round(activeScale * 100);
+  const displayWidth = Math.round(FORM_BASE_WIDTH * activeScale);
+  const displayHeight = sheetHeight > 0 ? Math.ceil(sheetHeight * activeScale) : undefined;
+
+  const setExactPercent = useCallback((pct: number) => {
+    const clamped = Math.min(150, Math.max(35, pct));
+    setViewMode("custom");
+    setCustomScale(clamped / 100);
+  }, []);
+
+  const handleWidthPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = { startX: e.clientX, startWidth: displayWidth };
+      setIsDraggingWidth(true);
+      document.body.classList.add("is-resizing-panel");
+    },
+    [displayWidth],
+  );
+
+  const handleWidthPointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    // Al estar centrado, arrastrar el borde derecho amplía ambos lados visualmente o el ancho directo
+    const nextWidth = Math.max(360, Math.min(1550, drag.startWidth + (e.clientX - drag.startX) * 1.4));
+    setViewMode("custom");
+    setCustomScale(nextWidth / FORM_BASE_WIDTH);
+  }, []);
+
+  const handleWidthPointerUp = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragRef.current = null;
+    setIsDraggingWidth(false);
+    document.body.classList.remove("is-resizing-panel");
+  }, []);
 
   const fullName =
     [id.primerApellido, id.segundoApellido, id.primerNombre, id.otrosNombres]
@@ -154,74 +238,83 @@ export function OfficialDian210({
 
   return (
     <div className={`space-y-4 ${className}`}>
-      {/* Barra de herramientas superior */}
+      {/* Barra de herramientas moderna y autoadaptable */}
       {!hideHeaderActions && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 shadow-xs print:hidden no-print" data-print-hide>
-          <div className="flex flex-wrap items-center gap-2">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-surface p-2.5 shadow-(--shadow-raise) print:hidden no-print"
+          data-print-hide
+        >
+          <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
             {/* Buscador de casillas */}
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted" />
+            <div className="relative flex-1 min-w-[180px] max-w-xs">
+              <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted pointer-events-none" />
               <input
                 type="text"
                 placeholder="Buscar casilla o concepto..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 w-44 sm:w-60 rounded-lg border border-line bg-surface pl-8 pr-3 text-xs focus:border-forest focus:outline-none"
+                className="h-8 w-full rounded-lg border border-line bg-bg/50 pl-8 pr-7 text-xs text-ink placeholder:text-faint focus:border-forest focus:bg-surface focus:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink text-xs"
+                  aria-label="Limpiar búsqueda"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
                 >
-                  ✕
+                  <X className="size-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-1 border-l border-line pl-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs"
-                onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
-                title="Reducir escala (hacer más pequeño)"
+            {/* Controles de Autoadaptación y Zoom */}
+            <div className="flex items-center gap-1 rounded-lg border border-line bg-bg-raised/70 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("fit")}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                  viewMode === "fit"
+                    ? "bg-forest text-primary-fg shadow-xs"
+                    : "text-ink-soft hover:bg-surface hover:text-ink"
+                }`}
+                title="Autoadaptar automáticamente al ancho disponible"
+              >
+                <Maximize2 className="size-3" />
+                <span>Auto</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setExactPercent(zoomPercent - 10)}
+                className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
+                title="Reducir escala"
+                aria-label="Reducir escala"
               >
                 <ZoomOut className="size-3.5" />
-              </Button>
-              <span className="font-mono text-[11px] text-muted w-10 text-center">
-                {zoomLevel}%
+              </button>
+              <span
+                className="font-mono text-[11px] font-bold text-ink w-10 text-center tabular-nums"
+                title={`Ancho visible: ${displayWidth}px`}
+              >
+                {zoomPercent}%
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs"
-                onClick={() => setZoomLevel((z) => Math.min(130, z + 10))}
+              <button
+                type="button"
+                onClick={() => setExactPercent(zoomPercent + 10)}
+                className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
                 title="Aumentar escala"
+                aria-label="Aumentar escala"
               >
                 <ZoomIn className="size-3.5" />
-              </Button>
-              <button
-                type="button"
-                onClick={() => setZoomLevel(60)}
-                className={`px-1.5 py-0.5 text-[10px] font-mono rounded transition-colors ${zoomLevel === 60 ? "bg-forest text-white font-bold" : "bg-muted-mist hover:bg-forest-mist text-ink"}`}
-                title="Escala compacta 60%"
-              >
-                60%
               </button>
               <button
                 type="button"
-                onClick={() => setZoomLevel(75)}
-                className={`px-1.5 py-0.5 text-[10px] font-mono rounded transition-colors ${zoomLevel === 75 ? "bg-forest text-white font-bold" : "bg-muted-mist hover:bg-forest-mist text-ink"}`}
-                title="Escala media 75%"
-              >
-                75%
-              </button>
-              <button
-                type="button"
-                onClick={() => setZoomLevel(100)}
-                className={`px-1.5 py-0.5 text-[10px] font-mono rounded transition-colors ${zoomLevel === 100 ? "bg-forest text-white font-bold" : "bg-muted-mist hover:bg-forest-mist text-ink"}`}
-                title="Escala 100%"
+                onClick={() => setExactPercent(100)}
+                className={`hidden sm:inline-flex rounded-md px-2 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                  viewMode === "custom" && zoomPercent === 100
+                    ? "bg-forest text-primary-fg shadow-xs"
+                    : "text-muted hover:bg-surface hover:text-ink"
+                }`}
+                title="Escala real 100%"
               >
                 100%
               </button>
@@ -234,82 +327,96 @@ export function OfficialDian210({
               variant="outline"
               size="sm"
               onClick={() => setIsEditingDeclarante(true)}
-              className="h-8 text-xs border-forest/50 text-forest-deep hover:bg-forest-mist font-semibold shadow-xs"
+              className="h-8 text-xs border-forest/40 text-forest hover:bg-forest-mist font-semibold"
               title="Editar Año, Número de formulario, NIT, Nombres, Seccional y Actividad CIIU"
             >
-              <Pencil className="mr-1.5 size-3.5 text-forest" />
+              <Pencil className="size-3.5 text-forest" />
               Editar Cabecera / RUT
             </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => downloadOfficialDian210Pdf(`Formulario_210_Oficial_AG${d.year}_${id.nit || "DIAN"}.pdf`, d, c)}
-              className="h-8 bg-forest hover:bg-forest-deep text-white text-xs font-semibold shadow-xs"
-              title="Descargar el PDF Oficial idéntico al de la DIAN"
-            >
-              <FileText className="mr-1.5 size-3.5" />
-              Descargar PDF Oficial (.pdf)
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportXlsx}
-              className="h-8 text-xs font-semibold border border-line"
-              title="Descargar Formulario 210 en Excel (.xlsx) estructurado"
-            >
-              <FileSpreadsheet className="mr-1.5 size-3.5 text-forest" />
-              Excel (.xlsx)
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportXml}
-              className="h-8 text-xs"
-              title="Descargar archivo XML oficial para el Prevalidador DIAN"
-            >
-              <FileCode className="mr-1.5 size-3.5 text-forest" />
-              XML DIAN
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExportCsv}
-              className="h-8 text-xs"
-              title="Descargar archivo CSV compatible con Excel"
-            >
-              CSV
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => window.print()}
-              className="h-8 text-xs"
-              title="Imprimir en 1 sola hoja vertical exacta"
-            >
-              <Printer className="mr-1.5 size-3.5" />
-              Imprimir / PDF
-            </Button>
+            {!hideExportActions && (
+              <>
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => downloadOfficialDian210Pdf(`Formulario_210_Oficial_AG${d.year}_${id.nit || "DIAN"}.pdf`, d, c)}
+                  className="h-8 text-xs font-semibold"
+                  title="Descargar el PDF Oficial idéntico al de la DIAN"
+                >
+                  <FileText className="size-3.5" />
+                  PDF Oficial
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleExportXlsx}
+                  className="h-8 text-xs font-semibold border border-line"
+                  title="Descargar Formulario 210 en Excel (.xlsx) estructurado"
+                >
+                  <FileSpreadsheet className="size-3.5 text-forest" />
+                  Excel
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportXml}
+                  className="h-8 text-xs"
+                  title="Descargar archivo XML oficial para el Prevalidador DIAN"
+                >
+                  <FileCode className="size-3.5 text-forest" />
+                  XML
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleExportCsv}
+                  className="h-8 text-xs"
+                  title="Descargar archivo CSV compatible con Excel"
+                >
+                  CSV
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.print()}
+                  className="h-8 text-xs"
+                  title="Imprimir en 1 sola hoja vertical exacta"
+                >
+                  <Printer className="size-3.5" />
+                  Imprimir
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}
 
       {/* =========================================================================
-          CONTENEDOR DEL FORMULARIO 210 (RÉPLICA EXACTA DEL Formulario_210_2024.pdf)
+          ESCENARIO AUTOADAPTABLE + REDIMENSIONABLE DEL FORMULARIO 210 DIAN
           ========================================================================= */}
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface/30 p-1 sm:p-2 shadow-xs flex justify-center print:p-0 print:m-0 print:border-none print:bg-transparent print:shadow-none">
-        <div
-          id="dian-form-pdf-container"
-          className="relative bg-white text-black border border-black shadow-sm origin-top select-text print:transform-none! print:m-0! print:w-full! print:max-w-none! print:min-w-0! print:mb-0! print:border-black print:bg-white!"
-          style={{
-            width: "100%",
-            maxWidth: "1060px",
-            minWidth: "960px",
-            transform: zoomLevel !== 100 ? `scale(${zoomLevel / 100})` : "none",
-            transformOrigin: "top center",
-            marginBottom: zoomLevel < 100 ? `-${(100 - zoomLevel) * 11}px` : zoomLevel > 100 ? `${(zoomLevel - 100) * 11}px` : "0",
-            fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
-          }}
-        >
+      <div
+        ref={stageRef}
+        className="relative overflow-x-auto rounded-xl border border-line bg-bg-raised/65 p-2 sm:p-3.5 shadow-inner print:p-0 print:m-0 print:border-none print:bg-transparent print:shadow-none print:overflow-visible"
+      >
+        <div className="mx-auto flex items-start justify-center min-w-fit">
+          {/* Caja escalada con altura real sincronizada por ResizeObserver */}
+          <div
+            className="relative shrink-0 print:w-full! print:h-auto!"
+            style={{
+              width: `${displayWidth}px`,
+              height: displayHeight ? `${displayHeight}px` : undefined,
+            }}
+          >
+            <div
+              ref={sheetRef}
+              id="dian-form-pdf-container"
+              className="relative bg-white text-black border border-black shadow-md origin-top-left select-text print:transform-none! print:m-0! print:w-full! print:max-w-none! print:min-w-0! print:border-black print:bg-white!"
+              style={{
+                width: `${FORM_BASE_WIDTH}px`,
+                transform: `scale(${activeScale})`,
+                transformOrigin: "top left",
+                fontFamily: "Arial, 'Helvetica Neue', Helvetica, sans-serif",
+              }}
+            >
           {/* Marca de agua de fondo */}
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.035] overflow-hidden">
             <svg viewBox="0 0 500 500" className="size-[850px] text-black fill-current">
@@ -1113,6 +1220,34 @@ export function OfficialDian210({
               </div>
             </div>
           </div>
+            </div>
+
+            {/* Tirador de arrastre lateral para cambiar libremente el ancho del Formulario 210 */}
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Arrastrar para redimensionar el ancho del Formulario 210"
+              data-print-hide
+              data-testid="form210-resize-handle"
+              onPointerDown={handleWidthPointerDown}
+              onPointerMove={handleWidthPointerMove}
+              onPointerUp={handleWidthPointerUp}
+              onPointerCancel={handleWidthPointerUp}
+              onDoubleClick={() => setViewMode("fit")}
+              title="Arrastra para ajustar el ancho del formulario · Doble clic para autoadaptar"
+              className="hidden md:flex print:hidden no-print absolute top-0 -right-3.5 bottom-0 w-4 cursor-col-resize items-center justify-center group select-none z-20"
+            >
+              <div
+                className={`h-24 w-1.5 rounded-full transition-all flex items-center justify-center ${
+                  isDraggingWidth
+                    ? "h-36 w-4 bg-forest text-primary-fg shadow-md"
+                    : "bg-line-strong/70 group-hover:w-4 group-hover:bg-forest group-hover:text-primary-fg"
+                }`}
+              >
+                <GripVertical className="size-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1173,9 +1308,10 @@ export function OfficialDian210({
                 </div>
 
                 {instructivo && (
-                  <div className="bg-white/80 rounded-xl p-3 border border-forest/10 space-y-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-forest">
-                      📖 Instructivo Oficial DIAN (MUISCA):
+                  <div className="bg-surface/90 rounded-xl p-3 border border-forest/15 space-y-1">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-forest">
+                      <BookOpen className="size-3.5" />
+                      Instructivo Oficial DIAN (MUISCA):
                     </span>
                     <p className="text-ink text-xs leading-relaxed">
                       {instructivo}
@@ -1450,7 +1586,7 @@ export function OfficialDian210({
                     >
                       {seccionales.map((s) => (
                         <option key={s.code} value={s.code}>
-                          {s.code} · {s.name} {s.isCustom ? "⭐" : ""}
+                          {s.code} · {s.name} {s.isCustom ? "(Personalizada)" : ""}
                         </option>
                       ))}
                     </select>
@@ -1492,7 +1628,7 @@ export function OfficialDian210({
                     >
                       {ciiuList.map((s) => (
                         <option key={s.code} value={s.code}>
-                          {s.code} · {s.name} {s.isCustom ? "⭐" : ""}
+                          {s.code} · {s.name} {s.isCustom ? "(Personalizada)" : ""}
                         </option>
                       ))}
                     </select>
@@ -1800,15 +1936,23 @@ function CasillaInspectorModal({
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-3">
                         <div className="flex items-start gap-2 min-w-0 flex-1">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 border mt-0.5 ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold shrink-0 border mt-0.5 ${
                               isInfo
-                                ? "bg-sky-50 text-sky-800 border-sky-200"
+                                ? "bg-forest-mist text-forest border-forest/25"
                                 : isNegative
-                                ? "bg-rose-100 text-rose-800 border-rose-300"
-                                : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                                ? "bg-stamp-mist text-stamp border-stamp/30"
+                                : "bg-ok-mist text-ok border-ok/30"
                             }`}
                           >
-                            {isInfo ? "ℹ️ Dato" : isNegative ? "(-) Resta" : "(+) Suma"}
+                            {isInfo ? (
+                              <>
+                                <Info className="size-3" /> Dato
+                              </>
+                            ) : isNegative ? (
+                              "(-) Resta"
+                            ) : (
+                              "(+) Suma"
+                            )}
                           </span>
                           <span className="font-semibold text-ink leading-snug wrap-break-word">{it.label}</span>
                         </div>
@@ -1825,13 +1969,15 @@ function CasillaInspectorModal({
                         </span>
                       </div>
                       {it.source && (
-                        <p className="text-[10.5px] text-muted font-mono flex items-center gap-1 pl-1">
-                          📂 <span className="text-ink-soft font-medium">{it.source}</span>
+                        <p className="text-[10.5px] text-muted font-mono flex items-center gap-1.5 pl-1">
+                          <FolderOpen className="size-3 text-forest shrink-0" />
+                          <span className="text-ink-soft font-medium">{it.source}</span>
                         </p>
                       )}
                       {it.legal && (
-                        <p className="text-[10px] text-forest font-medium pl-1">
-                          ⚖️ {it.legal}
+                        <p className="text-[10px] text-forest font-medium flex items-center gap-1.5 pl-1">
+                          <Scale className="size-3 shrink-0" />
+                          <span>{it.legal}</span>
                         </p>
                       )}
                     </div>
@@ -1853,8 +1999,9 @@ function CasillaInspectorModal({
 
               {/* Nota probatoria / Explicativa */}
               {itemized.footnote && (
-                <p className="text-[11px] text-ink-soft leading-relaxed italic bg-mist/50 p-2.5 rounded-md border border-line">
-                  💡 {itemized.footnote}
+                <p className="text-[11px] text-ink-soft leading-relaxed bg-bg-raised/70 p-2.5 rounded-lg border border-line flex items-start gap-2">
+                  <Lightbulb className="size-3.5 text-gold shrink-0 mt-0.5" />
+                  <span>{itemized.footnote}</span>
                 </p>
               )}
 

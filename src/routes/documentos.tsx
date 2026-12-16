@@ -21,6 +21,8 @@ import {
   ExternalLink,
   ChevronDown,
   ChevronUp,
+  Lightbulb,
+  Zap,
 } from "lucide-react";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { extractDocument, revisarDocumento } from "@/lib/ai/ask";
@@ -249,7 +251,7 @@ function generateLocalAuditReport(d: ReturnType<typeof useAppStore.getState>["de
     ? `Saldo a Favor: ${formatCOP(c.saldoFavor)}`
     : "Saldo a Pagar: $ 0 (Sin impuesto a cargo)";
 
-  return `📋 INFORME DE AUDITORÍA Y CONTROL PROBATORIO (AG ${d.year})
+  return `INFORME DE AUDITORÍA Y CONTROL PROBATORIO (AG ${d.year})
 
 1. ESTADO DEL CONTRIBUYENTE:
 • Nombre: ${nombre} | NIT: ${nit}
@@ -279,7 +281,7 @@ function generateLocalAuditReport(d: ReturnType<typeof useAppStore.getState>["de
   - Extractos bancarios que respalden las consignaciones y movimientos del año.
   - Copia del RUT vigente.
 
-✅ DICTAMEN: EXPEDIENTE CONSISTENTE Y APTO PARA PRESENTACIÓN ELECTRÓNICA ANTE LA DIAN.`;
+DICTAMEN: EXPEDIENTE CONSISTENTE Y APTO PARA PRESENTACIÓN ELECTRÓNICA ANTE LA DIAN.`;
 }
 
 function MalPanel({
@@ -1083,8 +1085,11 @@ function SubirPanel() {
             <p className="text-sm font-bold text-ink">
               Arrastre y suelte cualquier soporte aquí (o haga clic para seleccionar)
             </p>
-            <p className="text-xs text-muted max-w-xl">
-              ⚡ <strong>Detección automática instantánea:</strong> Reconoce Formato 220, Exógena, RUT, extractos bancarios (Bancolombia, Nu, Davivienda, etc.), cesantías, PILA, medicina prepagada, deudas, predial y más.
+            <p className="text-xs text-muted max-w-xl inline-flex items-start gap-1.5 text-left">
+              <Zap className="size-3.5 text-gold shrink-0 mt-0.5" />
+              <span>
+                <strong>Detección automática instantánea:</strong> Reconoce Formato 220, Exógena, RUT, extractos bancarios (Bancolombia, Nu, Davivienda, etc.), cesantías, PILA, medicina prepagada, deudas, predial y más.
+              </span>
             </p>
           </div>
           <span className="rounded-full bg-bg-raised px-3 py-1 text-[11px] font-medium text-faint border border-line">
@@ -1144,7 +1149,8 @@ function SubirPanel() {
                 }}
                 className="gap-1.5 text-xs"
               >
-                💡 Interpretar con Gemini
+                <Lightbulb className="size-3.5 text-forest" />
+                Interpretar con Gemini
               </Button>
             )}
           </div>
@@ -1237,7 +1243,7 @@ function SubirPanel() {
                           <Button
                             size="sm"
                             variant="default"
-                            className="gap-1.5 text-xs bg-forest hover:bg-forest-deep text-white"
+                            className="gap-1.5 text-xs"
                             onClick={() => extraerDocExistente(doc)}
                           >
                             <Sparkles className="size-3.5" />
@@ -1266,7 +1272,8 @@ function SubirPanel() {
                           setGeminiModalOpen(true);
                         }}
                       >
-                        💡 Interpretar con Gemini
+                        <Lightbulb className="size-3.5 text-forest" />
+                        Interpretar con Gemini
                       </Button>
                     </div>
                   </Card>
@@ -1554,7 +1561,7 @@ function NormasPanel() {
         setCitation(detected.citation);
         setTitle(detected.title);
         setText(clientRes.text.slice(0, MAX_NORMA_CHARS));
-        setSuccessMsg(`📄 Archivo «${file.name}» leído y clasificado como ${docMeta(detected.kind).label}. Puede revisar los datos y confirmar.`);
+        setSuccessMsg(`Archivo «${file.name}» leído y clasificado como ${docMeta(detected.kind).label}. Puede revisar los datos y confirmar.`);
       } else {
         // Fallback a servidor
         const blob = new Blob([arrayBuffer]);
@@ -1582,7 +1589,7 @@ function NormasPanel() {
           setCitation(detected.citation);
           setTitle(detected.title);
           setText(serverRes.text.slice(0, MAX_NORMA_CHARS));
-          setSuccessMsg(`📄 Archivo «${file.name}» procesado con OCR. Revise y pulse 'Añadir al Expediente'.`);
+          setSuccessMsg(`Archivo «${file.name}» procesado con OCR. Revise y pulse 'Añadir al Expediente'.`);
         } else {
           setErr("No se pudo extraer texto del archivo normativo. Puede escribir o pegar el articulado manualmente.");
         }
@@ -1777,7 +1784,8 @@ function NormasPanel() {
               }}
               className="gap-1.5 text-xs text-forest border-forest/30"
             >
-              💡 Analizar con Asistente IA
+              <Lightbulb className="size-3.5 text-forest" />
+              Analizar con Asistente IA
             </Button>
           )}
         </div>

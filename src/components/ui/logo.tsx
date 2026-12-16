@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -15,6 +16,8 @@ export function Logo({
   hideTextOnMobile = false,
   variant = "colored",
 }: LogoProps) {
+  const uid = useId().replace(/:/g, "");
+
   const iconSizes = {
     sm: "size-7",
     md: "size-9",
@@ -23,116 +26,95 @@ export function Logo({
   };
 
   const textSizes = {
-    sm: "text-base",
-    md: "text-lg",
+    sm: "text-[15px]",
+    md: "text-[17px]",
     lg: "text-2xl",
     xl: "text-3xl",
   };
 
   const subtextSizes = {
-    sm: "text-[9px]",
-    md: "text-[10px]",
-    lg: "text-xs",
-    xl: "text-sm",
+    sm: "text-[8.5px]",
+    md: "text-[9.5px]",
+    lg: "text-[11px]",
+    xl: "text-xs",
   };
 
   return (
     <div className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      {/* Icono Isotipo HD DeclaraPro */}
+      {/* Isotipo Institucional DeclaraPro 210 — Geometría Suiza Fintech */}
       <div className={cn("relative shrink-0 flex items-center justify-center", iconSizes[size])}>
         <svg
           viewBox="0 0 48 48"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-md transition-transform duration-300 hover:scale-105"
+          className="size-full transition-transform duration-200 hover:scale-[1.03]"
+          aria-hidden="true"
         >
           <defs>
-            {/* Gradiente principal Esmeralda Profundo */}
-            <linearGradient id="declaraEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#064E3B" />
-              <stop offset="50%" stopColor="#0F766E" />
-              <stop offset="100%" stopColor="#042F2E" />
+            <linearGradient id={`dp-bg-${uid}`} x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0f5c4e" />
+              <stop offset="55%" stopColor="#093c33" />
+              <stop offset="100%" stopColor="#05221d" />
             </linearGradient>
-
-            {/* Gradiente Oro Financiero Premium */}
-            <linearGradient id="declaraGold" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FDE68A" />
-              <stop offset="45%" stopColor="#F59E0B" />
-              <stop offset="100%" stopColor="#D97706" />
+            <linearGradient id={`dp-gold-${uid}`} x1="20" y1="11" x2="37" y2="35" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#f6d586" />
+              <stop offset="55%" stopColor="#d99a2b" />
+              <stop offset="100%" stopColor="#b97b18" />
             </linearGradient>
-
-            {/* Gradiente de brillo reflectante */}
-            <linearGradient id="declaraShine" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.0" />
+            <linearGradient id={`dp-ring-${uid}`} x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#5eead4" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="#d99a2b" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#0f766e" stopOpacity="0.2" />
             </linearGradient>
-
-            {/* Sombra suave interna */}
-            <filter id="declaraShadow" x="-10%" y="-10%" width="120%" height="120%">
-              <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000000" floodOpacity="0.35" />
-            </filter>
           </defs>
 
-          {/* Escudo / Fondo Geométrico redondeado */}
+          {/* Base arquitectónica con bisel sutil */}
+          <rect x="2" y="2" width="44" height="44" rx="11" fill={`url(#dp-bg-${uid})`} />
           <rect
-            x="2"
-            y="2"
-            width="44"
-            height="44"
-            rx="12"
-            fill="url(#declaraEmerald)"
-            stroke="url(#declaraGold)"
-            strokeWidth="1.5"
+            x="2.75"
+            y="2.75"
+            width="42.5"
+            height="42.5"
+            rx="10.25"
+            stroke={`url(#dp-ring-${uid})`}
+            strokeWidth="1.25"
           />
 
-          {/* Brillo superior en bisel */}
-          <rect
-            x="3"
-            y="3"
-            width="42"
-            height="21"
-            rx="10"
-            fill="url(#declaraShine)"
+          {/* Retícula minimalista de libro fiscal */}
+          <path
+            d="M11 35.5H37"
+            stroke="#ffffff"
+            strokeOpacity="0.1"
+            strokeWidth="1"
           />
 
-          {/* Emblema 'D' Estilizada y Balanza Fiscal */}
-          <g filter="url(#declaraShadow)">
-            {/* Trazo vertical de la D */}
-            <path
-              d="M13 13C13 12.4477 13.4477 12 14 12H24C31.1797 12 37 17.8203 37 25C37 32.1797 31.1797 38 24 38H14C13.4477 38 13 37.5523 13 37V13Z"
-              fill="none"
-              stroke="#F8FAFC"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+          {/* Pilar vertical geométrico de la D (Estabilidad patrimonial) */}
+          <rect x="13" y="12" width="4.5" height="24" rx="2" fill="#f8fafc" />
 
-            {/* Arco dorado de aceleración */}
-            <path
-              d="M24 12C31.1797 12 37 17.8203 37 25"
-              fill="none"
-              stroke="url(#declaraGold)"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-            />
+          {/* Arco principal de la D */}
+          <path
+            d="M17.5 14H24.5C30.4 14 34.8 18.2 34.8 24C34.8 29.8 30.4 34 24.5 34H17.5"
+            stroke="#f8fafc"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
 
-            {/* Balanza / Casillas de verificación en verde neón */}
-            <circle cx="21" cy="24" r="2.2" fill="url(#declaraGold)" />
-            <circle cx="29" cy="24" r="2.2" fill="url(#declaraGold)" />
-            
-            {/* Checkmark central en el pilar */}
-            <path
-              d="M20 28.5L23.5 32L31 22.5"
-              stroke="#34D399"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
+          {/* Keystone superior en Oro Fiscal (Precisión tributaria) */}
+          <path
+            d="M24.5 14C29.4 14 33.4 17 34.5 21.4"
+            stroke={`url(#dp-gold-${uid})`}
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+
+          {/* Barras de balance / casillas internas */}
+          <rect x="21" y="20.5" width="7.5" height="2.4" rx="1.2" fill="#34d399" />
+          <rect x="21" y="25.2" width="5" height="2.4" rx="1.2" fill={`url(#dp-gold-${uid})`} />
         </svg>
       </div>
 
-      {/* Texto de Marca */}
+      {/* Logotipo tipográfico */}
       {showText && (
         <div className={cn("flex-col justify-center", hideTextOnMobile ? "hidden sm:flex" : "flex")}>
           <div className="flex items-center gap-1.5 leading-none">
@@ -158,9 +140,9 @@ export function Logo({
           </div>
           <span
             className={cn(
-              "font-medium uppercase tracking-[0.18em]",
+              "mt-0.5 font-semibold uppercase tracking-[0.16em]",
               subtextSizes[size],
-              variant === "light" ? "text-emerald-200/80" : "text-muted"
+              variant === "light" ? "text-emerald-200/80" : "text-muted",
             )}
           >
             Renta Persona Natural · DIAN

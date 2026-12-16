@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   AlertCircle,
+  BarChart3,
+  Briefcase,
   Check,
   ChevronDown,
   ChevronUp,
@@ -8,12 +10,17 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   Key,
+  Lightbulb,
+  Scale,
   Send,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -49,38 +56,38 @@ interface ChatTurn {
   streaming?: boolean;
 }
 
-const PROMPTS = [
+const PROMPTS: { icon: LucideIcon; label: string; prompt: string }[] = [
   {
-    emoji: "📝",
+    icon: FileText,
     label: "Explicar cálculo del impuesto y saldo",
     prompt: "¿Cómo se calculó mi impuesto neto y saldo final según la tabla del art. 241 E.T.?",
   },
   {
-    emoji: "📊",
+    icon: BarChart3,
     label: "Resumen de cifras clave y estado",
     prompt:
       "Haz un resumen ejecutivo de mi patrimonio, ingresos de trabajo, depuración y retenciones con mis cifras actuales.",
   },
   {
-    emoji: "⚖️",
+    icon: Scale,
     label: "Tope del 40 % (1.340 UVT) y deducciones",
     prompt:
       "¿Cómo se calcula el límite conjunto del 40 % y las 1.340 UVT en la cédula general? ¿Cuáles deducciones y rentas exentas aplican de forma independiente?",
   },
   {
-    emoji: "🛡️",
+    icon: ShieldCheck,
     label: "Soportes y auditoría DIAN",
     prompt:
       "¿Qué documentos y soportes probatorios exige la DIAN para blindar mi declaración ante una fiscalización?",
   },
   {
-    emoji: "💡",
+    icon: Lightbulb,
     label: "Optimización y beneficios tributarios",
     prompt:
       "¿Qué estrategias legales (cuentas AFC, dependientes económicos, 1 % de compras con factura electrónica) puedo aplicar para optimizar mi impuesto?",
   },
   {
-    emoji: "💼",
+    icon: Briefcase,
     label: "25 % exención vs. costos en honorarios",
     prompt:
       "¿Por qué no puedo tomar el 25 % de renta exenta laboral sobre honorarios si también resto costos y gastos de la actividad?",
@@ -443,18 +450,21 @@ function AsistentePage() {
           Consultas rápidas sobre su declaración (AG {d.year}):
         </p>
         <div className="flex flex-wrap gap-2">
-          {PROMPTS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              disabled={busy}
-              className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-ink-soft hover:border-forest hover:bg-forest-mist/40 disabled:opacity-50 transition-colors"
-              onClick={() => void run(p.prompt)}
-            >
-              <span>{p.emoji}</span>
-              <span>{p.label}</span>
-            </button>
-          ))}
+          {PROMPTS.map((p) => {
+            const PromptIcon = p.icon;
+            return (
+              <button
+                key={p.label}
+                type="button"
+                disabled={busy}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink-soft hover:border-forest hover:bg-forest-mist/50 hover:text-forest disabled:opacity-50 transition-colors"
+                onClick={() => void run(p.prompt)}
+              >
+                <PromptIcon className="size-3.5 text-forest shrink-0" />
+                <span>{p.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

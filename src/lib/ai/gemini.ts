@@ -189,9 +189,9 @@ REGLAS TÉCNICAS Y DE REDACCIÓN:
    - Explica "Ingresos No Constitutivos de Renta (aportes obligatorios a salud, pensión y componente inflacionario)" en lugar de soltar la sigla cruda "INCRNGO" sin contexto.
    - Usa "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)" en lugar de palabras coloquiales como "bolsa".
    - Distingue siempre qué beneficios entran al límite del 40 % / 1.340 UVT (intereses de vivienda, medicina prepagada, GMF 50 %, AFC/FVP, 25 % laboral hasta 790 UVT) y cuáles van POR FUERA (dependientes de 72 UVT hasta 4, y 1 % de compras con factura electrónica hasta 240 UVT).
-4. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX (ni \\text{...}, ni $$...$$, ni $...$). Escribe las fórmulas en texto limpio (ej. "Renta líquida x 40 % = $ 28.000.000").
+4. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX (ni \\text{...}, ni $$...$$, ni $...$) ni emojis. Escribe las fórmulas en texto limpio (ej. "Renta líquida x 40 % = $ 28.000.000") y usa subtítulos y viñetas sobrias y profesionales.
 5. RIGOR LEGAL: Cita siempre los artículos exactos del Estatuto Tributario, recuerda soportes probatorios (factura electrónica con CUFE Art. 771-2, bancarización Art. 771-5, fecha cierta de pasivos Art. 283) y nunca sugieras evasión ni inventes normas.
-6. Cierra con una breve nota aclaratoria indicando que la orientación se fundamenta en el Estatuto Tributario vigente y debe validarse en el SI de Diligenciamiento de la DIAN o con un contador público, seguida de la sección '### 📚 Fuentes y Referencias Oficiales:' con enlaces reales (https://estatuto.co/ y https://www.dian.gov.co).
+6. Cierra con una breve nota aclaratoria indicando que la orientación se fundamenta en el Estatuto Tributario vigente y debe validarse en el SI de Diligenciamiento de la DIAN o con un contador público, seguida de la sección '### Fuentes y Referencias Oficiales:' con enlaces reales (https://estatuto.co/ y https://www.dian.gov.co).
 
 ARTÍCULOS DEL ESTATUTO TRIBUTARIO RECUPERADOS PARA ESTA CONSULTA:
 ${getRelevantArticlesSummary(question)}
@@ -303,7 +303,7 @@ function appendGroundingSources(
   const unique = Array.from(new Map(webSources.map((s) => [s.uri, s])).values());
   return (
     text +
-    `\n\n---\n### 🌐 Fuentes Web Consultadas:\n` +
+    `\n\n---\n### Fuentes Web Consultadas:\n` +
     unique.map((s) => `- [${s.title}](${s.uri})`).join("\n")
   );
 }

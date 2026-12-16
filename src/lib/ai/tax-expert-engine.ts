@@ -37,7 +37,7 @@ Si deseas, pregúntame sobre tu obligación de declarar, cálculo del impuesto (
     (q.includes("25") || q.includes("exenta") || q.includes("exención")) &&
     (q.includes("honorario") || q.includes("costo") || q.includes("gasto") || q.includes("independiente"))
   ) {
-    return `### ⚖️ Análisis Jurídico: 25 % de Renta Exenta vs. Imputación de Costos y Gastos
+    return `### Análisis Jurídico: 25 % de Renta Exenta vs. Imputación de Costos y Gastos
 
 En el régimen tributario colombiano para personas naturales (Cédula General - Rentas de Trabajo), **la ley prohíbe de forma expresa tomar simultáneamente el 25 % de renta exenta laboral y deducir costos y gastos procedentes sobre los mismos honorarios o compensaciones por servicios personales**.
 
@@ -62,8 +62,8 @@ En el régimen tributario colombiano para personas naturales (Cédula General - 
 * **Escenario B (Costos Reales Bajos o Nulos)**: Si no tiene soportes con factura electrónica o sus costos son mínimos, le conviene **acogerse a la renta exenta automática del 25 % (hasta 790 UVT)** en rentas de trabajo.
 
 ---
-${context ? `### 📊 Contexto de su Declaración:\n${context}\n\n` : ""}
-### 📚 Fuentes y Referencias Oficiales:
+${context ? `### Contexto de su Declaración:\n${context}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
 - [Estatuto Tributario Art. 206 — Rentas de Trabajo Exentas](https://estatuto.co/206)
 - [Estatuto Tributario Art. 336 — Renta Líquida Cedular de la Cédula General](https://estatuto.co/336)
 - [Estatuto Tributario Art. 103 — Rentas Exclusivas de Trabajo](https://estatuto.co/103)
@@ -81,7 +81,7 @@ ${context ? `### 📊 Contexto de su Declaración:\n${context}\n\n` : ""}
     (q.includes("tope") && q.includes("deducci")) ||
     (q.includes("limite") && q.includes("cedul"))
   ) {
-    return `### 🛡️ Depuración Cedular: Límite del 40 % (1.340 UVT) y Deducciones Especiales
+    return `### Depuración Cedular: Límite del 40 % (1.340 UVT) y Deducciones Especiales
 
 En la **Cédula General** (Rentas de Trabajo, de Capital y No Laborales), la Ley 2277 de 2022 fijó reglas estrictas para el cómputo de rentas exentas y deducciones imputables.
 
@@ -120,8 +120,8 @@ Base Gravable (Casilla 94) = Renta Líquida Ordinaria
 \`\`\`
 
 ---
-${context ? `### 📊 Contexto y Cifras de su Formulario 210:\n${context}\n\n` : ""}
-### 📚 Fuentes y Referencias Oficiales:
+${context ? `### Contexto y Cifras de su Formulario 210:\n${context}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
 - [Estatuto Tributario Art. 336 — Renta Líquida Cedular de la Cédula General](https://estatuto.co/336)
 - [Estatuto Tributario Art. 387 — Deducción por Dependientes y Salud Prepagada](https://estatuto.co/387)
 - [Estatuto Tributario Art. 119 — Deducción de Intereses de Vivienda](https://estatuto.co/119)
@@ -136,7 +136,7 @@ ${context ? `### 📊 Contexto y Cifras de su Formulario 210:\n${context}\n\n` :
     (q.includes("tabla") && q.includes("tarifa")) ||
     (q.includes("calcul") && q.includes("impuesto"))
   ) {
-    return `### 📈 Liquidación del Impuesto de Renta: Tabla Progresiva del Artículo 241 E.T.
+    return `### Liquidación del Impuesto de Renta: Tabla Progresiva del Artículo 241 E.T.
 
 El impuesto sobre la renta de las personas naturales residentes para la Cédula General y Pensiones se liquida aplicando la tabla progresiva y marginal en Unidades de Valor Tributario (UVT) prevista en el **Artículo 241 del Estatuto Tributario**.
 
@@ -169,8 +169,8 @@ El impuesto sobre la renta de las personas naturales residentes para la Cédula 
    \`\`\`
 
 ---
-${context ? `### 📊 Cifras Actuales de su Declaración:\n${context}\n\n` : ""}
-### 📚 Fuentes y Referencias Oficiales:
+${context ? `### Cifras Actuales de su Declaración:\n${context}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
 - [Estatuto Tributario Art. 241 — Tarifa para las personas naturales residentes](https://estatuto.co/241)
 - [Estatuto Tributario Art. 807 — Cálculo del Anticipo de Renta](https://estatuto.co/807)
 - [Estatuto Tributario Art. 373 — Imputación de Retenciones en la Fuente](https://estatuto.co/373)
@@ -187,7 +187,7 @@ ${context ? `### 📊 Cifras Actuales de su Declaración:\n${context}\n\n` : ""}
     q.includes("documento") ||
     q.includes("prueba")
   ) {
-    return `### 🛡️ Blindaje y Soportes Probatorios Exigidos por la DIAN (Art. 771-2 y 771-5 E.T.)
+    return `### Blindaje y Soportes Probatorios Exigidos por la DIAN (Art. 771-2 y 771-5 E.T.)
 
 Para que las cifras declaradas en el Formulario 210 tengan plena validez fiscal y resistan un requerimiento ordinario o inspección tributaria de la DIAN, el declarante debe conservar durante el término de firmeza (3 a 5 años) los siguientes soportes:
 
@@ -215,8 +215,8 @@ Para que las cifras declaradas en el Formulario 210 tengan plena validez fiscal 
 * **Certificados de Deudas a 31 de Diciembre**: Expedidos por entidades financieras o acreedores con NIT y personería jurídica.
 
 ---
-${context ? `### 📊 Contexto del Declarante:\n${context}\n\n` : ""}
-### 📚 Fuentes y Referencias Oficiales:
+${context ? `### Contexto del Declarante:\n${context}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
 - [Estatuto Tributario Art. 771-2 — Procedencia de costos y deducciones con factura](https://estatuto.co/771-2)
 - [Estatuto Tributario Art. 771-5 — Medios de pago para aceptación de costos y deducciones](https://estatuto.co/771-5)
 - [Estatuto Tributario Art. 638 y 714 — Término de Firmeza de las Declaraciones](https://estatuto.co/714)
@@ -242,7 +242,7 @@ ${context ? `### 📊 Contexto del Declarante:\n${context}\n\n` : ""}
           .join("\n\n")
       : `* **Artículo 26 del E.T. — Depuración de la Renta**:\n  De los ingresos brutos se restan las devoluciones, costos e ingresos no constitutivos de renta para obtener la renta líquida.\n* **Artículo 336 del E.T. — Depuración de la Cédula General**:\n  Régimen aplicable a rentas de trabajo, capital y no laborales con límite conjunto del 40 % o 1.340 UVT.`;
 
-  return `### 💡 Orientación Tributaria Experta: Formulario 210 DIAN
+  return `### Orientación Tributaria Experta: Formulario 210 DIAN
 
 Estimado declarante, a continuación se presenta la respuesta técnica y el marco normativo aplicable a su consulta:
 
@@ -262,9 +262,9 @@ ${articlesBlock}
 3. **Cálculo del Impuesto**: Aplique la tabla progresiva del Art. 241 E.T. sobre la base gravable final y deduzca las retenciones en la fuente efectivamente practicadas.
 
 ---
-${context ? `### 📊 Cifras y Estado del Expediente:\n${context}\n\n` : ""}
-${normas ? `### 📜 Normativa Específica del Expediente:\n${normas}\n\n` : ""}
-### 📚 Fuentes y Referencias Oficiales:
+${context ? `### Cifras y Estado del Expediente:\n${context}\n\n` : ""}
+${normas ? `### Normativa Específica del Expediente:\n${normas}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
 - [Estatuto Tributario de Colombia (Versión Oficial en Línea)](https://estatuto.co/)
 - [DIAN Portal Oficial — Información de Renta Personas Naturales](https://www.dian.gov.co)
 - [Secretaría del Senado — Ley 2277 de 2022](http://www.secretariasenado.gov.co/senado/basedoc/ley_2277_2022.html)

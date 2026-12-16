@@ -152,7 +152,7 @@ function CalendarioPage() {
             >
               {seccionales.map((s) => (
                 <option key={s.code} value={s.code}>
-                  {s.code} · {s.name} {s.isCustom ? "⭐" : ""}
+                  {s.code} · {s.name} {s.isCustom ? "(Personalizada)" : ""}
                 </option>
               ))}
             </select>

@@ -209,7 +209,7 @@ function FormularioPage() {
 
       {/* Componente Central del Formulario Oficial DIAN 210 */}
       <div className="dian-form-wrapper w-full print:w-full print:m-0 print:p-0">
-        <OfficialDian210 />
+        <OfficialDian210 hideExportActions />
       </div>
 
       {/* Información Legal y Control de Recaudo */}

@@ -56,12 +56,14 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
-  --radius: 14px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius: 10px;
 
   --shadow-page:
     0 1px 0 rgba(15, 31, 28, 0.04),
@@ -239,6 +241,70 @@
   input[type="range"] {
     accent-color: var(--color-forest);
   }
+
+  /* Barras de desplazamiento sutiles y modernas (desktop & sidebar) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-line-strong) 80%, transparent) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-line-strong) 72%, transparent);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-forest) 55%, transparent);
+    border: 1.5px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+/* Scrollbar oculto elegante para sidebar y barras horizontales */
+.scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.scrollbar-subtle:hover {
+  scrollbar-color: color-mix(in srgb, var(--color-line-strong) 75%, transparent) transparent;
+}
+.scrollbar-subtle::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-subtle::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+.scrollbar-subtle:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-line-strong) 75%, transparent);
+}
+
+/* Cursor durante arrastre de paneles redimensionables */
+body.is-resizing-panel,
+body.is-resizing-panel * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* Hoja oficial DIAN 210 siempre en tinta negra sobre papel blanco incluso en Modo Oscuro */
+#dian-form-pdf-container,
+#dian-form-pdf-container h1,
+#dian-form-pdf-container h2,
+#dian-form-pdf-container h3,
+#dian-form-pdf-container h4 {
+  color: #000000;
 }
 
 /* Animación sutil de entrada por página */

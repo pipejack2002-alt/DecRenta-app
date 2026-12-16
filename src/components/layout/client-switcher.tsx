@@ -27,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { downloadFile } from "@/lib/tax/export-dian";
+import { cn } from "@/lib/utils";
 
 export function ClientSwitcher() {
   const [mounted, setMounted] = useState(false);
@@ -154,11 +155,11 @@ export function ClientSwitcher() {
         title="Cambiar, editar o crear clientes y declaraciones (Gestor Multi-Cliente)"
       >
         <Users className="size-4 text-forest shrink-0" />
-        <div className="max-w-[118px] sm:max-w-[170px] truncate">
+        <div className="min-w-[84px] max-w-[135px] sm:max-w-[175px] truncate">
           <span className="block font-semibold leading-tight text-ink truncate">{activeProfile.name || currentName}</span>
           <span className="block text-[10px] text-muted truncate">NIT: {activeProfile.nit || currentNit}</span>
         </div>
-        <StatusPill status={activeProfile.status} className="hidden sm:inline-flex" />
+        <StatusPill status={activeProfile.status} className="hidden xl:inline-flex" />
         <ChevronDown className="size-3 text-muted shrink-0 ml-0.5" />
       </button>
 
@@ -286,12 +287,14 @@ export function ClientSwitcher() {
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
                     Declaraciones Guardadas ({profiles.length || 1})
                   </h4>
-                  <Input
-                    placeholder="🔍 Buscar por nombre o NIT..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="max-w-xs text-xs h-8 bg-surface"
-                  />
+                  <div className="relative max-w-xs w-full">
+                    <Input
+                      placeholder="Buscar por nombre o NIT..."
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="text-xs h-8 bg-surface"
+                    />
+                  </div>
                 </div>
 
                 {/* Lista de Clientes */}
@@ -343,10 +346,10 @@ export function ClientSwitcher() {
                               className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:border-forest shadow-sm"
                               title="Cambiar estado de la declaración"
                             >
-                              <option value="borrador">📝 Borrador</option>
-                              <option value="revision">⏳ En Revisión</option>
-                              <option value="listo">✨ Listo</option>
-                              <option value="presentado">✅ Presentado DIAN</option>
+                              <option value="borrador">Borrador</option>
+                              <option value="revision">En Revisión</option>
+                              <option value="listo">Listo</option>
+                              <option value="presentado">Presentado DIAN</option>
                             </select>
 
                             {/* Botón Pasar a Año Siguiente (Rollover) */}
@@ -558,7 +561,7 @@ export function ClientSwitcher() {
 }
 
 function StatusPill({ status, className = "" }: { status?: ProfileStatus; className?: string }) {
-  const base = `inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide ${className}`;
+  const base = cn("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[9px] font-semibold tracking-wide", className);
   switch (status) {
     case "presentado":
       return (

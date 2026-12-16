@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { FileText, Printer, Copy, Check, Download, BookOpen } from "lucide-react";
+import { FileText, Printer, Copy, Check, Download, BookOpen, Pencil } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { LEGAL_TEMPLATES, type LegalTemplate } from "@/lib/docs/legal-templates";
 import { Button } from "@/components/ui/button";
@@ -146,8 +146,9 @@ export function FormatosLegalesModal({
                 placeholder="Texto del formato..."
               />
             </div>
-            <span className="text-[11px] text-muted block text-right">
-              ✏️ El texto es editable directamente en la caja antes de imprimir o copiar.
+            <span className="text-[11px] text-muted inline-flex items-center justify-end gap-1.5">
+              <Pencil className="size-3 text-forest" />
+              <span>El texto es editable directamente en la caja antes de imprimir o copiar.</span>
             </span>
           </div>
         </div>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Bot,
   CalendarCheck2,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   FileText,
+  MinusCircle,
   Percent,
   RefreshCw,
   RotateCcw,
@@ -369,14 +371,16 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
             <div className="space-y-1 border-t border-line/60 pt-2 font-mono text-[11px] text-muted">
               {syncResult.logs.map((entry, idx) => (
                 <div key={`${entry.source}-${idx}`} className="flex items-start gap-2">
-                  <span>
-                    {entry.status === "updated"
-                      ? "🆕"
-                      : entry.status === "ok"
-                        ? "✅"
-                        : entry.status === "unchanged"
-                          ? "➖"
-                          : "⚠️"}
+                  <span className="mt-0.5 shrink-0">
+                    {entry.status === "updated" ? (
+                      <Sparkles className="size-3.5 text-forest" />
+                    ) : entry.status === "ok" ? (
+                      <CheckCircle2 className="size-3.5 text-ok" />
+                    ) : entry.status === "unchanged" ? (
+                      <MinusCircle className="size-3.5 text-muted" />
+                    ) : (
+                      <AlertTriangle className="size-3.5 text-warn" />
+                    )}
                   </span>
                   <span>
                     <strong className="text-ink">[{entry.source}]</strong> {entry.message}

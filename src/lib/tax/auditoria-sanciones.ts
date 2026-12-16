@@ -66,10 +66,10 @@ export function calcularBeneficioAuditoria({
     diagnostico = `El impuesto neto del año anterior ($ ${impuestoNetoAnterior.toLocaleString("es-CO")}) es inferior a las 71 UVT requeridas ($ ${baseMinima71UvtPesos.toLocaleString("es-CO")}). Por ley no procede el Beneficio de Auditoría.`;
   } else if (aplicaFirmeza6Meses) {
     estado = "firme_6m";
-    diagnostico = `🎉 ¡Beneficio de Auditoría Total! Su impuesto neto se incrementó en un ${incrementoPorcentaje.toFixed(1)} % (>= 35 %). Su declaración quedará en FIRMEZA TOTAL en tan solo 6 MESES siguientes a la presentación.`;
+    diagnostico = `Beneficio de Auditoría Total (6 meses): Su impuesto neto se incrementó en un ${incrementoPorcentaje.toFixed(1)} % (>= 35 %). Su declaración quedará en FIRMEZA TOTAL en tan solo 6 MESES siguientes a la presentación.`;
   } else if (aplicaFirmeza12Meses) {
     estado = "firme_12m";
-    diagnostico = `🛡️ Beneficio de Auditoría de 12 Meses: Su impuesto neto se incrementó en un ${incrementoPorcentaje.toFixed(1)} % (>= 25 %). Su declaración quedará en FIRMEZA en 12 MESES. (Para 6 meses requeriría adicionar $ ${adicionalRequerido6Meses.toLocaleString("es-CO")}).`;
+    diagnostico = `Beneficio de Auditoría de 12 Meses: Su impuesto neto se incrementó en un ${incrementoPorcentaje.toFixed(1)} % (>= 25 %). Su declaración quedará en FIRMEZA en 12 MESES. (Para 6 meses requeriría adicionar $ ${adicionalRequerido6Meses.toLocaleString("es-CO")}).`;
   } else {
     estado = "requiere_adicion";
     diagnostico = `Su impuesto creció un ${incrementoPorcentaje.toFixed(1)} %. Con una adición voluntaria de $ ${adicionalRequerido12Meses.toLocaleString("es-CO")} puede blindar su declaración en 12 meses, o con $ ${adicionalRequerido6Meses.toLocaleString("es-CO")} en 6 meses.`;

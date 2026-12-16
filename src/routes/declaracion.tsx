@@ -1,6 +1,26 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Columns2, Eye, FileText, History, Maximize2, Settings2, Sparkles, Plus, Sliders, Minimize2, Users, UserCheck, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  Briefcase,
+  Columns2,
+  Eye,
+  FileText,
+  GripVertical,
+  History,
+  Info,
+  Lightbulb,
+  Maximize2,
+  Minimize2,
+  Plus,
+  Settings2,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
 import { MoneyField, TextField, ToggleField } from "@/components/layout/money-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,8 +78,24 @@ const SECTIONS = [
 function DeclaracionPage() {
   const [sec, setSec] = useState<(typeof SECTIONS)[number]["id"]>("id");
   const [splitScreen, setSplitScreen] = useState(false);
-  const [splitRatio, setSplitRatio] = useState<number>(45);
+  const [splitRatio, setSplitRatio] = useState<number>(46);
+  const [isDesktop, setIsDesktop] = useState(true);
+  const splitGroupRef = useGroupRef();
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  function applySplitPreset(ratio: number) {
+    setSplitRatio(ratio);
+    splitGroupRef.current?.setLayout({ form: ratio, preview: 100 - ratio });
+  }
   const [compensacionesOpen, setCompensacionesOpen] = useState(false);
   const [initialCompTipo, setInitialCompTipo] = useState<TipoCompensacion>("capital");
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
@@ -141,73 +177,61 @@ function DeclaracionPage() {
         ]}
       />
 
-      {/* Barra de control de proporción de pantalla para modo dividido */}
+      {/* Barra moderna de control para paneles redimensionables */}
       {splitScreen && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 bg-forest-mist/60 border border-forest/30 rounded-xl shadow-xs animate-in fade-in">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-forest-mist/60 border border-forest/25 rounded-xl shadow-xs animate-in fade-in">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-forest flex items-center gap-1.5">
               <Sliders className="size-3.5" />
-              Proporción de pantalla:
+              Paneles ajustables:
             </span>
             <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setSplitRatio(35)}
-                className={cn("px-2.5 py-1 text-xs rounded-md font-mono transition-colors", splitRatio === 35 ? "bg-forest text-white font-bold shadow-xs" : "bg-surface border border-line text-ink hover:bg-forest-mist")}
-                title="35% Formulario · 65% PDF 210"
-              >
-                35 / 65
-              </button>
-              <button
-                type="button"
-                onClick={() => setSplitRatio(45)}
-                className={cn("px-2.5 py-1 text-xs rounded-md font-mono transition-colors", splitRatio === 45 ? "bg-forest text-white font-bold shadow-xs" : "bg-surface border border-line text-ink hover:bg-forest-mist")}
-                title="45% Formulario · 55% PDF 210"
-              >
-                45 / 55 (Recomendado)
-              </button>
-              <button
-                type="button"
-                onClick={() => setSplitRatio(55)}
-                className={cn("px-2.5 py-1 text-xs rounded-md font-mono transition-colors", splitRatio === 55 ? "bg-forest text-white font-bold shadow-xs" : "bg-surface border border-line text-ink hover:bg-forest-mist")}
-                title="55% Formulario · 45% PDF 210"
-              >
-                55 / 45
-              </button>
-              <button
-                type="button"
-                onClick={() => setSplitRatio(65)}
-                className={cn("px-2.5 py-1 text-xs rounded-md font-mono transition-colors", splitRatio === 65 ? "bg-forest text-white font-bold shadow-xs" : "bg-surface border border-line text-ink hover:bg-forest-mist")}
-                title="65% Formulario · 35% PDF 210"
-              >
-                65 / 35
-              </button>
+              {[
+                { r: 35, label: "35 / 65" },
+                { r: 46, label: "46 / 54" },
+                { r: 55, label: "55 / 45" },
+                { r: 65, label: "65 / 35" },
+              ].map((p) => (
+                <button
+                  key={p.r}
+                  type="button"
+                  onClick={() => applySplitPreset(p.r)}
+                  className={cn(
+                    "px-2.5 py-1 text-xs rounded-md font-mono transition-colors",
+                    Math.abs(splitRatio - p.r) <= 2
+                      ? "bg-forest text-primary-fg font-bold shadow-xs"
+                      : "bg-surface border border-line text-ink hover:bg-forest-mist",
+                  )}
+                  title={`${p.r}% Formulario · ${100 - p.r}% 210 DIAN`}
+                >
+                  {p.label}
+                </button>
+              ))}
             </div>
           </div>
-          <div className="flex items-center gap-2.5 ml-auto">
-            <span className="text-xs text-muted font-mono hidden sm:inline">Formulario: <strong>{splitRatio}%</strong> · 210 DIAN: <strong>{100 - splitRatio}%</strong></span>
-            <input
-              type="range"
-              min={25}
-              max={75}
-              value={splitRatio}
-              onChange={(e) => setSplitRatio(Number(e.target.value))}
-              className="w-28 accent-(--color-forest) cursor-pointer"
-              title="Arrastra para ajustar el tamaño de cada panel milimétricamente"
-            />
+          <div className="flex items-center gap-2 ml-auto text-xs text-muted">
+            <GripVertical className="size-3.5 text-forest hidden lg:inline" />
+            <span className="hidden lg:inline">
+              Arrastra la barra central para fijar cualquier ancho ·{" "}
+              <strong className="font-mono text-ink">{Math.round(splitRatio)}%</strong> /{" "}
+              <strong className="font-mono text-ink">{Math.round(100 - splitRatio)}%</strong>
+            </span>
+            <span className="lg:hidden">Vista apilada adaptada a pantalla compacta</span>
           </div>
         </div>
       )}
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pb-1 scrollbar-subtle">
         {SECTIONS.map((s) => (
           <button
             key={s.id}
             type="button"
             onClick={() => setSec(s.id)}
             className={cn(
-              "h-11 shrink-0 rounded-full px-4 text-sm transition-colors",
-              sec === s.id ? "bg-forest text-primary-fg" : "bg-surface text-ink-soft shadow-[0_0_0_1px_var(--color-line)]",
+              "h-9 shrink-0 rounded-lg px-3.5 text-xs font-semibold transition-all",
+              sec === s.id
+                ? "bg-forest text-primary-fg shadow-xs"
+                : "bg-surface text-ink-soft border border-line hover:border-forest/35 hover:text-ink",
             )}
           >
             {s.label}
@@ -215,14 +239,9 @@ function DeclaracionPage() {
         ))}
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-6 w-full items-start">
-        <div
-          className="w-full min-w-0 space-y-4 transition-all duration-150"
-          style={{
-            flex: splitScreen ? `0 0 ${splitRatio}%` : "1 1 auto",
-            maxWidth: splitScreen ? `${splitRatio}%` : "100%",
-          }}
-        >
+      {(() => {
+        const formSections = (
+          <div className="w-full min-w-0 space-y-4">
               {sec === "id" && (
                 <Card className="space-y-4">
                   <CardTitle>Datos del declarante y encabezado</CardTitle>
@@ -353,7 +372,7 @@ function DeclaracionPage() {
                     >
                       {seccionales.map((s) => (
                         <option key={s.code} value={s.code}>
-                          {s.code} · {s.name} {s.isCustom ? "⭐" : ""}
+                          {s.code} · {s.name} {s.isCustom ? "(Personalizada)" : ""}
                         </option>
                       ))}
                     </select>
@@ -392,7 +411,7 @@ function DeclaracionPage() {
                     >
                       {ciiuList.map((s) => (
                         <option key={s.code} value={s.code}>
-                          {s.code} · {s.name} {s.isCustom ? "⭐" : ""}
+                          {s.code} · {s.name} {s.isCustom ? "(Personalizada)" : ""}
                         </option>
                       ))}
                     </select>
@@ -998,10 +1017,13 @@ function DeclaracionPage() {
                   </div>
                 )}
 
-                <p className="text-[11.5px] text-muted leading-relaxed">
-                  💡 <strong>Beneficio Doble Concurrente:</strong> Cada dependiente seleccionado otorga: 
-                  1) <strong>Deducción del 10% del ingreso laboral</strong> (máx. 32 UVT/mes = {formatCOP((c.uvt || 0) * 32)}/mes) en la Casilla 39/40 (dentro del 40%).
-                  2) <strong>72 UVT anuales adicionales</strong> ({formatCOP((c.uvt || 0) * 72)}) por CADA dependiente en la Casilla 139 (fuera del 40%).
+                <p className="text-[11.5px] text-muted leading-relaxed flex items-start gap-2">
+                  <Lightbulb className="size-4 text-gold shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Beneficio Doble Concurrente:</strong> Cada dependiente seleccionado otorga:{" "}
+                    1) <strong>Deducción del 10% del ingreso laboral</strong> (máx. 32 UVT/mes = {formatCOP((c.uvt || 0) * 32)}/mes) en la Casilla 39/40 (dentro del 40%).{" "}
+                    2) <strong>72 UVT anuales adicionales</strong> ({formatCOP((c.uvt || 0) * 72)}) por CADA dependiente en la Casilla 139 (fuera del 40%).
+                  </span>
                 </p>
               </div>
             </Card>
@@ -1094,8 +1116,11 @@ function DeclaracionPage() {
                   />
                 </div>
                 {c.casillas[140] ? (
-                  <p className="rounded-md bg-warn-mist px-3 py-2 text-xs text-warn font-medium">
-                    ⚠️ Casilla 140 marcada: Los costos superan el 60 % de los ingresos brutos. Deben estar plenamente soportados con factura electrónica de validación previa.
+                  <p className="rounded-lg bg-warn-mist border border-warn/25 px-3 py-2 text-xs text-warn font-medium flex items-start gap-2">
+                    <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                    <span>
+                      Casilla 140 marcada: Los costos superan el 60 % de los ingresos brutos. Deben estar plenamente soportados con factura electrónica de validación previa.
+                    </span>
                   </p>
                 ) : null}
               </div>
@@ -1211,8 +1236,11 @@ function DeclaracionPage() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-blue-900 leading-relaxed font-medium">
-                      ℹ️ Como tienes ingresos laborales registrados en la pestaña <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10% por dependientes</strong> se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>72 UVT</strong> en la <strong>Casilla 139</strong>. Por norma legal (Art. 387 E.T.), la deducción no se duplica en honorarios.
+                    <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
+                      <Info className="size-4 text-forest shrink-0 mt-0.5" />
+                      <span>
+                        Como tienes ingresos laborales registrados en la pestaña <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10% por dependientes</strong> se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>72 UVT</strong> en la <strong>Casilla 139</strong>. Por norma legal (Art. 387 E.T.), la deducción no se duplica en honorarios.
+                      </span>
                     </p>
 
                     {d.trabajo.dependientesDetalle && d.trabajo.dependientesDetalle.length > 0 && (
@@ -1274,8 +1302,11 @@ function DeclaracionPage() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-forest-deep leading-relaxed font-medium">
-                      💼 Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, para rentas que no provienen de relación laboral (honorarios), un mismo dependiente solo da lugar a una deducción: el 1er dependiente se aplica a la <strong>deducción del 10% (Casilla 51)</strong> y los dependientes adicionales se aplican a las <strong>72 UVT anuales cada uno (Casilla 139)</strong>.
+                    <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
+                      <Briefcase className="size-4 text-forest shrink-0 mt-0.5" />
+                      <span>
+                        Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, para rentas que no provienen de relación laboral (honorarios), un mismo dependiente solo da lugar a una deducción: el 1er dependiente se aplica a la <strong>deducción del 10% (Casilla 51)</strong> y los dependientes adicionales se aplican a las <strong>72 UVT anuales cada uno (Casilla 139)</strong>.
+                      </span>
                     </p>
 
                     <div className="flex gap-2">
@@ -1877,8 +1908,11 @@ function DeclaracionPage() {
                   />
                 </div>
                 {c.casillas[140] ? (
-                  <p className="rounded-md bg-warn-mist px-3 py-2 text-xs text-warn font-medium">
-                    ⚠️ Casilla 140 marcada: Los costos y deducciones superan el 60 % de los ingresos brutos. Deben contar con soporte de factura electrónica y bancarización.
+                  <p className="rounded-lg bg-warn-mist border border-warn/25 px-3 py-2 text-xs text-warn font-medium flex items-start gap-2">
+                    <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                    <span>
+                      Casilla 140 marcada: Los costos y deducciones superan el 60 % de los ingresos brutos. Deben contar con soporte de factura electrónica y bancarización.
+                    </span>
                   </p>
                 ) : null}
               </div>
@@ -2508,72 +2542,131 @@ function DeclaracionPage() {
               </div>
             </Card>
           )}
-        </div>
+          </div>
+        );
 
-        {splitScreen ? (
-          <aside
-            className="hidden lg:flex flex-col sticky top-20 h-[calc(100vh-6rem)] min-w-0 transition-all duration-150 shrink-0"
-            style={{
-              flex: `0 0 calc(${100 - splitRatio}% - 1.5rem)`,
-              maxWidth: `calc(${100 - splitRatio}% - 1.5rem)`,
-            }}
-          >
-            <Suspense
-              fallback={
-                <div className="flex h-full items-center justify-center rounded-2xl border border-line bg-surface p-8 text-xs text-muted">
-                  Cargando Formulario 210 en vivo…
-                </div>
-              }
+        if (splitScreen && isDesktop) {
+          return (
+            <Group
+              orientation="horizontal"
+              groupRef={splitGroupRef}
+              onLayoutChanged={(layout) => {
+                if (typeof layout.form === "number" && layout.form >= 20 && layout.form <= 80) {
+                  setSplitRatio(Math.round(layout.form));
+                }
+              }}
+              className="h-[calc(100vh-11rem)] min-h-[600px] w-full items-stretch"
             >
-              <LiveFormPreview />
-            </Suspense>
-          </aside>
-        ) : (
-          <aside className="space-y-3 lg:sticky lg:top-24 h-[calc(100vh-7rem)] flex flex-col min-h-0 w-full lg:w-72 shrink-0">
-            <Card className="flex flex-col h-full overflow-hidden p-3.5 sm:p-4 gap-2">
-              {/* 1. Encabezado Fijo */}
-              <div className="shrink-0 flex items-center justify-between border-b border-line pb-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Cifras vivas</p>
-                {c.casillas[136] > 0 ? (
-                  <Badge tone="warn" className="text-[10px]">Saldo a pagar</Badge>
-                ) : c.casillas[137] > 0 ? (
-                  <Badge tone="forest" className="text-[10px]">Saldo a favor</Badge>
-                ) : (
-                  <Badge tone="ok" className="text-[10px]">En tiempo real</Badge>
-                )}
-              </div>
-
-              {/* 2. Indicador Principal Fijo */}
-              <div
-                className={cn(
-                  "shrink-0 rounded-xl p-2.5 border space-y-0.5",
-                  c.casillas[136] > 0
-                    ? "border-amber-200 bg-amber-50/70"
-                    : c.casillas[137] > 0
-                    ? "border-emerald-200 bg-emerald-50/70"
-                    : "border-line bg-muted-mist/40",
-                )}
+              <Panel
+                id="form"
+                defaultSize="46%"
+                minSize="25%"
+                maxSize="75%"
+                className="min-w-0 overflow-y-auto pr-2 scrollbar-subtle"
               >
-                <span className="text-[10.5px] font-medium text-muted block">
-                  {c.casillas[136] > 0
-                    ? "136. Total Saldo a Pagar"
-                    : c.casillas[137] > 0
-                    ? "137. Total Saldo a Favor"
-                    : "126. Impuesto Neto de Renta"}
+                {formSections}
+              </Panel>
+
+              <Separator
+                id="split-divider"
+                data-testid="split-resize-handle"
+                title="Arrastra para ajustar el ancho de los paneles · Doble clic para restablecer"
+                className="group relative mx-1 flex w-3.5 shrink-0 cursor-col-resize items-center justify-center rounded-md transition-colors hover:bg-forest-mist/70 active:bg-forest-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/40"
+              >
+                <span className="h-full w-[2px] rounded-full bg-line group-hover:bg-forest/70 group-active:bg-forest transition-colors" />
+                <span className="absolute flex h-9 w-5 items-center justify-center rounded-md border border-line bg-surface text-muted shadow-xs group-hover:border-forest group-hover:bg-forest group-hover:text-primary-fg group-active:border-forest group-active:bg-forest group-active:text-primary-fg transition-all">
+                  <GripVertical className="size-3.5" />
                 </span>
-                <span
+              </Separator>
+
+              <Panel
+                id="preview"
+                defaultSize="54%"
+                minSize="25%"
+                maxSize="75%"
+                className="min-w-0 pl-1"
+              >
+                <Suspense
+                  fallback={
+                    <div className="flex h-full items-center justify-center rounded-xl border border-line bg-surface p-8 text-xs text-muted">
+                      Cargando Formulario 210 en vivo…
+                    </div>
+                  }
+                >
+                  <LiveFormPreview />
+                </Suspense>
+              </Panel>
+            </Group>
+          );
+        }
+
+        if (splitScreen) {
+          return (
+            <div className="flex flex-col gap-5 w-full">
+              {formSections}
+              <div className="min-h-[540px]">
+                <Suspense
+                  fallback={
+                    <div className="flex h-64 items-center justify-center rounded-xl border border-line bg-surface p-8 text-xs text-muted">
+                      Cargando Formulario 210 en vivo…
+                    </div>
+                  }
+                >
+                  <LiveFormPreview />
+                </Suspense>
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <div className="flex flex-col lg:flex-row gap-6 w-full items-start">
+            <div className="w-full min-w-0 flex-1">{formSections}</div>
+            <aside className="space-y-3 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] flex flex-col min-h-0 w-full lg:w-72 shrink-0">
+              <Card className="flex flex-col h-full overflow-hidden p-3.5 sm:p-4 gap-2">
+                {/* 1. Encabezado Fijo */}
+                <div className="shrink-0 flex items-center justify-between border-b border-line pb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Cifras vivas</p>
+                  {c.casillas[136] > 0 ? (
+                    <Badge tone="warn" className="text-[10px]">Saldo a pagar</Badge>
+                  ) : c.casillas[137] > 0 ? (
+                    <Badge tone="forest" className="text-[10px]">Saldo a favor</Badge>
+                  ) : (
+                    <Badge tone="ok" className="text-[10px]">En tiempo real</Badge>
+                  )}
+                </div>
+
+                {/* 2. Indicador Principal Fijo */}
+                <div
                   className={cn(
-                    "text-xl font-bold tracking-tight font-display block leading-tight",
+                    "shrink-0 rounded-xl p-2.5 border space-y-0.5",
                     c.casillas[136] > 0
-                      ? "text-amber-800"
+                      ? "border-stamp/30 bg-stamp-mist/70"
                       : c.casillas[137] > 0
-                      ? "text-emerald-700 font-mono"
-                      : "text-ink",
+                        ? "border-ok/30 bg-ok-mist/70"
+                        : "border-line bg-bg-raised/60",
                   )}
                 >
-                  {formatCOP(c.casillas[136] || c.casillas[137] || c.casillas[126] || 0)}
-                </span>
-              </div>
+                  <span className="text-[10.5px] font-medium text-muted block">
+                    {c.casillas[136] > 0
+                      ? "136. Total Saldo a Pagar"
+                      : c.casillas[137] > 0
+                        ? "137. Total Saldo a Favor"
+                        : "126. Impuesto Neto de Renta"}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-xl font-bold tracking-tight font-mono tabular-nums block leading-tight",
+                      c.casillas[136] > 0
+                        ? "text-stamp"
+                        : c.casillas[137] > 0
+                          ? "text-ok"
+                          : "text-ink",
+                    )}
+                  >
+                    {formatCOP(c.casillas[136] || c.casillas[137] || c.casillas[126] || 0)}
+                  </span>
+                </div>
 
               {/* 3. Cuerpo Desplazable Autónomo */}
               <div className="flex-1 overflow-y-auto pr-1 space-y-3 min-h-0 text-xs">
@@ -2769,8 +2862,9 @@ function DeclaracionPage() {
               </div>
             </Card>
           </aside>
-        )}
-      </div>
+          </div>
+        );
+      })()}
 
       <Suspense fallback={null}>
         {previewModalOpen ? (
