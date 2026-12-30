@@ -4,6 +4,7 @@ import { AlertList } from "@/components/layout/alert-list";
 import { ComparacionPatrimonialCard } from "@/components/layout/comparacion-patrimonial-card";
 import { BeneficioAuditoriaCard } from "@/components/layout/beneficio-auditoria-card";
 import { AnticipoCard } from "@/components/layout/anticipo-card";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
@@ -381,14 +382,20 @@ function LiquidacionPage() {
       </section>
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between border-t border-line pt-6 mt-8">
-        <Button asChild variant="outline">
-          <Link to="/cedulas">← 4. Depuración Cedular</Link>
-        </Button>
-        <Button asChild className="gap-2">
-          <Link to="/formulario">6. Continuar a Formulario 210 DIAN →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        prev={{
+          to: "/cedulas",
+          step: "04",
+          eyebrow: "Paso anterior",
+          label: "Depuración Cedular",
+        }}
+        next={{
+          to: "/formulario",
+          step: "06",
+          eyebrow: "Siguiente paso",
+          label: "Formulario 210 DIAN",
+        }}
+      />
     </div>
   );
 }

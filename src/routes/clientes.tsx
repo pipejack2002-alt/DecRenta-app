@@ -11,7 +11,7 @@ import {
   Download,
   Upload,
   Plus,
-  ArrowRight,
+  FolderOpen,
   Sparkles,
   FileSpreadsheet,
   FileText,
@@ -604,7 +604,7 @@ function ClientesRoute() {
                         className="h-8 bg-forest text-primary-fg hover:bg-forest-deep text-xs font-semibold gap-1.5"
                         title="Abrir y cargar esta declaración en el espacio de trabajo"
                       >
-                        <ArrowRight className="size-3.5" />
+                        <FolderOpen className="size-3.5" />
                         Abrir Declaración
                       </Button>
                     ) : (

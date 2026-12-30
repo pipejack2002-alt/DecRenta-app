@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
-  ArrowRight,
   Calculator,
   CalendarDays,
   CheckCircle2,
-  ChevronRight,
+  ClipboardPen,
   FileCheck,
   FileSpreadsheet,
   FileStack,
+  FileUp,
+  Gauge,
   Info,
   Landmark,
   Layers,
@@ -155,7 +156,6 @@ function Home() {
                   <Link to="/declaracion">
                     <Zap className="size-4 text-[#0c4a3e]" />
                     <span>Iniciar Declaración</span>
-                    <ArrowRight className="size-3.5" />
                   </Link>
                 </Button>
 
@@ -223,9 +223,10 @@ function Home() {
                   </p>
                   <Link
                     to="/declaracion"
-                    className="text-[11px] font-semibold text-emerald-200 hover:text-white inline-flex items-center gap-0.5"
+                    className="mt-1 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-100 hover:bg-white/20 hover:text-white transition-colors"
                   >
-                    Continuar <ChevronRight className="size-3" />
+                    <ClipboardPen className="size-3" />
+                    <span>Abrir 210</span>
                   </Link>
                 </div>
               </div>
@@ -433,9 +434,10 @@ function Home() {
             <Info className="size-4 text-forest shrink-0" />
             ¿Necesitas verificar los 5 topes oficiales (incluyendo tarjeta de crédito y compras totales)?
           </span>
-          <Button asChild size="sm" variant="outline">
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
             <Link to="/topes">
-              Diagnóstico Completo de Topes <ArrowRight className="size-3.5" />
+              <Gauge className="size-3.5 text-forest" />
+              <span>Diagnóstico Completo de Topes</span>
             </Link>
           </Button>
         </div>
@@ -469,6 +471,7 @@ function Home() {
               title: "Carga de Soportes",
               desc: "Sube el Excel de Exógena DIAN o certificados. El motor clasifica ingresos, cuentas, deudas y retenciones.",
               cta: "Cargar archivos",
+              ctaIcon: FileUp,
             },
             {
               step: "02",
@@ -478,6 +481,7 @@ function Home() {
               title: "Captura y Cédulas",
               desc: "Diligencia patrimonio, trabajo, honorarios, capital, dividendos y ganancias ocasionales con ayudas por casilla.",
               cta: "Diligenciar casillas",
+              ctaIcon: ClipboardPen,
             },
             {
               step: "03",
@@ -487,6 +491,7 @@ function Home() {
               title: "Exenciones y Límites",
               desc: `Visualiza la depuración del 25 % laboral (${computed.regime.topeExenta25Uvt} UVT), dependientes (${computed.regime.dependienteAdicionalUvt} UVT), 1 % FE y el tope del 40 % / ${computed.regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT.`,
               cta: "Ver depuración",
+              ctaIcon: Scale,
             },
             {
               step: "04",
@@ -496,29 +501,33 @@ function Home() {
               title: "Descarga Oficial DIAN",
               desc: "Exporta tu PDF oficial 210, Excel formulado, XML Muisca e Informe Ejecutivo listo para entregar.",
               cta: "Generar descargables",
+              ctaIcon: FileCheck,
             },
-          ].map((card) => (
-            <Link key={card.step} to={card.to} className="group block">
-              <Card className="h-full hover-lift flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-forest-mist font-mono text-xs font-bold text-forest">
-                      {card.step}
-                    </span>
-                    <Badge tone={card.tone}>{card.badge}</Badge>
+          ].map((card) => {
+            const CtaIcon = card.ctaIcon;
+            return (
+              <Link key={card.step} to={card.to} className="group block">
+                <Card className="h-full hover-lift flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex size-8 items-center justify-center rounded-xl bg-forest-mist font-mono text-xs font-bold text-forest">
+                        {card.step}
+                      </span>
+                      <Badge tone={card.tone}>{card.badge}</Badge>
+                    </div>
+                    <h3 className="mt-3.5 font-display text-base font-bold text-ink group-hover:text-forest transition-colors">
+                      {card.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-muted leading-relaxed">{card.desc}</p>
                   </div>
-                  <h3 className="mt-3.5 font-display text-base font-bold text-ink group-hover:text-forest transition-colors">
-                    {card.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs text-muted leading-relaxed">{card.desc}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-line/60 text-xs font-semibold text-forest inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                  <span>{card.cta}</span>
-                  <ArrowRight className="size-3.5" />
-                </div>
-              </Card>
-            </Link>
-          ))}
+                  <div className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-forest/20 bg-forest-mist/70 px-3 py-1.5 text-xs font-semibold text-forest-deep group-hover:border-forest group-hover:bg-forest group-hover:text-primary-fg transition-colors">
+                    <CtaIcon className="size-3.5 shrink-0" />
+                    <span>{card.cta}</span>
+                  </div>
+                </Card>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

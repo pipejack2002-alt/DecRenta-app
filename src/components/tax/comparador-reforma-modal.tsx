@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
   CheckCircle2,
   Lightbulb,
   Scale,
@@ -216,7 +215,7 @@ export function ComparadorReformaModal({
     imp2646 > 0
   ) {
     tips.push(
-      `Nuevo descuento 50 % ICA y GMF (Art. 69 Ley 2646 → Art. 115 E.T.): si eres independiente, rentista o comerciante con relación de causalidad económica, registra el ICA y GMF en Descuentos para restar el 50 % directo del impuesto (Casilla 124).`,
+      `Nuevo descuento 50 % ICA y GMF (Art. 69 Ley 2646, mod. Art. 115 E.T.): si eres independiente, rentista o comerciante con relación de causalidad económica, registra el ICA y GMF en Descuentos para restar el 50 % directo del impuesto (Casilla 124).`,
     );
   }
   if (tips.length === 0) {
@@ -278,7 +277,7 @@ export function ComparadorReformaModal({
                     : "bg-surface border border-line text-ink-soft hover:text-ink"
                 }`}
               >
-                Transición Real AG 2026 ($52.374) → AG 2027 ($55.673)
+                Transición Real: AG 2026 ($ 52.374) a AG 2027 ($ 55.673)
               </button>
               <button
                 type="button"
@@ -465,7 +464,6 @@ export function ComparadorReformaModal({
             >
               <Sparkles className="size-3.5" />
               Pasar expediente a AG 2027 (Ley 2646)
-              <ArrowRight className="size-3.5" />
             </Button>
           </div>
           <Button type="button" size="sm" onClick={onClose}>

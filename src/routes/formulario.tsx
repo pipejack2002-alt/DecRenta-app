@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Download, FileCode, FileSpreadsheet, FileText, Printer, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ClipboardPen, Download, FileCode, FileSpreadsheet, FileText, Printer, ShieldCheck, Users } from "lucide-react";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 import { Button } from "@/components/ui/button";
 import { GuideBox } from "@/components/ui/guide-box";
 import { PageHeader } from "@/components/ui/page-header";
@@ -66,9 +67,10 @@ function FormularioPage() {
       <div className="print:hidden no-print space-y-4" data-print-hide>
         <Link
           to="/declaracion"
-          className="inline-flex items-center text-xs font-semibold text-forest hover:text-forest-deep transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink-soft hover:border-forest/40 hover:text-forest transition-colors"
         >
-          <ArrowLeft className="mr-1 size-3.5" /> Volver a Diligenciamiento 210
+          <ClipboardPen className="size-3.5 text-forest" />
+          <span>Volver a Diligenciamiento 210</span>
         </Link>
         <PageHeader
           eyebrow={`Paso 6 · DIAN Muisca Oficial · AG ${d.year}`}
@@ -154,7 +156,7 @@ function FormularioPage() {
             },
             {
               label: "2. Firma electrónica y presentación en Muisca",
-              detail: "Ingresa a dian.gov.co → Usuario Registrado → Diligenciar y Presentar → Formulario 210, ingresa las casillas y firma electrónicamente.",
+              detail: "Ingresa a dian.gov.co / Usuario Registrado / Diligenciar y Presentar / Formulario 210, ingresa las casillas y firma electrónicamente.",
             },
             {
               label: "3. Pago con Formulario 490 (si hay saldo)",
@@ -227,14 +229,21 @@ function FormularioPage() {
       </div>
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between border-t border-line pt-6 mt-8 print:hidden no-print" data-print-hide>
-        <Button asChild variant="outline">
-          <Link to="/liquidacion">← 5. Liquidación y Anticipos</Link>
-        </Button>
-        <Button asChild className="gap-2">
-          <Link to="/clientes">Gestor de Clientes →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        printHide
+        prev={{
+          to: "/liquidacion",
+          step: "05",
+          eyebrow: "Paso anterior",
+          label: "Liquidación y Anticipos",
+        }}
+        next={{
+          to: "/clientes",
+          eyebrow: "Portafolio",
+          label: "Gestor de Clientes",
+          icon: Users,
+        }}
+      />
     </div>
   );
 }

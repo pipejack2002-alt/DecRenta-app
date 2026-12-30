@@ -7,7 +7,6 @@ import {
   Building2,
   Coins,
   ShieldCheck,
-  ArrowRight,
   Sparkles,
   BarChart3,
 } from "lucide-react";

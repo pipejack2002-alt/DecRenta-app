@@ -251,7 +251,7 @@ export function SimuladorSimpleModal({ isOpen, onClose, computed: c, declaration
               )}
               {simpleCalculation.excluidoPorPasivas20Pct && (
                 <p>
-                  <strong>Restricción de rentas pasivas ≥ 20 % (Art. 73 Ley 2646 → Art. 906 num. 8 lit. b E.T.):</strong> Las rentas de capital y dividendos representan el{" "}
+                  <strong>Restricción de rentas pasivas ≥ 20 % (Art. 73 Ley 2646, mod. Art. 906 num. 8 lit. b E.T.):</strong> Las rentas de capital y dividendos representan el{" "}
                   <strong>{pctPasivas.toFixed(1)} %</strong> de los ingresos brutos, impidiendo pertenecer al SIMPLE desde 2027.
                 </p>
               )}

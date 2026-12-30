@@ -53,19 +53,19 @@ La **Ley 2646 del 24 de diciembre de 2026** (*"Ley de Rescate Económico"*) y la
 * **Año Gravable 2026 (que se declara en 2027)**: Se liquida íntegramente con las reglas sustanciales de la **Ley 2277 de 2022** y la **UVT 2026 ($ 52.374)**, usando la **UVT 2027 ($ 55.673)** únicamente para sanciones del año de presentación (sanción mínima 2027 = **$ 556.730**).
 * **Año Gravable 2027 en adelante (y fracción 2027 en Casilla 27)**: Aplican las nuevas reglas de la **Ley 2646 de 2026** con **UVT 2027 = $ 55.673**:
   1. **Tabla Art. 241 E.T. (Art. 48 Ley 2646)**: Baja el umbral de 0 % de 1.090 UVT a **720 UVT** ($ 40.085.000), creando el tramo **> 720 a 1.090 UVT al 9 %**. *(Parágrafo: los miembros de la Fuerza Pública conservan 0 % hasta 1.090 UVT)*.
-  2. **Exención laboral del 25 % (Art. 47 → Art. 206 num. 10)**: Tope anual baja de 790 UVT a **630 UVT** ($ 35.074.000).
-  3. **Límite global del 40 % Cédula General (Art. 51 → Art. 336 num. 3)**: Baja de 1.340 UVT a **1.180 UVT** ($ 65.694.000).
-  4. **Dependientes adicionales fuera del 40 % (Art. 52 → Art. 336 inc. 2, Casilla 139)**: Baja de 72 UVT a **40 UVT** por dependiente (máx. 4 = 160 UVT). El **1 % de Factura Electrónica (240 UVT, Casilla 28)** se conserva intacto.
+  2. **Exención laboral del 25 % (Art. 47, mod. Art. 206 num. 10)**: Tope anual baja de 790 UVT a **630 UVT** ($ 35.074.000).
+  3. **Límite global del 40 % Cédula General (Art. 51, mod. Art. 336 num. 3)**: Baja de 1.340 UVT a **1.180 UVT** ($ 65.694.000).
+  4. **Dependientes adicionales fuera del 40 % (Art. 52, mod. Art. 336 inc. 2, Casilla 139)**: Baja de 72 UVT a **40 UVT** por dependiente (máx. 4 = 160 UVT). El **1 % de Factura Electrónica (240 UVT, Casilla 28)** se conserva intacto.
   5. **Dividendos desacoplados (Arts. 49, 50 y 166)**: Ya NO se suman a la Casilla 111 ni aplica el descuento del 19 % (Art. 254-1 derogado). Tributan por separado en el Art. 242: **0 % hasta 300 UVT** y **10 % sobre el exceso** (Subcédula 2 paga primero 35 % Art. 240 y 10 % sobre el remanente).
   6. **Nuevo Art. 115 E.T. (Art. 69 Ley 2646)**: Elimina el 50 % deducible universal del 4x1000 sin causalidad y crea un **descuento tributario directo del 50 % para ICA y GMF** pagados con relación de causalidad económica (Casilla 124).
-  7. **Nuevos obligados a declarar (Art. 54 → Art. 592 num. 1)**: Tope de ingresos brutos baja de 1.400 UVT a **1.040 UVT** ($ 57.900.000) o renta líquida gravable Art. 241 **> 720 UVT**.
+  7. **Nuevos obligados a declarar (Art. 54, mod. Art. 592 num. 1)**: Tope de ingresos brutos baja de 1.400 UVT a **1.040 UVT** ($ 57.900.000) o renta líquida gravable Art. 241 **> 720 UVT**.
 
 ---
 
 ### 2. Alivios Inmediatos en 2027 (Aplicables a años anteriores) y Criptoactivos
 * **Reducción Transitoria de Sanciones e Intereses (Arts. 146–147 Ley 2646)**: Hasta el **30 de junio de 2027**, declaraciones omisas o correcciones de obligaciones con vencimiento hasta el **30 de septiembre de 2026** acceden a **sanción reducida al 5 %** (mínimo 10 UVT) e **interés moratorio del 5 % efectivo anual**.
 * **Normalización Tributaria 2027 (Arts. 91–92)**: Hasta el **30 de junio de 2027** al **15 % general** y **5 % preferencial para criptoactivos omitidos**.
-* **Régimen de Criptoactivos (Art. 114 → Art. 21-2 E.T.)**: Valoración por costo fiscal (promedio ponderado); se entienden poseídos en el exterior para efectos de la declaración anual de activos en el exterior (Formulario 160 si superan 2.000 UVT).
+* **Régimen de Criptoactivos (Art. 114, mod. Art. 21-2 E.T.)**: Valoración por costo fiscal (promedio ponderado); se entienden poseídos en el exterior para efectos de la declaración anual de activos en el exterior (Formulario 160 si superan 2.000 UVT).
 
 ---
 ${context ? `### Contexto Actual de su Expediente:\n${context}\n\n` : ""}

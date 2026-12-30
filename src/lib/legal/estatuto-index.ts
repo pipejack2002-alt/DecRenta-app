@@ -50,7 +50,7 @@ export const ET_INDEX: EtChapter[] = [
   { id: "l1-otr", libro: "Libro 1 · Renta", titulo: "Otras deducciones y limitaciones", from: 127, to: 177, relevance: "media", for210: "Pérdidas, pagos en efectivo, no aceptación de costos (177-2), limitaciones." },
   { id: "l1-det", libro: "Libro 1 · Renta", titulo: "Determinación de la renta", from: 178, to: 205, relevance: "media", for210: "Renta presuntiva (188-189, tarifa 0 %), compensaciones." },
   { id: "l1-ex", libro: "Libro 1 · Renta", titulo: "Rentas exentas de trabajo y especiales", from: 206, to: 235, relevance: "alta", for210: "Art. 206 (25 %, cesantías, pensiones, FF.MM.), CAN, otras exentas (207-2)." },
-  { id: "l1-comp", libro: "Libro 1 · Renta", titulo: "Comparación patrimonial y omitidos", from: 236, to: 239, relevance: "alta", for210: "Renta por comparación (236-239) y activos omitidos (239-1) → casilla 96." },
+  { id: "l1-comp", libro: "Libro 1 · Renta", titulo: "Comparación patrimonial y omitidos", from: 236, to: 239, relevance: "alta", for210: "Renta por comparación (236-239) y activos omitidos (239-1), Casilla 96." },
   { id: "l1-tar", libro: "Libro 1 · Renta", titulo: "Tarifas", from: 240, to: 246, relevance: "alta", for210: "Art. 240 (sociedades y 2ª subcédula de dividendos), 241 (PN residentes), 242 (dividendos), 244-1 (aporte voluntario)." },
   { id: "l1-dsc", libro: "Libro 1 · Renta", titulo: "Descuentos tributarios", from: 253, to: 259, relevance: "alta", for210: "Exterior (254), I+D+i (256), donaciones 25 % (257), tope de descuentos (259)." },
   { id: "l1-pat", libro: "Libro 1 · Renta", titulo: "Patrimonio", from: 261, to: 292, relevance: "alta", for210: "Patrimonio bruto (261), valor patrimonial (267-277), deudas de fecha cierta (283)." },

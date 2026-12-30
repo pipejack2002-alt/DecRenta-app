@@ -2,10 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, BarChart3, Check, CheckCircle2, Minus, Scale } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { GuideBox } from "@/components/ui/guide-box";
 import { PageHeader } from "@/components/ui/page-header";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 import { useAppStore, useComputed } from "@/lib/store";
 import {
   CAPITAL_CATS,
@@ -241,14 +241,20 @@ function CedulasPage() {
       </p>
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between border-t border-line pt-6 mt-8">
-        <Button asChild variant="outline">
-          <Link to="/declaracion">← 3. Diligenciamiento 210</Link>
-        </Button>
-        <Button asChild className="gap-2">
-          <Link to="/liquidacion">5. Continuar a Liquidación y Anticipos →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        prev={{
+          to: "/declaracion",
+          step: "03",
+          eyebrow: "Paso anterior",
+          label: "Diligenciamiento 210",
+        }}
+        next={{
+          to: "/liquidacion",
+          step: "05",
+          eyebrow: "Siguiente paso",
+          label: "Liquidación y Anticipos",
+        }}
+      />
     </div>
   );
 }

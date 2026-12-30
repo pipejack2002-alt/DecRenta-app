@@ -617,9 +617,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
               <Link
                 to="/clientes"
-                className="text-forest font-bold underline-offset-2 hover:underline text-xs shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-forest/25 bg-surface px-2.5 py-1 text-xs font-semibold text-forest hover:bg-forest hover:text-primary-fg transition-colors shrink-0"
               >
-                Gestionar en Portafolio →
+                <Users className="size-3.5" />
+                <span>Gestionar en Portafolio</span>
               </Link>
             </div>
           ) : null}

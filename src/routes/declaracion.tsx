@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import {
   AlertTriangle,
   Briefcase,
+  Calculator,
   Columns2,
   Eye,
   FileText,
@@ -18,6 +19,7 @@ import {
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Group, Panel, Separator, useGroupRef } from "react-resizable-panels";
 import { MoneyField, TextField, ToggleField } from "@/components/layout/money-field";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
@@ -806,9 +808,9 @@ function DeclaracionPage() {
                   "Honorarios de independiente cuando decides NO restar gastos/costos para aprovechar la renta exenta laboral del 25 %.",
                 ]}
                 excludes={[
-                  "NO pongas intereses de bancos/CDT ni arriendos de casas o locales → van en la pestaña Capital.",
-                  "NO pongas ventas de un negocio propio, tienda o comercio → van en la pestaña No laborales.",
-                  "NO pongas mesadas si ya eres pensionado → van en la pestaña Pensiones.",
+                  "NO pongas intereses de bancos/CDT ni arriendos de casas o locales: regístralos en la pestaña Capital.",
+                  "NO pongas ventas de un negocio propio, tienda o comercio: regístralas en la pestaña No laborales.",
+                  "NO pongas mesadas si ya eres pensionado: regístralas en la pestaña Pensiones.",
                   "NO sumes los aportes de salud/pensión que pagó el empleador (empresa): solo ingresa lo que te descontaron a ti en tu nómina.",
                 ]}
                 whereToFind="Certificado de Ingresos y Retenciones (Formato 220) entregado por tu empleador/RRHH, desprendibles de nómina y Exógena DIAN (Formato 2276)."
@@ -1215,8 +1217,8 @@ function DeclaracionPage() {
                   "Costos directos de tu actividad con factura electrónica (equipos, software, oficina, subcontratistas) si activas la opción de restar costos.",
                 ]}
                 excludes={[
-                  "NO pongas aquí salarios de contrato laboral (con nómina, prima y cesantías) → van en la pestaña Trabajo.",
-                  "NO pongas compra y venta de mercancía, tienda, restaurante o transporte de carga → van en la pestaña No laborales.",
+                  "NO pongas aquí salarios de contrato laboral (con nómina, prima y cesantías): regístralos en la pestaña Trabajo.",
+                  "NO pongas compra y venta de mercancía, tienda, restaurante o transporte de carga: regístralos en la pestaña No laborales.",
                   "Si NO tienes gastos altos con factura electrónica, desactiva el interruptor de abajo: el sistema pasará tus honorarios automáticamente a Casilla 32 (Trabajo) para darte el 25 % exento.",
                 ]}
                 whereToFind="Facturas electrónicas o cuentas de cobro emitidas, planillas PILA pagadas del año y certificados de retención en la fuente de tus clientes (Exógena Formato 1001 / 2276)."
@@ -1470,12 +1472,13 @@ function DeclaracionPage() {
                       </Button>
                       <Button
                         type="button"
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
                         onClick={() => setSec("tr")}
-                        className="text-xs h-auto min-h-8 py-1.5 px-3 text-forest hover:bg-forest-mist whitespace-normal"
+                        className="text-xs h-auto min-h-8 py-1.5 px-3 gap-1.5 border-forest/25 text-forest hover:bg-forest-mist whitespace-normal"
                       >
-                        Ir a pestaña Trabajo →
+                        <Briefcase className="size-3.5 shrink-0" />
+                        <span>Ir a pestaña Trabajo</span>
                       </Button>
                     </div>
                   </div>
@@ -1623,10 +1626,10 @@ function DeclaracionPage() {
                   "Rendimientos de fondos de inversión colectiva (FIC), fiducias y regalías por derechos de autor, marcas o patentes.",
                 ]}
                 excludes={[
-                  "NO pongas aquí salarios, primas ni bonos de empleo → van en la pestaña Trabajo.",
-                  "NO pongas aquí el saldo que tenías guardado en el banco o CDT a 31/12 → eso va en Patrimonio; aquí solo pones los INTERESES ganados en el año.",
-                  "NO pongas dividendos de acciones de empresas → van en la pestaña Dividendos.",
-                  "NO pongas la venta de un inmueble o carro → va en No laborales (< 2 años) o Ganancia ocasional (≥ 2 años).",
+                  "NO pongas aquí salarios, primas ni bonos de empleo: regístralos en la pestaña Trabajo.",
+                  "NO pongas aquí el saldo que tenías guardado en el banco o CDT a 31/12: eso va en Patrimonio; aquí solo registras los INTERESES ganados en el año.",
+                  "NO pongas dividendos de acciones de empresas: regístralos en la pestaña Dividendos.",
+                  "NO pongas la venta de un inmueble o carro: va en No laborales (< 2 años) o Ganancia ocasional (≥ 2 años).",
                 ]}
                 whereToFind="Certificados tributarios anuales de tus bancos y fondo de cesantías (renglón 'Intereses o rendimientos pagados'), certificados de inmobiliaria y Reporte de Exógena DIAN (Formatos 1007, 1014 y 5063)."
               />
@@ -2000,10 +2003,10 @@ function DeclaracionPage() {
                   "Ingresos de notarías, curadurías urbanas y demás ingresos ordinarios que no encajan en salario, honorarios ni capital.",
                 ]}
                 excludes={[
-                  "NO pongas salarios ni prestaciones de tu empleo → van en Trabajo.",
-                  "NO pongas honorarios profesionales (consultoría, asesoría) → van en Honorarios o Trabajo.",
-                  "NO pongas la venta de una casa o carro que tuviste 2 AÑOS O MÁS → eso va en la pestaña Ganancia ocasional (tarifa del 15 %).",
-                  "NO pongas intereses bancarios ni arriendos → van en Capital.",
+                  "NO pongas salarios ni prestaciones de tu empleo: regístralos en Trabajo.",
+                  "NO pongas honorarios profesionales (consultoría, asesoría): regístralos en Honorarios o Trabajo.",
+                  "NO pongas la venta de una casa o carro que tuviste 2 AÑOS O MÁS: va en la pestaña Ganancia ocasional (tarifa del 15 %).",
+                  "NO pongas intereses bancarios ni arriendos: regístralos en Capital.",
                 ]}
                 whereToFind="Facturas electrónicas emitidas, reportes de ventas/datáfono, libro fiscal del negocio, facturas de proveedores (para costos) y Reporte de Exógena DIAN (Formato 1007)."
               />
@@ -2306,7 +2309,7 @@ function DeclaracionPage() {
                   "Descuento obligatorio a salud (EPS) y fondo de solidaridad que te retienen directamente de la mesada pensional (Casilla 100).",
                 ]}
                 excludes={[
-                  "NO pongas aquí el 4 % de aporte a pensión que te descuentan en tu nómina de empleado → eso va en la pestaña Trabajo (Casilla 33).",
+                  "NO pongas aquí el 4 % de aporte a pensión que te descuentan en tu nómina de empleado: eso va en la pestaña Trabajo (Casilla 33).",
                   "NO pongas retiros de ahorros voluntarios (FVP) ni devoluciones de saldos sin requisito de pensión.",
                 ]}
                 whereToFind="Certificado de Ingresos y Retenciones (Formato 220) emitido por Colpensiones, tu fondo privado o tu aseguradora, más tus desprendibles de mesada."
@@ -2387,8 +2390,8 @@ function DeclaracionPage() {
                   "Dividendos de acciones o ETFs extranjeros recibidos a través de brókers internacionales (Casilla 109).",
                 ]}
                 excludes={[
-                  "NO pongas aquí rendimientos de cuentas de ahorro, CDTs ni fondos de inversión colectiva de renta fija → van en Capital.",
-                  "NO pongas el valor total de tus acciones (eso va en Patrimonio → Acciones o aportes en empresas); aquí solo van los DIVIDENDOS pagados en el año.",
+                  "NO pongas aquí rendimientos de cuentas de ahorro, CDTs ni fondos de inversión colectiva de renta fija: regístralos en Capital.",
+                  "NO pongas el valor total de tus acciones (eso va en Patrimonio / Acciones o aportes en empresas); aquí solo van los DIVIDENDOS pagados en el año.",
                 ]}
                 whereToFind="Certificado anual de dividendos emitido por la sociedad, Deceval o tu comisionista de bolsa (Trii, Bancolombia Valores, Davivienda Corredores, Interactive Brokers) y Exógena Formato 1010."
               />
@@ -2497,8 +2500,8 @@ function DeclaracionPage() {
                   "Premios de loterías, Baloto, chance, rifas o apuestas (tributan al 20 %).",
                 ]}
                 excludes={[
-                  "NO pongas aquí la venta de un carro o apartamento que tuviste MENOS de 2 años → eso va en la pestaña No laborales.",
-                  "NO pongas aquí bonos laborales, primas ni indemnizaciones laborales → van en Trabajo.",
+                  "NO pongas aquí la venta de un carro o apartamento que tuviste MENOS de 2 años: va en la pestaña No laborales.",
+                  "NO pongas aquí bonos laborales, primas ni indemnizaciones laborales: regístralos en Trabajo.",
                 ]}
                 whereToFind="Escritura pública de venta o sucesión, contrato de traspaso vehicular, recibo predial del año anterior a la venta (para el costo fiscal), liquidación de seguro o certificado de lotería."
               />
@@ -2650,7 +2653,7 @@ function DeclaracionPage() {
                     value={d.trabajo.comprasFacturaElectronica}
                     onChange={(n) => patch((x) => (x.trabajo.comprasFacturaElectronica = n))}
                     hint={`Escribe el total de tus compras personales con factura electrónica pagadas por banco/tarjeta/PSE (Art. 336 Num. 5 E.T.). Deducción del 1 % aplicada hoy: ${formatCOP(c.casillas[28] ?? 0)} (máx. 240 UVT, fuera del 40 %).`}
-                    source="Portal DIAN → Facturación electrónica → Documentos recibidos"
+                    source="Portal DIAN / Facturación electrónica / Documentos recibidos"
                   />
                 </div>
               </div>
@@ -2808,9 +2811,10 @@ function DeclaracionPage() {
                       </div>
                       <Link
                         to="/liquidacion"
-                        className="text-[11px] text-forest hover:text-forest-deep underline font-medium whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-forest/25 bg-forest-mist/60 px-2.5 py-1 text-[11px] font-semibold text-forest-deep hover:bg-forest hover:text-primary-fg transition-colors whitespace-nowrap"
                       >
-                        Ver simulador en Liquidación →
+                        <Calculator className="size-3.5 shrink-0" />
+                        <span>Ver simulador en Liquidación</span>
                       </Link>
                     </div>
                   </div>
@@ -3284,14 +3288,20 @@ function DeclaracionPage() {
       </Suspense>
 
       {/* Navegación entre pasos */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 mt-8">
-        <Button asChild variant="outline" className="h-auto min-h-10 py-2 whitespace-normal text-center">
-          <Link to="/documentos">← 2. Soportes y Documentos</Link>
-        </Button>
-        <Button asChild className="gap-2 h-auto min-h-10 py-2 whitespace-normal text-center">
-          <Link to="/cedulas">4. Continuar a Depuración Cedular →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        prev={{
+          to: "/documentos",
+          step: "02",
+          eyebrow: "Paso anterior",
+          label: "Soportes y Documentos",
+        }}
+        next={{
+          to: "/cedulas",
+          step: "04",
+          eyebrow: "Siguiente paso",
+          label: "Depuración Cedular",
+        }}
+      />
     </div>
   );
 }

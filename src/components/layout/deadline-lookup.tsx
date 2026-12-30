@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, CalendarDays } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -58,9 +58,10 @@ export function DeadlineLookup({
           </div>
           <Link
             to="/calendario"
-            className="text-[11px] font-semibold text-amber-300 hover:text-amber-200 hover:underline shrink-0 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/30 bg-amber-400/12 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-400/20 hover:border-amber-300/50 transition-colors shrink-0 whitespace-nowrap"
           >
-            Ver tabla →
+            <CalendarDays className="size-3" />
+            <span>Ver tabla</span>
           </Link>
         </div>
 

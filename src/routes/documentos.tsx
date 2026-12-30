@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Check,
   Copy,
@@ -27,6 +27,7 @@ import {
 import { lazy, Suspense, useMemo, useState } from "react";
 import { extractDocument, revisarDocumento } from "@/lib/ai/ask";
 import { ExtractionPreviewModal } from "@/components/layout/extraction-preview-modal";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 
 const GeminiAsistenteModal = lazy(() =>
   import("@/components/layout/gemini-asistente-modal").then((m) => ({
@@ -158,7 +159,7 @@ function DocumentosPage() {
         points={[
           {
             label: "1. Descarga la Exógena en Muisca",
-            detail: "En dian.gov.co → Usuario Registrado → Consultar Información Exógena descarga el archivo Excel y súbelo aquí en 1 clic.",
+            detail: "En dian.gov.co / Usuario Registrado / Consultar Información Exógena descarga el archivo Excel y súbelo aquí en 1 clic.",
           },
           {
             label: "2. Contrasta con Formato 220 y bancos",
@@ -229,14 +230,20 @@ function DocumentosPage() {
       {effective === "normas" ? <NormasPanel /> : null}
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between border-t border-line pt-6 mt-8">
-        <Button asChild variant="outline">
-          <Link to="/topes">← 1. Diagnóstico de Topes</Link>
-        </Button>
-        <Button asChild className="gap-2">
-          <Link to="/declaracion">3. Continuar a Diligenciamiento 210 →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        prev={{
+          to: "/topes",
+          step: "01",
+          eyebrow: "Paso anterior",
+          label: "Diagnóstico de Topes",
+        }}
+        next={{
+          to: "/declaracion",
+          step: "03",
+          eyebrow: "Siguiente paso",
+          label: "Diligenciamiento 210",
+        }}
+      />
     </div>
   );
 }

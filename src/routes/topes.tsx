@@ -16,8 +16,10 @@ import {
   Briefcase,
   Coins,
   Receipt,
+  Users,
 } from "lucide-react";
 import { AlertList } from "@/components/layout/alert-list";
+import { StepFooterNav } from "@/components/layout/step-footer-nav";
 import { MoneyField, ToggleField } from "@/components/layout/money-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -583,14 +585,20 @@ export function TopesPage() {
 
       <AlertList alerts={c.alerts.filter((a) => a.section === "identidad" || a.id.startsWith("ba"))} />
 
-      <div className="flex items-center justify-between pt-2">
-        <Button asChild variant="outline">
-          <Link to="/clientes">← Gestor de Clientes</Link>
-        </Button>
-        <Button asChild className="gap-2">
-          <Link to="/documentos">2. Continuar a Soportes y Documentos →</Link>
-        </Button>
-      </div>
+      <StepFooterNav
+        prev={{
+          to: "/clientes",
+          eyebrow: "Portafolio",
+          label: "Gestor de Clientes",
+          icon: Users,
+        }}
+        next={{
+          to: "/documentos",
+          step: "02",
+          eyebrow: "Siguiente paso",
+          label: "Soportes y Documentos",
+        }}
+      />
     </div>
   );
 }
