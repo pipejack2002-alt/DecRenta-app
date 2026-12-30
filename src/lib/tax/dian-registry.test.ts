@@ -27,6 +27,9 @@ test("registro DIAN empaquetado valida contra DianRegistrySchema", () => {
   assert.equal(parsed.success, true);
   assert.ok(BUNDLED_DIAN_REGISTRY.years["2025"]?.uvt?.value === 49799);
   assert.ok(BUNDLED_DIAN_REGISTRY.years["2026"]?.uvt?.value === 52374);
+  assert.equal(BUNDLED_DIAN_REGISTRY.years["2027"]?.uvt?.value, 55673);
+  assert.equal(BUNDLED_DIAN_REGISTRY.years["2027"]?.uvt?.provisional, false);
+  assert.match(BUNDLED_DIAN_REGISTRY.years["2027"]?.uvt?.resolucion ?? "", /000045/);
 });
 
 test("getDefaultTaxYear y getSuggestedTaxYears funcionan en 2026, 2030 y 2040", () => {
@@ -152,11 +155,19 @@ test("applyBotFindingsToRegistry actualiza sin degradar UVT oficial confirmada",
           fuente: "https://www.dian.gov.co",
           provisional: true,
         },
-        // Promueve 2027 de provisional a oficial -> debe aplicarse
+        // Intenta sobrescribir 2027 (oficial) con provisional -> debe ser ignorado
         {
           year: 2027,
-          value: 55673,
-          resolucion: "Resolución 000260 de 2026",
+          value: 55000,
+          resolucion: "Proyecto borrador 2027",
+          fuente: "https://www.dian.gov.co",
+          provisional: true,
+        },
+        // Agrega 2028 oficial -> debe aplicarse
+        {
+          year: 2028,
+          value: 58912,
+          resolucion: "Resolución 000260 de 2027",
           fuente: "https://www.dian.gov.co",
           provisional: false,
         },
@@ -165,12 +176,15 @@ test("applyBotFindingsToRegistry actualiza sin degradar UVT oficial confirmada",
       componentes: [],
       formularios210: [],
     },
-    "2026-12-20T12:00:00.000Z",
+    "2027-12-20T12:00:00.000Z",
   );
 
   assert.equal(updated.years["2026"]?.uvt?.value, 52374);
   assert.equal(updated.years["2026"]?.uvt?.provisional, false);
+  assert.equal(updated.years["2027"]?.uvt?.value, 55673);
   assert.equal(updated.years["2027"]?.uvt?.provisional, false);
-  assert.equal(updated.years["2027"]?.uvt?.resolucion, "Resolución 000260 de 2026");
+  assert.equal(updated.years["2028"]?.uvt?.value, 58912);
+  assert.equal(updated.years["2028"]?.uvt?.provisional, false);
+  assert.equal(updated.years["2028"]?.uvt?.resolucion, "Resolución 000260 de 2027");
   assert.equal(changes.length, 1);
 });

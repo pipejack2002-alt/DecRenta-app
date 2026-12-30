@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "botVersion": "1.0.0",
-  "lastCheckedAt": "2026-12-16T16:04:38.698Z",
-  "lastUpdatedAt": "2026-12-16T16:04:38.698Z",
+  "lastCheckedAt": "2026-12-30T16:35:00.000Z",
+  "lastUpdatedAt": "2026-12-30T16:35:00.000Z",
   "source": "DIAN Colombia (https://www.dian.gov.co)",
   "years": {
     "2023": {
@@ -95,9 +95,9 @@
     "2027": {
       "uvt": {
         "value": 55673,
-        "resolucion": "Proyecto de Resolución DIAN (dic. 2026 · +6,30 % IPC DANE)",
+        "resolucion": "Resolución 000045 del 23 de diciembre de 2026",
         "fuente": "https://www.dian.gov.co",
-        "provisional": true
+        "provisional": false
       }
     }
   },
@@ -245,6 +245,10 @@
     }
   },
   "changelog": [
+    {
+      "date": "2026-12-30",
+      "summary": "UVT 2027 oficial confirmada en $55.673 COP según Resolución DIAN 000045 del 23 de diciembre de 2026 (+6,30 % IPC DANE; sustituye art. 1.2.1 Título 2 Parte 1 de la Res. 000227 de 2025)."
+    },
     {
       "date": "2026-12-16",
       "summary": "Formulario 210 AG 2026: Resolución 000227 de 2025 (vigente salvo nueva prescripción DIAN)"
