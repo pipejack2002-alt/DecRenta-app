@@ -124,7 +124,7 @@ function Home() {
          ========================================================================= */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-hero text-white shadow-(--shadow-emerald) border border-white/10">
         <div className="bg-grid-subtle p-4 sm:p-5 lg:p-6">
-          <div className="grid gap-5 lg:grid-cols-[1.22fr_0.78fr] lg:items-center">
+          <div className="grid gap-5 xl:grid-cols-[1.22fr_0.78fr] xl:items-center">
             {/* Columna Izquierda */}
             <div className="space-y-3.5 min-w-0">
               <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl sm:rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-emerald-100 backdrop-blur-md">
@@ -195,39 +195,51 @@ function Home() {
             </div>
 
             {/* Columna Derecha: Vencimiento Integrado + Resumen del Expediente */}
-            <div className="space-y-2.5 min-w-0">
-              <div className="rounded-xl border border-white/15 bg-black/25 p-3.5 sm:p-4 backdrop-blur-md">
+            <div className="grid gap-2.5 md:grid-cols-[1.28fr_0.72fr] xl:grid-cols-1 min-w-0">
+              <div className="rounded-xl border border-white/15 bg-black/25 p-3.5 sm:p-4 backdrop-blur-md min-w-0">
                 <DeadlineLookup variant="hero" />
               </div>
 
-              <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-emerald-200/80 block">
-                    Expediente Activo
-                  </span>
-                  <p className="font-display text-sm font-bold text-white truncate">{name}</p>
-                  <p className="font-mono text-[11px] text-emerald-100/75 truncate">
-                    NIT: {d.identity.nit || "Sin registrar"}
-                  </p>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="text-[10px] uppercase font-bold tracking-[0.12em] text-amber-300 block">
-                    {computed.saldoPagar > 0
-                      ? "Saldo a Pagar"
-                      : computed.saldoFavor > 0
-                        ? "Saldo a Favor"
-                        : "Impuesto a Cargo"}
-                  </span>
-                  <p className="font-mono text-sm sm:text-base font-bold tabular-nums text-white">
-                    {formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
-                  </p>
+              <div className="rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-sm flex flex-col justify-between gap-2.5 min-w-0">
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-emerald-200/80 block">
+                      Expediente Activo
+                    </span>
+                    <p className="font-display text-sm font-bold text-white truncate">{name}</p>
+                    <p className="font-mono text-[11px] text-emerald-100/75 truncate">
+                      NIT: {d.identity.nit || "Sin registrar"}
+                    </p>
+                  </div>
                   <Link
                     to="/declaracion"
-                    className="mt-1 inline-flex items-center gap-1 rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-100 hover:bg-white/20 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-100 hover:bg-white/20 hover:text-white transition-colors shrink-0 whitespace-nowrap"
                   >
                     <ClipboardPen className="size-3" />
                     <span>Abrir 210</span>
                   </Link>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-white/12 pt-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-200 whitespace-nowrap">
+                    <span
+                      className={`size-1.5 rounded-full shrink-0 ${
+                        computed.saldoPagar > 0
+                          ? "bg-rose-400"
+                          : computed.saldoFavor > 0
+                            ? "bg-emerald-400"
+                            : "bg-amber-300"
+                      }`}
+                    />
+                    {computed.saldoPagar > 0
+                      ? "Saldo a pagar"
+                      : computed.saldoFavor > 0
+                        ? "Saldo a favor"
+                        : "Impuesto a cargo"}
+                  </span>
+                  <span className="font-mono text-sm sm:text-[15px] font-bold tabular-nums text-white whitespace-nowrap">
+                    {formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -461,7 +473,7 @@ function Home() {
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[
             {
               step: "01",
@@ -539,7 +551,7 @@ function Home() {
       {/* =========================================================================
           6. EXPEDIENTE ACTIVO + ESPECIALISTA IA GEMINI
          ========================================================================= */}
-      <section className="grid gap-4 lg:grid-cols-[1.18fr_0.82fr]">
+      <section className="grid gap-4 xl:grid-cols-[1.18fr_0.82fr]">
         <Card className="flex flex-col justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-3">

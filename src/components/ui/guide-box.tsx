@@ -52,7 +52,7 @@ export function GuideBox({
       {open ? (
         <div className="border-t border-forest/15 bg-surface/80 px-4 py-3.5 text-xs text-ink-soft space-y-3">
           {points && points.length > 0 ? (
-            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
               {points.map((pt) => (
                 <div
                   key={pt.label}

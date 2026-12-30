@@ -176,28 +176,28 @@ function LiquidacionPage() {
         ) : null}
       </Suspense>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {/* Tarjeta 1: Renta Líquida Gravable */}
         <div
           role="button"
           tabIndex={0}
           onClick={() => setTopic("renta-gravable")}
           onKeyDown={(e) => e.key === "Enter" && setTopic("renta-gravable")}
-          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30"
+          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 min-w-0"
           title="Haz clic para ver la fórmula y explicación técnica de la Casilla 97"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted group-hover:text-forest transition-colors">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted group-hover:text-forest transition-colors leading-tight">
               Renta Líquida Gravable
             </p>
-            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors">
+            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors shrink-0 whitespace-nowrap">
               Casilla 97
             </span>
           </div>
-          <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">{formatCOP(c.rentaLiquidaGravable)}</p>
-          <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
-            <span>{formatUvt(uvtFromPesos(c.rentaLiquidaGravable, c.year, ov))} · Base Cédula General</span>
-            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <p className="mt-2 font-display text-2xl 2xl:text-[26px] font-bold tabular-nums text-ink whitespace-nowrap">{formatCOP(c.rentaLiquidaGravable)}</p>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+            <span className="truncate">{formatUvt(uvtFromPesos(c.rentaLiquidaGravable, c.year, ov))} · Base Cédula General</span>
+            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 whitespace-nowrap">
               <Info className="size-3" /> Ver fórmula
             </span>
           </div>
@@ -209,21 +209,21 @@ function LiquidacionPage() {
           tabIndex={0}
           onClick={() => setTopic("impuesto-neto")}
           onKeyDown={(e) => e.key === "Enter" && setTopic("impuesto-neto")}
-          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30"
+          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 min-w-0"
           title="Haz clic para ver cómo opera la tabla del Art. 241 E.T. y la tarifa del 0%"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted group-hover:text-forest transition-colors">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted group-hover:text-forest transition-colors leading-tight">
               Impuesto Neto de Renta
             </p>
-            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors">
+            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors shrink-0 whitespace-nowrap">
               Casilla 126
             </span>
           </div>
-          <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">{formatCOP(c.impuestoNeto)}</p>
-          <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
-            <span>Art. 241 E.T. · Tarifa 0 % (≤ {c.regime.umbralExentoTabla241Uvt.toLocaleString("es-CO")} UVT)</span>
-            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <p className="mt-2 font-display text-2xl 2xl:text-[26px] font-bold tabular-nums text-ink whitespace-nowrap">{formatCOP(c.impuestoNeto)}</p>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+            <span className="truncate">Art. 241 E.T. · Tarifa 0 % (≤ {c.regime.umbralExentoTabla241Uvt.toLocaleString("es-CO")} UVT)</span>
+            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 whitespace-nowrap">
               <Info className="size-3" /> Ver tabla
             </span>
           </div>
@@ -235,21 +235,21 @@ function LiquidacionPage() {
           tabIndex={0}
           onClick={() => setTopic("anticipo")}
           onKeyDown={(e) => e.key === "Enter" && setTopic("anticipo")}
-          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30"
+          className="cursor-pointer group text-left rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 min-w-0"
           title="Haz clic para ver el procedimiento de cálculo del Anticipo (Art. 807 E.T.)"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted group-hover:text-forest transition-colors">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted group-hover:text-forest transition-colors leading-tight">
               Anticipo Año Siguiente
             </p>
-            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors">
+            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors shrink-0 whitespace-nowrap">
               Casilla 133
             </span>
           </div>
-          <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">{formatCOP(c.casillas[133] ?? 0)}</p>
-          <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
-            <span>Art. 807 E.T. · Anticipo AG {c.filingYear}</span>
-            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <p className="mt-2 font-display text-2xl 2xl:text-[26px] font-bold tabular-nums text-ink whitespace-nowrap">{formatCOP(c.casillas[133] ?? 0)}</p>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+            <span className="truncate">Art. 807 E.T. · Anticipo AG {c.filingYear}</span>
+            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 whitespace-nowrap">
               <Info className="size-3" /> Ver cálculo
             </span>
           </div>
@@ -261,7 +261,7 @@ function LiquidacionPage() {
           tabIndex={0}
           onClick={() => setTopic("saldo-pagar")}
           onKeyDown={(e) => e.key === "Enter" && setTopic("saldo-pagar")}
-          className={`cursor-pointer group text-left rounded-2xl border p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 ${
+          className={`cursor-pointer group text-left rounded-2xl border p-4 shadow-sm hover:border-forest/50 hover:shadow-md hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-forest/30 min-w-0 ${
             c.saldoPagar > 0
               ? "border-stamp/30 bg-stamp-mist/70"
               : c.saldoFavor > 0
@@ -270,20 +270,20 @@ function LiquidacionPage() {
           }`}
           title="Haz clic para ver la fórmula de cierre de saldos a pagar / a favor"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted group-hover:text-forest transition-colors">
+          <div className="flex items-start justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted group-hover:text-forest transition-colors leading-tight">
               {c.saldoPagar > 0 ? "Total Saldo a Pagar" : c.saldoFavor > 0 ? "Total Saldo a Favor" : "Total Saldo a Pagar"}
             </p>
-            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors">
+            <span className="font-mono text-[10px] font-bold bg-surface px-1.5 py-0.5 rounded border border-line text-muted group-hover:border-forest/40 group-hover:text-forest transition-colors shrink-0 whitespace-nowrap">
               {c.saldoPagar > 0 ? "Casilla 136" : c.saldoFavor > 0 ? "Casilla 137" : "Casilla 136"}
             </span>
           </div>
-          <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${c.saldoPagar > 0 ? "text-stamp" : c.saldoFavor > 0 ? "text-ok" : "text-ink"}`}>
+          <p className={`mt-2 font-display text-2xl 2xl:text-[26px] font-bold tabular-nums whitespace-nowrap ${c.saldoPagar > 0 ? "text-stamp" : c.saldoFavor > 0 ? "text-ok" : "text-ink"}`}>
             {formatCOP(c.saldoPagar || c.saldoFavor)}
           </p>
-          <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
-            <span>{c.saldoPagar > 0 ? "Impuesto + Anticipo − Retenciones" : c.saldoFavor > 0 ? "Retenciones superiores al impuesto" : "Sin impuesto a cargo"}</span>
-            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
+            <span className="truncate">{c.saldoPagar > 0 ? "Impuesto + Anticipo − Retenciones" : c.saldoFavor > 0 ? "Retenciones superiores al impuesto" : "Sin impuesto a cargo"}</span>
+            <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 whitespace-nowrap">
               <Info className="size-3" /> Ver cierre
             </span>
           </div>

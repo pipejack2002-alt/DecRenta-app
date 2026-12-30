@@ -362,7 +362,7 @@ export function UvtPanel() {
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="space-y-1">
                 <Label className="text-[11px] font-semibold">Tope 25 % laboral (UVT)</Label>
                 <Input
@@ -461,7 +461,7 @@ export function UvtPanel() {
         <h4 className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">
           Histórico de Resoluciones DIAN Registradas:
         </h4>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {officialYears().map((y) => {
             const info = UVT_BY_YEAR[y];
             const isCurrent = y === year;

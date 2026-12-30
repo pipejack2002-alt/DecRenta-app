@@ -92,7 +92,7 @@ function CedulasPage() {
         ]}
       />
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
         {tabs.map((t) => (
           <button
             key={t.id}

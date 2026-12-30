@@ -253,7 +253,7 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
 
       {/* Tarjetas de las 4 fuentes normativas resueltas para el año activo */}
       {!compact && (
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4 text-xs">
           <div className="rounded-xl border border-line bg-surface p-3 space-y-1">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted">
               <span className="flex items-center gap-1">

@@ -48,7 +48,7 @@ export function DeadlineLookup({
               <CalendarClock className="size-3.5" strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-emerald-200 truncate">
+              <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-emerald-200 whitespace-nowrap">
                 Vencimiento DIAN {calInfo.filingYear}
               </p>
               <p className="text-[11px] text-emerald-100/70 truncate">
@@ -87,7 +87,7 @@ export function DeadlineLookup({
                 Dígitos {hit.digits.join("–")} ·{" "}
                 {hit.regime !== "general" ? "Plazo especial" : "Fecha límite"}
               </p>
-              <p className="font-display text-base sm:text-lg font-extrabold text-white leading-tight truncate">
+              <p className="font-display text-[15px] sm:text-base font-extrabold text-white leading-tight">
                 {hit.date}
               </p>
             </div>

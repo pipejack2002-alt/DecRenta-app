@@ -121,7 +121,7 @@ function DeclaracionPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 1280px)");
     const update = () => setIsDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -160,7 +160,7 @@ function DeclaracionPage() {
     return [29, 30, 31, 32, 42, 97, 126, 136, 137].map(pick);
   }, [c.casillas]);
 
-  const fieldGrid = splitScreen ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 xl:grid-cols-2 gap-4";
+  const fieldGrid = splitScreen && isDesktop ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 md:grid-cols-2 gap-4";
 
   return (
     <div className="space-y-6">
@@ -213,8 +213,8 @@ function DeclaracionPage() {
         ]}
       />
 
-      {/* Barra moderna de control para paneles redimensionables */}
-      {splitScreen && (
+      {/* Barra moderna de control para paneles redimensionables (solo en pantallas amplias xl+) */}
+      {splitScreen && isDesktop && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 bg-forest-mist/60 border border-forest/25 rounded-xl shadow-xs animate-in fade-in">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-forest flex items-center gap-1.5">
@@ -246,13 +246,12 @@ function DeclaracionPage() {
             </div>
           </div>
           <div className="flex items-center gap-2 ml-auto text-xs text-muted">
-            <GripVertical className="size-3.5 text-forest hidden lg:inline" />
-            <span className="hidden lg:inline">
+            <GripVertical className="size-3.5 text-forest" />
+            <span>
               Arrastra la barra central para fijar cualquier ancho ·{" "}
               <strong className="font-mono text-ink">{Math.round(splitRatio)}%</strong> /{" "}
               <strong className="font-mono text-ink">{Math.round(100 - splitRatio)}%</strong>
             </span>
-            <span className="lg:hidden">Vista apilada adaptada a pantalla compacta</span>
           </div>
         </div>
       )}

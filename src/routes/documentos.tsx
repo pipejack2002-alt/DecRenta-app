@@ -184,7 +184,7 @@ function DocumentosPage() {
         ) : null}
       </Suspense>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
         {TABS.map((t) => {
           const active = t.id === effective;
           const count =
@@ -1635,7 +1635,7 @@ function NormasPanel() {
           Añada al expediente las resoluciones de UVT, decretos de calendario o conceptos unificados de la DIAN más utilizados en personas naturales:
         </p>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 pt-1">
           {normasPredefinidas.map((pre) => {
             const alreadyAdded = normas.some((n) => n.citation.toLowerCase() === pre.citation.toLowerCase() || n.title.toLowerCase() === pre.title.toLowerCase());
 

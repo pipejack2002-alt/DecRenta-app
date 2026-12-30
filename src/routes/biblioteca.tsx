@@ -301,7 +301,7 @@ function EtIndex({
             <p className="text-xs text-muted">No se encontraron artículos que coincidan con «{q}».</p>
           </Card>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {arts.map((a) => (
               <button
                 key={a.n}
@@ -394,7 +394,7 @@ function CorpusView({
   return (
     <div className="space-y-6">
       {/* Filtros por Fuente Legal */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
         {FILTERS.map((f) => (
           <button
             key={f.id}

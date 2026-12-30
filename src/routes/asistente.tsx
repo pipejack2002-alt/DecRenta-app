@@ -347,7 +347,7 @@ function AsistentePage() {
             </a>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[1.3fr_0.9fr]">
+          <div className="grid gap-4 xl:grid-cols-[1.3fr_0.9fr]">
             <div className="space-y-1.5">
               <label htmlFor="asistente-api-key" className="text-xs font-semibold text-ink">
                 Google Gemini API Key (opcional — también funciona en modo local)

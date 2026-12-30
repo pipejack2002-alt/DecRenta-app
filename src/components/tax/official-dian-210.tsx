@@ -333,88 +333,86 @@ export function OfficialDian210({
       {/* Barra de herramientas moderna y autoadaptable */}
       {!hideHeaderActions && (
         <div
-          className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-surface p-2.5 shadow-(--shadow-raise) print:hidden no-print"
+          className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-2.5 shadow-(--shadow-raise) print:hidden no-print"
           data-print-hide
         >
-          <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-            {/* Buscador de casillas */}
-            <div className="relative flex-1 min-w-[180px] max-w-xs">
-              <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Buscar casilla o concepto..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 w-full rounded-lg border border-line bg-bg/50 pl-8 pr-7 text-xs text-ink placeholder:text-faint focus:border-forest focus:bg-surface focus:outline-none transition-colors"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Limpiar búsqueda"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
+          {/* Buscador de casillas */}
+          <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[180px] sm:max-w-xs">
+            <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Buscar casilla o concepto..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-8 w-full rounded-lg border border-line bg-bg/50 pl-8 pr-7 text-xs text-ink placeholder:text-faint focus:border-forest focus:bg-surface focus:outline-none transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Limpiar búsqueda"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
 
-            {/* Controles de Autoadaptación y Zoom */}
-            <div className="flex items-center gap-1 rounded-lg border border-line bg-bg-raised/70 p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode("fit")}
-                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
-                  viewMode === "fit"
-                    ? "bg-forest text-primary-fg shadow-xs"
-                    : "text-ink-soft hover:bg-surface hover:text-ink"
-                }`}
-                title="Autoadaptar automáticamente al ancho disponible"
-              >
-                <Maximize2 className="size-3" />
-                <span>Auto</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setExactPercent(zoomPercent - 10)}
-                className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
-                title="Reducir escala"
-                aria-label="Reducir escala"
-              >
-                <ZoomOut className="size-3.5" />
-              </button>
-              <span
-                className="font-mono text-[11px] font-bold text-ink w-10 text-center tabular-nums"
-                title={`Ancho visible: ${displayWidth}px`}
-              >
-                {zoomPercent}%
-              </span>
-              <button
-                type="button"
-                onClick={() => setExactPercent(zoomPercent + 10)}
-                className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
-                title="Aumentar escala"
-                aria-label="Aumentar escala"
-              >
-                <ZoomIn className="size-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setExactPercent(100)}
-                className={`hidden sm:inline-flex rounded-md px-2 py-1 font-mono text-[10px] font-semibold transition-colors ${
-                  viewMode === "custom" && zoomPercent === 100
-                    ? "bg-forest text-primary-fg shadow-xs"
-                    : "text-muted hover:bg-surface hover:text-ink"
-                }`}
-                title="Escala real 100%"
-              >
-                100%
-              </button>
-            </div>
+          {/* Controles de Autoadaptación y Zoom */}
+          <div className="flex items-center gap-1 rounded-lg border border-line bg-bg-raised/70 p-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewMode("fit")}
+              className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors ${
+                viewMode === "fit"
+                  ? "bg-forest text-primary-fg shadow-xs"
+                  : "text-ink-soft hover:bg-surface hover:text-ink"
+              }`}
+              title="Autoadaptar automáticamente al ancho disponible"
+            >
+              <Maximize2 className="size-3" />
+              <span>Auto</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExactPercent(zoomPercent - 10)}
+              className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
+              title="Reducir escala"
+              aria-label="Reducir escala"
+            >
+              <ZoomOut className="size-3.5" />
+            </button>
+            <span
+              className="font-mono text-[11px] font-bold text-ink w-10 text-center tabular-nums"
+              title={`Ancho visible: ${displayWidth}px`}
+            >
+              {zoomPercent}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setExactPercent(zoomPercent + 10)}
+              className="flex size-6 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink transition-colors"
+              title="Aumentar escala"
+              aria-label="Aumentar escala"
+            >
+              <ZoomIn className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExactPercent(100)}
+              className={`hidden sm:inline-flex rounded-md px-2 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                viewMode === "custom" && zoomPercent === 100
+                  ? "bg-forest text-primary-fg shadow-xs"
+                  : "text-muted hover:bg-surface hover:text-ink"
+              }`}
+              title="Escala real 100%"
+            >
+              100%
+            </button>
           </div>
 
           {/* Botones de Acción y Exportación */}
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
             <Button
               variant="outline"
               size="sm"
