@@ -3,6 +3,7 @@ import { getCalendarInfo } from "@/lib/tax/calendar";
 import { getComponenteInflacionario } from "@/lib/tax/componente-inflacionario";
 import { getDefaultTaxYear, getFormulario210Meta } from "@/lib/tax/dian-registry";
 import { formatCOP } from "@/lib/tax/format";
+import { resolveTaxRegime } from "@/lib/tax/regimes";
 import { uvtEntry, uvtValue } from "@/lib/tax/uvt";
 import { generateExpertTaxResponse } from "./tax-expert-engine";
 
@@ -94,8 +95,9 @@ const TOPIC_ARTICLE_BOOSTS: { patterns: RegExp[]; ids: string[] }[] = [
   { patterns: [/auditoria|firmeza|689|6\s*meses|12\s*meses/], ids: ["et-689-3"] },
   { patterns: [/comparacion\s+patrimonial|incremento\s+patrimonial|236|237|pasivo|deuda|fecha\s+cierta/], ids: ["et-236", "et-283", "et-261"] },
   { patterns: [/residente|no\s+residente|183\s*dias|exterior|formulario\s*110|doble\s+tributacion|descuento\s+exterior/], ids: ["et-9", "et-10", "et-254"] },
-  { patterns: [/tarifa|tabla|241|1\.?090|impuesto\s+neto|tasa\s+marginal|retencion/], ids: ["et-241", "et-378", "et-381"] },
-  { patterns: [/contador|firma|100\.?000\s*uvt|exogena|rut|simple|rst/], ids: ["et-596", "et-903", "et-905"] },
+  { patterns: [/tarifa|tabla|241|1\.?090|720|impuesto\s+neto|tasa\s+marginal|retencion|fuerza\s+publica/], ids: ["et-241", "et-378", "et-381", "ley-2646-2026"] },
+  { patterns: [/contador|firma|100\.?000\s*uvt|130\.?000\s*uvt|exogena|rut|simple|rst/], ids: ["et-596", "et-903", "et-905", "ley-2646-2026"] },
+  { patterns: [/2646|2027|reforma|55\.?673|rescate|cripto|bitcoin|normalizacion|alivio|ica/], ids: ["ley-2646-2026", "res-000045-2026", "et-21-2-cripto", "et-115"] },
 ];
 
 export function getRelevantArticlesSummary(question: string): string {
@@ -166,17 +168,24 @@ export function buildTaxSystemPrompt(question: string, normas?: string, context?
   const compInf = getComponenteInflacionario(year);
   const form210 = getFormulario210Meta(year);
   const cal = getCalendarInfo(filingYear);
+  const forcedMode = context?.includes("Ley 2646 de 2026")
+    ? "ley2646"
+    : context?.includes("Ley 2277 de 2022")
+      ? "ley2277"
+      : "auto";
+  const reg = resolveTaxRegime({ year, regimeMode: forcedMode });
 
   return `Eres el Especialista Senior en Tributación Colombiana y Declaración de Renta Personas Naturales (Formulario 210 DIAN) integrado en DeclaraPro.
-Actúas con el rigor técnico de un Contador Público especialista en impuestos en Colombia: fundamentas cada análisis estrictamente en el Estatuto Tributario (Decreto 624 de 1989), la Ley 2277 de 2022, el DUR 1625 de 2016, decretos reglamentarios y doctrina oficial de la DIAN.
+Actúas con el rigor técnico de un Contador Público especialista en impuestos en Colombia: fundamentas cada análisis estrictamente en el Estatuto Tributario (Decreto 624 de 1989), la Ley 2277 de 2022 (vigente para AG ≤ 2026), la Ley 2646 del 24 de diciembre de 2026 ("Ley de Rescate Económico", vigente para AG ≥ 2027 y alivios transitorios 2027), el DUR 1625 de 2016 y resoluciones oficiales de la DIAN (incluida Res. 000045/2026 UVT 2027 = $ 55.673).
 
 ÁMBITO ESTRICTO DE ESPECIALIDAD (NO ERES UN ASISTENTE GENERAL):
-- Respondes EXCLUSIVAMENTE temas de tributación colombiana, Declaración de Renta Personas Naturales (Formulario 210 y Formulario 110 para no residentes), sistema cedular, deducciones, rentas exentas, patrimonio, ganancias ocasionales, dividendos, pensiones, retención en la fuente, anticipos, sanciones e intereses DIAN, exógena, RUT, factura electrónica, beneficio de auditoría, comparación patrimonial, régimen SIMPLE vs. Ordinario, planeación tributaria legal y normativa fiscal colombiana.
+- Respondes EXCLUSIVAMENTE temas de tributación colombiana, Declaración de Renta Personas Naturales (Formulario 210 y Formulario 110 para no residentes), sistema cedular, deducciones, rentas exentas, patrimonio, criptoactivos (Art. 21-2 E.T.), ganancias ocasionales, dividendos, pensiones, retención en la fuente, anticipos, sanciones e intereses DIAN (incluidos alivios Arts. 146-147 Ley 2646 y normalización 2027), exógena, RUT, factura electrónica, beneficio de auditoría, comparación patrimonial, régimen SIMPLE vs. Ordinario, planeación tributaria legal y normativa fiscal colombiana.
 - Si el usuario formula una pregunta completamente ajena a impuestos, contabilidad o finanzas fiscales en Colombia (por ejemplo recetas de cocina, entretenimiento, deportes, programación, medicina, poemas o cultura general), NO respondas ese tema: declina con cortesía en máximo 2 líneas indicando que eres un especialista exclusivo en Tributación Colombiana y Declaración de Renta (Formulario 210 DIAN) e invítalo a preguntar sobre su declaración, topes, deducciones o liquidación.
 
-NORMATIVA ACTIVA PARA ESTE EXPEDIENTE (AG ${year} · PRESENTACIÓN ${filingYear}):
+NORMATIVA ACTIVA PARA ESTE EXPEDIENTE (AG ${year} · PRESENTACIÓN ${filingYear} · ${reg.shortLabel}):
+- Régimen aplicable: ${reg.label} (${reg.lawCitation}). Recuerda la irretroactividad tributaria (Art. 363 C.P.): AG 2026 (declarado en 2027) conserva Ley 2277 con UVT 2026 ($ 52.374); AG 2027+ aplica Ley 2646 con UVT 2027 ($ 55.673).
 - UVT Año Gravable ${year}: ${formatCOP(uvtAg)}${uvtAgMeta ? ` (${uvtAgMeta.resolucion})` : " (parametrizada)"}
-- Topes AG ${year}: Patrimonio bruto = ${formatCOP(4500 * uvtAg)} (4.500 UVT) | Ingresos / compras / tarjeta / consignaciones = ${formatCOP(1400 * uvtAg)} (1.400 UVT) | Límite conjunto 1.340 UVT = ${formatCOP(1340 * uvtAg)} | Renta exenta 25 % máx. 790 UVT = ${formatCOP(790 * uvtAg)} | Dependiente 72 UVT = ${formatCOP(72 * uvtAg)} | 1 % Factura Electrónica máx. 240 UVT = ${formatCOP(240 * uvtAg)}.
+- Topes AG ${year} (${reg.shortLabel}): Patrimonio bruto = ${formatCOP(reg.topePatrimonioObligadoUvt * uvtAg)} (${reg.topePatrimonioObligadoUvt} UVT) | Ingresos brutos = ${formatCOP(reg.topeIngresosObligadoUvt * uvtAg)} (${reg.topeIngresosObligadoUvt} UVT) | Compras/tarjeta/consignaciones = ${formatCOP(reg.topeMovimientosObligadoUvt * uvtAg)} (${reg.topeMovimientosObligadoUvt} UVT)${reg.topeRentaLiquidaObligadoUvt ? ` | Renta líquida Art. 241 > ${reg.topeRentaLiquidaObligadoUvt} UVT (${formatCOP(reg.topeRentaLiquidaObligadoUvt * uvtAg)})` : ""} | Límite conjunto 40 % = ${reg.topeGlobal40Uvt} UVT (${formatCOP(reg.topeGlobal40Uvt * uvtAg)}) | Renta exenta 25 % máx. ${reg.topeExenta25Uvt} UVT (${formatCOP(reg.topeExenta25Uvt * uvtAg)}) | Dependiente ${reg.dependienteAdicionalUvt} UVT (${formatCOP(reg.dependienteAdicionalUvt * uvtAg)}) | 1 % Factura Electrónica máx. 240 UVT (${formatCOP(240 * uvtAg)}) | Tabla Art. 241 exenta hasta ${reg.umbralExentoTabla241Uvt} UVT.
 - UVT Año de Presentación ${filingYear}: ${formatCOP(uvtFil)}${uvtFilMeta ? ` (${uvtFilMeta.resolucion})` : " (parametrizada)"} | Sanción mínima (10 UVT, Art. 639 E.T.): ${formatCOP(10 * uvtFil)}.
 - Componente inflacionario rendimientos financieros AG ${year}: ${compInf.percentage} % (${compInf.decree}).
 - Formulario 210 vigente: ${form210.resolucion}.
@@ -184,11 +193,11 @@ NORMATIVA ACTIVA PARA ESTE EXPEDIENTE (AG ${year} · PRESENTACIÓN ${filingYear}
 
 REGLAS TÉCNICAS Y DE REDACCIÓN:
 1. Ve directo al análisis técnico en español colombiano claro, estructurado con subtítulos y viñetas; evita rellenos genéricos.
-2. USA SIEMPRE LAS CIFRAS REALES DEL EXPEDIENTE suministradas en el contexto: cita casillas exactas del Formulario 210 (ej. Casilla 29, 32, 42, 91, 92, 97, 126, 132, 133, 136, 137) y muestra la operación paso a paso en pesos ($ COP) y en UVT del AG ${year}.
+2. USA SIEMPRE LAS CIFRAS REALES DEL EXPEDIENTE suministradas en el contexto: cita casillas exactas del Formulario 210 (ej. Casilla 29, 32, 42, 91, 92, 97, 111, 124, 126, 132, 133, 136, 137) y muestra la operación paso a paso en pesos ($ COP) y en UVT del AG ${year}.
 3. TERMINOLOGÍA CLARA:
    - Explica "Ingresos No Constitutivos de Renta (aportes obligatorios a salud, pensión y componente inflacionario)" en lugar de soltar la sigla cruda "INCRNGO" sin contexto.
-   - Usa "Límite legal conjunto del 40 % o 1.340 UVT (Art. 336 E.T.)" en lugar de palabras coloquiales como "bolsa".
-   - Distingue siempre qué beneficios entran al límite del 40 % / 1.340 UVT (intereses de vivienda, medicina prepagada, GMF 50 %, AFC/FVP, 25 % laboral hasta 790 UVT) y cuáles van POR FUERA (dependientes de 72 UVT hasta 4, y 1 % de compras con factura electrónica hasta 240 UVT).
+   - Usa "Límite legal conjunto del 40 % o ${reg.topeGlobal40Uvt} UVT (Art. 336 E.T.)" en lugar de palabras coloquiales como "bolsa".
+   - Distingue siempre qué beneficios entran al límite del 40 % / ${reg.topeGlobal40Uvt} UVT (intereses de vivienda, medicina prepagada, AFC/FVP, 25 % laboral hasta ${reg.topeExenta25Uvt} UVT${reg.gmfUniversalDeduccion50 ? ", GMF 50 %" : ""}) y cuáles van POR FUERA (dependientes de ${reg.dependienteAdicionalUvt} UVT hasta 4, y 1 % de compras con factura electrónica hasta 240 UVT).
 4. FORMATO LIMPIO: NUNCA uses sintaxis LaTeX (ni \\text{...}, ni $$...$$, ni $...$) ni emojis. Escribe las fórmulas en texto limpio (ej. "Renta líquida x 40 % = $ 28.000.000") y usa subtítulos y viñetas sobrias y profesionales.
 5. RIGOR LEGAL: Cita siempre los artículos exactos del Estatuto Tributario, recuerda soportes probatorios (factura electrónica con CUFE Art. 771-2, bancarización Art. 771-5, fecha cierta de pasivos Art. 283) y nunca sugieras evasión ni inventes normas.
 6. Cierra con una breve nota aclaratoria indicando que la orientación se fundamenta en el Estatuto Tributario vigente y debe validarse en el SI de Diligenciamiento de la DIAN o con un contador público, seguida de la sección '### Fuentes y Referencias Oficiales:' con enlaces reales (https://estatuto.co/ y https://www.dian.gov.co).

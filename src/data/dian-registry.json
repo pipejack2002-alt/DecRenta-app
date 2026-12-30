@@ -98,6 +98,19 @@
         "resolucion": "Resolución 000045 del 23 de diciembre de 2026",
         "fuente": "https://www.dian.gov.co",
         "provisional": false
+      },
+      "componenteInflacionario": {
+        "rate": 0.5543,
+        "percentage": 55.43,
+        "decree": "Pendiente decreto MinHacienda AG 2027 (Art. 40-1 E.T.)",
+        "isOfficial": false,
+        "notes": "Porcentaje de referencia sujeto al decreto reglamentario anual del Ministerio de Hacienda."
+      },
+      "formulario210": {
+        "resolucion": "Resolución 000227 de 2025 · Reforma Ley 2646 del 24/12/2026",
+        "fuente": "https://www.dian.gov.co/atencionciudadano/formulariosinstructivos/Paginas/default.aspx",
+        "templatePath": "/templates/formulario-210-template.pdf",
+        "prescritoPara": "Año gravable 2027 y siguientes (Ley 2646 de 2026)"
       }
     }
   },
@@ -242,9 +255,20 @@
       "official": true,
       "decree": "Decreto 2229 de 2023 (Art. 1.6.1.13.2.15 DUR 1625/2016) · Calendario DIAN 2027",
       "sourceUrl": "https://www.dian.gov.co/Calendarios/Calendario_Tributario_2027.pdf"
+    },
+    "2028": {
+      "filingYear": 2028,
+      "gravableYear": 2027,
+      "official": false,
+      "decree": "Decreto 2229 de 2023 (Art. 1.6.1.13.2.15 DUR 1625/2016) · Regla permanente AG 2027",
+      "sourceUrl": "https://www.dian.gov.co/Calendarios/Calendario_Tributario_2028.pdf"
     }
   },
   "changelog": [
+    {
+      "date": "2026-12-30",
+      "summary": "Ley 2646 del 24 de diciembre de 2026 (Ley de Rescate Económico): motor multirrégimen actualizado para AG 2027+ (tabla Art. 241 desde 720 UVT al 9 % y parágrafo Fuerza Pública, exenta laboral 25 % hasta 630 UVT, límite global 40 % / 1.180 UVT, dependientes 40 UVT, dividendos al 10 % > 300 UVT sin descuento Art. 254-1, tope ingresos 1.040 UVT / RLG 720 UVT, Art. 115 GMF/ICA descuento 50 % con causalidad, SIMPLE 130.000 UVT, criptoactivos Art. 21-2, normalización 15 %/5 % y alivios DIAN al 5 % hasta 30/06/2027)."
+    },
     {
       "date": "2026-12-30",
       "summary": "UVT 2027 oficial confirmada en $55.673 COP según Resolución DIAN 000045 del 23 de diciembre de 2026 (+6,30 % IPC DANE; sustituye art. 1.2.1 Título 2 Parte 1 de la Res. 000227 de 2025)."

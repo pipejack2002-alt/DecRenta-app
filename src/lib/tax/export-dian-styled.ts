@@ -1,6 +1,7 @@
 import type { Workbook as ExcelWorkbook, Worksheet } from "exceljs";
 import { CASILLA_LABELS } from "./engine.ts";
 import { CASILLA_NOMBRES_CLAROS, FORMULAS_EXPLICADAS_210 } from "./instructivo-dian.ts";
+import { getArt241Table } from "./tarifas.ts";
 import type { ComputedDeclaration, Declaration } from "./types.ts";
 
 /**
@@ -472,7 +473,10 @@ export async function buildStyledFormulario210Workbook(
   const r120 = dianVal(120);
   const r121 = r116 + r117 + r118 + r119 + r120;
 
-  const r111 = Math.max(0, Math.max(r97, r98) + r103 + r107 + r108 - r118);
+  const isDivSeparado2646 = c.regime.dividendosModo === "separado_242_10pct_300uvt";
+  const r111 = isDivSeparado2646
+    ? Math.max(0, Math.max(r97, r98) + r103)
+    : Math.max(0, Math.max(r97, r98) + r103 + r107 + r108 - r118);
 
   const r112 = dianVal(112);
   const r113 = dianVal(113);
@@ -1241,13 +1245,16 @@ export async function buildStyledFormulario210Workbook(
 
   // Casilla 111 a ancho completo de la mitad izquierda (Filas 44–45 combinadas)
   ws.mergeCells("A44:C45");
-  ws.getCell("A44").value =
-    "Renta líquida gravable (Cédula general o Renta presuntiva, de pensiones y de dividendos y participaciones art. 241 E.T.)";
+  ws.getCell("A44").value = isDivSeparado2646
+    ? "Renta líquida gravable (Cédula general o Renta presuntiva y de pensiones — Arts. 331 y 241 E.T. Ley 2646)"
+    : "Renta líquida gravable (Cédula general o Renta presuntiva, de pensiones y de dividendos y participaciones art. 241 E.T.)";
   ws.getCell("A44").font = font(7.3, true, CLR.black);
   ws.getCell("A44").alignment = aln("left", "middle", true);
   styleRange(ws, 44, 1, 45, 3, { bg: CLR.blueHdr, outerBorder: "thin" });
   paintCasillaPair("D44:D45", "E44:E45", 111, {
-    formula: "MAX(0,MAX(G31,J31)+E36+E40+E41-L34)",
+    formula: isDivSeparado2646
+      ? "MAX(0,MAX(G31,J31)+E36)"
+      : "MAX(0,MAX(G31,J31)+E36+E40+E41-L34)",
     bg: CLR.blueHdr,
     bold: true,
     borderTop: T,
@@ -1893,6 +1900,8 @@ export async function buildStyledFormulario210Workbook(
   const ilimitadas = Math.round(c.depuracion.ilimitadas / 1000) * 1000;
 
   const baseRow = r3;
+  const topeGlobalUvtFmt = c.regime.topeGlobal40Uvt.toLocaleString("es-CO");
+  const depUnitUvt = c.regime.dependienteAdicionalUvt;
   const ctrlRows: Array<{ label: string; formula?: string; value: number; note: string; bold?: boolean; bg?: string }> = [
     {
       label: "Base de ingresos netos cédula general (Ingresos + ECE - INCRNGO)",
@@ -1907,22 +1916,22 @@ export async function buildStyledFormulario210Workbook(
       note: "Primer tope legal (40 %)",
     },
     {
-      label: "Tope absoluto en UVT (1.340 UVT anuales · Ley 2277 de 2022)",
+      label: `Tope absoluto en UVT (${topeGlobalUvtFmt} UVT anuales · ${c.regime.shortLabel})`,
       value: tope1340Val,
-      note: `1.340 x $${c.uvt.toLocaleString("es-CO")}`,
+      note: `${topeGlobalUvtFmt} x $${c.uvt.toLocaleString("es-CO")}`,
     },
     {
       label: "Límite máximo aplicable a beneficios sometidos al tope",
       formula: `MIN(B${baseRow + 1},B${baseRow + 2})`,
       value: limAplicable,
-      note: "Menor entre 40 % y 1.340 UVT",
+      note: `Menor entre 40 % y ${topeGlobalUvtFmt} UVT`,
       bold: true,
       bg: CLR.amberSoft,
     },
     {
       label: "Beneficios sometidos al tope efectivamente utilizados",
       value: limitedUsed,
-      note: "Incluye 25 % laboral, vivienda, prepagada, GMF 50 %, dependientes 10 %, AFC",
+      note: `Incluye 25 % laboral (máx. ${c.regime.topeExenta25Uvt} UVT), vivienda, prepagada, dependientes 10 %, AFC`,
     },
     {
       label: "Rentas exentas no sometidas al 40 % (CAN / Art. 206 nums. 1-3, 6-8)",
@@ -1933,13 +1942,13 @@ export async function buildStyledFormulario210Workbook(
       label: "Deducción 1 % compras con factura electrónica (Casilla 28)",
       formula: `'${SHEET1_NAME}'!${STYLED_SHEET1_CASILLA_ADDR[28]}`,
       value: r28,
-      note: "No sujeta al límite del 40 % (máx. 240 UVT)",
+      note: `No sujeta al límite del 40 % (máx. ${c.regime.topeFacturaElectronicaUvt} UVT)`,
     },
     {
-      label: "Adición dependientes económicos 72 UVT c/u (Casilla 139)",
+      label: `Adición dependientes económicos ${depUnitUvt} UVT c/u (Casilla 139)`,
       formula: `'${SHEET1_NAME}'!${STYLED_SHEET1_CASILLA_ADDR[139]}`,
       value: r139,
-      note: "No sujeta al límite del 40 % (hasta 4 dependientes = 288 UVT)",
+      note: `No sujeta al límite del 40 % (hasta 4 dependientes = ${depUnitUvt * 4} UVT)`,
     },
     {
       label: "TOTAL RENTAS EXENTAS Y DEDUCCIONES IMPUTABLES (CASILLA 92)",
@@ -1991,7 +2000,7 @@ export async function buildStyledFormulario210Workbook(
   ];
 
   ws4.mergeCells("A1:H1");
-  ws4.getCell("A1").value = `LIQUIDACIÓN TARIFA PROGRESIVA ART. 241 E.T. · AÑO GRAVABLE ${d.year}`;
+  ws4.getCell("A1").value = `LIQUIDACIÓN TARIFA PROGRESIVA ART. 241 E.T. (${c.regime.shortLabel.toUpperCase()}) · AÑO GRAVABLE ${d.year}`;
   ws4.getCell("A1").font = font(12, true, CLR.white);
   ws4.getCell("A1").alignment = aln("left", "middle", false);
   ws4.getRow(1).height = 26;
@@ -2048,15 +2057,26 @@ export async function buildStyledFormulario210Workbook(
   });
   r4++;
 
-  const brackets = [
-    { id: "Tramo 1", min: 0, max: 1090, rate: 0, base: 0, desc: "0 % (Exento hasta 1.090 UVT)" },
-    { id: "Tramo 2", min: 1090, max: 1700, rate: 0.19, base: 0, desc: "(Base UVT - 1.090) × 19 %" },
-    { id: "Tramo 3", min: 1700, max: 4100, rate: 0.28, base: 116, desc: "(Base UVT - 1.700) × 28 % + 116 UVT" },
-    { id: "Tramo 4", min: 4100, max: 8670, rate: 0.33, base: 788, desc: "(Base UVT - 4.100) × 33 % + 788 UVT" },
-    { id: "Tramo 5", min: 8670, max: 18970, rate: 0.35, base: 2296, desc: "(Base UVT - 8.670) × 35 % + 2.296 UVT" },
-    { id: "Tramo 6", min: 18970, max: 31000, rate: 0.37, base: 5901, desc: "(Base UVT - 18.970) × 37 % + 5.901 UVT" },
-    { id: "Tramo 7", min: 31000, max: Infinity, rate: 0.39, base: 10352, desc: "(Base UVT - 31.000) × 39 % + 10.352 UVT" },
-  ];
+  const activeTable = getArt241Table(c.regime.tabla241Variante);
+  const brackets = activeTable.map((row, idx) => {
+    const minFmt = row.from.toLocaleString("es-CO");
+    const maxVal = row.to === null ? Infinity : row.to;
+    const pctFmt = `${Math.round(row.rate * 100)} %`;
+    const desc =
+      row.rate === 0
+        ? `0 % (Exento hasta ${(row.to ?? 0).toLocaleString("es-CO")} UVT)`
+        : row.plusUvt > 0
+          ? `(Base UVT - ${minFmt}) × ${pctFmt} + ${row.plusUvt.toLocaleString("es-CO")} UVT`
+          : `(Base UVT - ${minFmt}) × ${pctFmt}`;
+    return {
+      id: `Tramo ${idx + 1}`,
+      min: row.from,
+      max: maxVal,
+      rate: row.rate,
+      base: row.plusUvt,
+      desc,
+    };
+  });
 
   for (const b of brackets) {
     ws4.getRow(r4).height = 20;

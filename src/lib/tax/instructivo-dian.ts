@@ -39,7 +39,7 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
   },
   37: {
     formula: "Casilla 35 (Aportes voluntarios FVP y cuentas AFC) + Casilla 36 (Exención del 25% laboral y cesantías)",
-    descripcion: "Suma de todos tus beneficios por rentas exentas en trabajo: ahorros voluntarios en fondos de pensiones voluntarias o cuentas AFC, más el 25% de exención laboral automática que otorga la ley (hasta 790 UVT) y cesantías exentas.",
+    descripcion: "Suma de todos tus beneficios por rentas exentas en trabajo: ahorros voluntarios en fondos de pensiones voluntarias o cuentas AFC, más el 25% de exención laboral automática que otorga la ley (hasta 790 UVT en Ley 2277 / 630 UVT en Ley 2646) y cesantías exentas.",
     casillasInvolucradas: [35, 36],
     operadores: [
       { num: 35, op: "+" },
@@ -56,8 +56,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   41: {
-    formula: "Mínimo entre: (Casilla 37 Total exentas + Casilla 40 Total deducciones) y el límite conjunto del 40% de ingresos netos de la Cédula General (tope máximo 1.340 UVT)",
-    descripcion: "Paso a paso legal (Art. 336 E.T.): 1. Sumas tus rentas exentas (Casilla 37) y deducciones (Casilla 40). 2. Calculas el 40% sobre los ingresos netos de la Cédula General (máximo 1.340 UVT). 3. Si tus beneficios solicitados son menores a dicho límite, la ley te acepta el 100% sin ningún recorte.",
+    formula: "Mínimo entre: (Casilla 37 Total exentas + Casilla 40 Total deducciones) y el límite conjunto del 40% de ingresos netos de la Cédula General (tope máximo 1.340 UVT Ley 2277 / 1.180 UVT Ley 2646)",
+    descripcion: "Paso a paso legal (Art. 336 E.T.): 1. Sumas tus rentas exentas (Casilla 37) y deducciones (Casilla 40). 2. Calculas el 40% sobre los ingresos netos de la Cédula General (máximo 1.340 UVT en Ley 2277 o 1.180 UVT desde AG 2027 con Ley 2646). 3. Si tus beneficios solicitados son menores a dicho límite, la ley te acepta el 100% sin ningún recorte.",
     casillasInvolucradas: [37, 40],
     operadores: [
       { num: 37, op: "+" },
@@ -102,8 +102,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   53: {
-    formula: "Mínimo entre: (Casilla 49 Total exentas + Casilla 52 Total deducciones) y (Límite del 40% de ingresos o 1.340 UVT)",
-    descripcion: "Beneficios y deducciones aceptados en honorarios bajo el tope legal del 40% y 1.340 UVT.",
+    formula: "Mínimo entre: (Casilla 49 Total exentas + Casilla 52 Total deducciones) y (Límite del 40% de ingresos o 1.340 / 1.180 UVT)",
+    descripcion: "Beneficios y deducciones aceptados en honorarios bajo el tope legal del 40% y 1.340 UVT (Ley 2277) o 1.180 UVT (Ley 2646).",
     casillasInvolucradas: [49, 52],
     operadores: [
       { num: 49, op: "+" },
@@ -157,8 +157,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   69: {
-    formula: "Mínimo entre: (Casilla 65 Total exentas + Casilla 68 Total deducciones) y (Límite del 40% de ingresos netos o 1.340 UVT)",
-    descripcion: "Beneficios y deducciones aceptados en rentas de capital bajo el límite conjunto del 40% y 1.340 UVT.",
+    formula: "Mínimo entre: (Casilla 65 Total exentas + Casilla 68 Total deducciones) y (Límite del 40% de ingresos netos o 1.340 / 1.180 UVT)",
+    descripcion: "Beneficios y deducciones aceptados en rentas de capital bajo el límite conjunto del 40% y 1.340 UVT (Ley 2277) o 1.180 UVT (Ley 2646).",
     casillasInvolucradas: [65, 68],
     operadores: [
       { num: 65, op: "+" },
@@ -214,8 +214,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   86: {
-    formula: "Mínimo entre: (Casilla 82 Total exentas + Casilla 85 Total deducciones) y (Límite del 40% o 1.340 UVT)",
-    descripcion: "Beneficios tributarios aceptados en actividades comerciales y no laborales bajo el límite del 40% y 1.340 UVT.",
+    formula: "Mínimo entre: (Casilla 82 Total exentas + Casilla 85 Total deducciones) y (Límite del 40% o 1.340 / 1.180 UVT)",
+    descripcion: "Beneficios tributarios aceptados en actividades comerciales y no laborales bajo el límite del 40% y 1.340 UVT (Ley 2277) o 1.180 UVT (Ley 2646).",
     casillasInvolucradas: [82, 85],
     operadores: [
       { num: 82, op: "+" },
@@ -258,7 +258,7 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
   },
   92: {
     formula: "Casilla 41 (Trabajo) + Casilla 53 (Honorarios) + Casilla 69 (Capital) + Casilla 86 (No Laborales) + Casilla 139 (Dependientes) + Casilla 28 (1% Factura Electrónica)",
-    descripcion: "Total consolidado de todos los beneficios y deducciones aplicados en tus subcédulas (limitadas al 40% o 1.340 UVT), más los beneficios adicionales sin límite: 72 UVT por cada dependiente económico (hasta 4) y el 1% de compras soportadas con Factura Electrónica.",
+    descripcion: "Total consolidado de todos los beneficios y deducciones aplicados en tus subcédulas (limitadas al 40% o 1.340 / 1.180 UVT), más los beneficios adicionales sin límite: 72 UVT (Ley 2277) o 40 UVT (Ley 2646) por cada dependiente económico (hasta 4) y el 1% de compras soportadas con Factura Electrónica.",
     casillasInvolucradas: [41, 53, 69, 86, 139, 28],
     operadores: [
       { num: 41, op: "+" },
@@ -271,7 +271,7 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
   },
   93: {
     formula: "Casilla 91 (Ingresos netos Cédula General) - Casilla 92 (Total rentas exentas y deducciones imputables)",
-    descripcion: "Renta líquida ordinaria de la Cédula General. Se calcula tomando los ingresos netos totales de todas las subcédulas (Casilla 91) y restando el total de beneficios y deducciones imputables aceptados (Casilla 92: beneficios del 40%, deducción 72 UVT por dependiente y 1% de factura electrónica).",
+    descripcion: "Renta líquida ordinaria de la Cédula General. Se calcula tomando los ingresos netos totales de todas las subcédulas (Casilla 91) y restando el total de beneficios y deducciones imputables aceptados (Casilla 92: beneficios del 40%, deducción 72 / 40 UVT por dependiente y 1% de factura electrónica).",
     casillasInvolucradas: [91, 92],
     operadores: [
       { num: 91, op: "+" },
@@ -317,8 +317,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   111: {
-    formula: "Mayor entre (Casilla 97 Renta gravable y Casilla 98 Renta presuntiva) + Casilla 103 (Pensiones gravables) + Casilla 107 (Dividendos 1ª subcédula) + Casilla 108 (Dividendos 2ª subcédula) - Casilla 118 (Impuesto 35 % Art. 240)",
-    descripcion: "Base gravable consolidada de la Cédula General (o Presuntiva), Pensiones y Dividendos 2017+ sobre la cual se aplica la tabla de tarifas progresivas del Artículo 241 E.T. (Ley 2277 de 2022).",
+    formula: "Ley 2277: Mayor(97, 98) + 103 + 107 + 108 - 118 | Ley 2646 (AG 2027+): Mayor(97, 98) + 103 (dividendos desacoplados al Art. 242)",
+    descripcion: "Base gravable consolidada sobre la cual se aplica la tabla progresiva del Artículo 241 E.T. En Ley 2277 (AG ≤ 2026) integra dividendos 2017+; desde AG 2027 (Ley 2646 Arts. 49 y 50) los dividendos tributan por separado al 0% (hasta 300 UVT) y 10%.",
     casillasInvolucradas: [97, 98, 103, 107, 108, 118],
     operadores: [
       { num: 97, op: "+" },
@@ -341,7 +341,7 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
   },
   116: {
     formula: "Tabla de tarifas progresivas del Artículo 241 del Estatuto Tributario aplicada sobre la Casilla 111",
-    descripcion: "Impuesto determinado según los 7 tramos de tarifas en UVT (los primeros 1.090 UVT pagan 0%, luego 19%, 28%, 33%, 35%, 37% y 39%).",
+    descripcion: "Impuesto determinado según la tabla en UVT del Art. 241 E.T.: bajo Ley 2277 (y Fuerza Pública en Ley 2646) 0% hasta 1.090 UVT (7 tramos); bajo Ley 2646 general (AG 2027+) 0% hasta 720 UVT, 9% de 720 a 1.090 UVT y hasta 39% (8 tramos).",
     casillasInvolucradas: [111],
   },
   118: {
@@ -434,8 +434,8 @@ export const FORMULAS_EXPLICADAS_210: Record<number, FormulaExplicada> = {
     ],
   },
   139: {
-    formula: "Casilla 138 (Número de dependientes económicos) × 72 UVT",
-    descripcion: "Deducción especial de 72 UVT por cada dependiente económico certificado (hasta 4 dependientes máximo), permitida por el Art. 336 numeral 2 E.T. sin quedar sujeta al límite conjunto del 40% ni de las 1.340 UVT.",
+    formula: "Casilla 138 (Número de dependientes económicos) × 72 UVT (Ley 2277) o × 40 UVT (Ley 2646 AG 2027+)",
+    descripcion: "Deducción especial de 72 UVT (AG ≤ 2026, Ley 2277) o 40 UVT (AG 2027+, Art. 52 Ley 2646) por cada dependiente económico certificado (hasta 4 dependientes máximo), permitida por el Art. 336 inciso 2 E.T. fuera del límite conjunto del 40%.",
     casillasInvolucradas: [138],
   },
   980: {
@@ -476,7 +476,7 @@ export const CASILLA_NOMBRES_CLAROS: Record<number, string> = {
   38: "Intereses de crédito hipotecario o leasing de vivienda",
   39: "Medicina prepagada, 50% 4x1000 GMF e ICETEX",
   40: "Total deducciones de trabajo",
-  41: "Rentas exentas y deducciones aceptadas (Límite 40% / 1.340 UVT)",
+  41: "Rentas exentas y deducciones aceptadas (Límite 40% / 1.340 o 1.180 UVT)",
   42: "Renta líquida ordinaria de trabajo",
   43: "Honorarios y servicios personales (con costos y gastos)",
   44: "Ingresos no constitutivos de renta en honorarios (Salud, Pensión, RAIS)",
@@ -504,7 +504,7 @@ export const CASILLA_NOMBRES_CLAROS: Record<number, string> = {
   66: "Intereses de crédito de vivienda en capital",
   67: "Otras deducciones imputables en capital",
   68: "Total deducciones imputables en capital",
-  69: "Rentas exentas y deducciones aceptadas en capital (Límite 40% / 1.340 UVT)",
+  69: "Rentas exentas y deducciones aceptadas en capital (Límite 40% / 1.340 o 1.180 UVT)",
   70: "Renta líquida ordinaria del ejercicio en capital",
   71: "Pérdida líquida del ejercicio en capital",
   72: "Compensación por pérdidas en capital",
@@ -574,7 +574,7 @@ export const CASILLA_NOMBRES_CLAROS: Record<number, string> = {
   136: "Total saldo a pagar en bancos",
   137: "Total saldo a favor del contribuyente",
   138: "Número de dependientes económicos (Hasta 4)",
-  139: "Deducción adicional por dependientes (72 UVT c/u)",
+  139: "Deducción adicional por dependientes (72 o 40 UVT c/u)",
   140: "¿Costos de independientes superaron el 60%?",
   141: "Aporte voluntario para programas sociales",
   980: "Pago total en bancos",
@@ -602,12 +602,12 @@ export const INSTRUCTIVO_DIAN_210: Record<number, string> = {
   33: "Ingresos no constitutivos de renta: Aportes obligatorios a salud (Art. 56 E.T.), pensión obligatoria (Art. 55 E.T.) y ARL.",
   34: "Renta líquida de trabajo: Casilla 32 - Casilla 33.",
   35: "Aportes voluntarios a fondos de pensiones voluntarias (FVP) y cuentas AFC/AVC (Art. 126-1 y 126-4 E.T., límite 30% del ingreso y máx 3.800 UVT).",
-  36: "Otras rentas exentas de trabajo: Exención del 25% del numeral 10 del Art. 206 E.T. (hasta 790 UVT), cesantías e indemnizaciones exentas.",
+  36: "Otras rentas exentas de trabajo: Exención del 25% del numeral 10 del Art. 206 E.T. (hasta 790 UVT en Ley 2277 / 630 UVT en Ley 2646), cesantías e indemnizaciones exentas.",
   37: "Total rentas exentas de trabajo: Casilla 35 + Casilla 36.",
   38: "Intereses de crédito de vivienda para adquisición de casa de habitación (Art. 119 E.T., hasta 1.200 UVT).",
   39: "Otras deducciones de trabajo: Deducción por dependientes del 10% (Art. 387 E.T.), medicina prepagada (hasta 192 UVT), 50% del GMF (4x1000) e intereses ICETEX (hasta 100 UVT).",
   40: "Total deducciones de trabajo: Casilla 38 + Casilla 39.",
-  41: "Rentas exentas y deducciones limitadas de trabajo: Suma de exentas y deducciones que no superan el 40% de la Casilla 34 ni las 1.340 UVT.",
+  41: "Rentas exentas y deducciones limitadas de trabajo: Suma de exentas y deducciones que no superan el 40% de la Cédilla General ni las 1.340 UVT (Ley 2277) o 1.180 UVT (Ley 2646).",
   42: "Renta líquida ordinaria de trabajo: Casilla 34 - Casilla 41.",
   43: "Ingresos brutos por rentas de trabajo que no provengan de una relación laboral o legal y reglamentaria (honorarios y servicios personales en los que se solicitan costos y gastos procedentes).",
   44: "Ingresos no constitutivos de renta en honorarios: aportes obligatorios a salud (Art. 56 E.T.), pensión obligatoria y cotizaciones voluntarias RAIS (Art. 55 E.T.).",
@@ -690,7 +690,7 @@ export const INSTRUCTIVO_DIAN_210: Record<number, string> = {
   121: "Total impuesto sobre las rentas líquidas gravables: Casilla 116 + Casilla 117 + Casilla 118 + Casilla 119 + Casilla 120.",
   122: "Descuento por impuestos pagados en el exterior sobre rentas de fuente extranjera (Art. 254 E.T.).",
   123: "Descuento tributario por donaciones a entidades del Régimen Tributario Especial (ESAL) y no contribuyentes (Art. 257 E.T., 25% del valor donado).",
-  124: "Otros descuentos tributarios legalmente autorizados (Art. 254-1 E.T., etc.).",
+  124: "Otros descuentos tributarios legalmente autorizados: Art. 254-1 E.T. (dividendos 19% en AG ≤ 2026), Art. 115 E.T. (50% de ICA y GMF con relación de causalidad desde AG 2027, Ley 2646 Art. 69), Art. 258-1 E.T. (IVA activos fijos reales productivos), etc.",
   125: "Total descuentos tributarios: Casilla 122 + Casilla 123 + Casilla 124 (no pueden exceder el impuesto básico de renta según Art. 259 E.T.).",
   126: "Impuesto neto de renta: Casilla 121 - Casilla 125.",
   127: "Impuesto de ganancias ocasionales: 15% sobre la casilla 115 (o 20% para loterías, rifas y apuestas según Art. 317 E.T.).",
@@ -704,8 +704,8 @@ export const INSTRUCTIVO_DIAN_210: Record<number, string> = {
   135: "Sanciones: Sanción por extemporaneidad (Art. 641/642 E.T.), corrección (Art. 644 E.T.) u otras, sin que sea inferior a la sanción mínima de 10 UVT (Art. 639 E.T.).",
   136: "Total saldo a pagar: Casilla 129 - Casilla 130 - Casilla 131 - Casilla 132 + Casilla 133 + Casilla 135.",
   137: "Total saldo a favor: Casilla 130 + Casilla 131 + Casilla 132 - Casilla 129 - Casilla 133 - Casilla 135.",
-  138: "Número de dependientes económicos (hasta 4) que otorgan el beneficio de 72 UVT cada uno según el Art. 336 inciso 2 del Estatuto Tributario.",
-  139: "Adición por dependientes a la casilla 92: Valor en pesos resultante de multiplicar el número de dependientes de la casilla 138 (máximo 4) por 72 UVT del año gravable.",
+  138: "Número de dependientes económicos (hasta 4) que otorgan el beneficio adicional por cada uno según el Art. 336 inciso 2 del Estatuto Tributario (72 UVT en Ley 2277 / 40 UVT en Ley 2646).",
+  139: "Adición por dependientes a la casilla 92: Valor en pesos resultante de multiplicar el número de dependientes de la casilla 138 (máximo 4) por 72 UVT (Ley 2277) o 40 UVT (Ley 2646 AG 2027+) del año gravable.",
   140: "¿Superó el límite del 60% de costos y gastos en rentas de trabajo de independientes? (Art. 336-1 E.T.). Marque X si los costos excedieron el 60% de los ingresos brutos.",
   141: "Aporte voluntario para financiar programas sociales y reducción de pobreza (Art. 244-1 E.T.).",
   980: "Pago total: Valor que se cancela en la entidad recaudadora con la presentación de esta declaración.",

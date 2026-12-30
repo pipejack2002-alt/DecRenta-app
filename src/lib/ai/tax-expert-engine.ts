@@ -13,7 +13,7 @@ export interface TaxEngineQuery {
  * la Ley 2277 de 2022 y las cifras reales del Formulario 210, garantizando disponibilidad total.
  */
 const TAX_DOMAIN_REGEX =
-  /renta|dian|uvt|210|110|490|impuesto|tribut|fiscal|declarac|patrimonio|deducc|exent|cedul|cédul|honorario|salario|cesant|pensi[oó]n|dividendo|ganancia\s+ocasional|retenci[oó]n|anticipo|sanci[oó]n|extempor|mora|auditor[ií]a|firmeza|ex[oó]gena|rut|muisca|factura\s+electr|gmf|4x1000|afc|fvp|rais|vivienda|prepagada|dependiente|pila|salud|componente\s+inflacionario|estatuto|art\.?\s*\d|casilla|saldo|tope|obligado|simple|rst|residente|ingresos|costos|gastos|pasivo|deuda|herencia|inmueble|arrendamiento|formato\s*220|certificado|soporte|contador|depuraci|resumen|cifras|liquidaci|estrategia|optimiz/i;
+  /renta|dian|uvt|210|110|160|490|impuesto|tribut|fiscal|declarac|patrimonio|deducc|exent|cedul|cédul|honorario|salario|cesant|pensi[oó]n|dividendo|ganancia\s+ocasional|retenci[oó]n|anticipo|sanci[oó]n|extempor|mora|auditor[ií]a|firmeza|ex[oó]gena|rut|muisca|factura\s+electr|gmf|4x1000|ica|afc|fvp|rais|vivienda|prepagada|dependiente|pila|salud|componente\s+inflacionario|estatuto|art\.?\s*\d|casilla|saldo|tope|obligado|simple|rst|residente|ingresos|costos|gastos|pasivo|deuda|herencia|inmueble|arrendamiento|formato\s*220|certificado|soporte|contador|depuraci|resumen|cifras|liquidaci|estrategia|optimiz|2646|2277|reforma|cripto|bitcoin|normalizaci[oó]n|fuerza\s+p[uú]blica|alivio/i;
 
 export function isTaxDomainQuestion(question: string): boolean {
   return TAX_DOMAIN_REGEX.test(question);
@@ -32,6 +32,50 @@ export function generateExpertTaxResponse({
 Si deseas, pregúntame sobre tu obligación de declarar, cálculo del impuesto (Art. 241 E.T.), deducciones y rentas exentas, tope del 40 % / 1.340 UVT, anticipo, sanciones DIAN, exógena o vencimientos de tu NIT.`;
   }
 
+  // 0. Pregunta específica sobre Reforma Tributaria Ley 2646 de 2026 / Año 2027 / UVT 2027 / Criptoactivos / Alivio Sanciones
+  if (
+    q.includes("2646") ||
+    q.includes("reforma") ||
+    q.includes("2027") ||
+    q.includes("55.673") ||
+    q.includes("55673") ||
+    q.includes("cripto") ||
+    q.includes("normalizaci") ||
+    q.includes("alivio")
+  ) {
+    return `### Reforma Tributaria Ley 2646 del 24 de diciembre de 2026 y UVT 2027 ($ 55.673)
+
+La **Ley 2646 del 24 de diciembre de 2026** (*"Ley de Rescate Económico"*) y la **Resolución DIAN 000045 del 23 de diciembre de 2026** (**UVT 2027 = $ 55.673**) introducen cambios estructurales para personas naturales siguiendo el principio constitucional de irretroactividad (Art. 363 C.P.):
+
+---
+
+### 1. ¿Qué rige para AG ≤ 2026 vs. AG ≥ 2027?
+* **Año Gravable 2026 (que se declara en 2027)**: Se liquida íntegramente con las reglas sustanciales de la **Ley 2277 de 2022** y la **UVT 2026 ($ 52.374)**, usando la **UVT 2027 ($ 55.673)** únicamente para sanciones del año de presentación (sanción mínima 2027 = **$ 556.730**).
+* **Año Gravable 2027 en adelante (y fracción 2027 en Casilla 27)**: Aplican las nuevas reglas de la **Ley 2646 de 2026** con **UVT 2027 = $ 55.673**:
+  1. **Tabla Art. 241 E.T. (Art. 48 Ley 2646)**: Baja el umbral de 0 % de 1.090 UVT a **720 UVT** ($ 40.085.000), creando el tramo **> 720 a 1.090 UVT al 9 %**. *(Parágrafo: los miembros de la Fuerza Pública conservan 0 % hasta 1.090 UVT)*.
+  2. **Exención laboral del 25 % (Art. 47 → Art. 206 num. 10)**: Tope anual baja de 790 UVT a **630 UVT** ($ 35.074.000).
+  3. **Límite global del 40 % Cédula General (Art. 51 → Art. 336 num. 3)**: Baja de 1.340 UVT a **1.180 UVT** ($ 65.694.000).
+  4. **Dependientes adicionales fuera del 40 % (Art. 52 → Art. 336 inc. 2, Casilla 139)**: Baja de 72 UVT a **40 UVT** por dependiente (máx. 4 = 160 UVT). El **1 % de Factura Electrónica (240 UVT, Casilla 28)** se conserva intacto.
+  5. **Dividendos desacoplados (Arts. 49, 50 y 166)**: Ya NO se suman a la Casilla 111 ni aplica el descuento del 19 % (Art. 254-1 derogado). Tributan por separado en el Art. 242: **0 % hasta 300 UVT** y **10 % sobre el exceso** (Subcédula 2 paga primero 35 % Art. 240 y 10 % sobre el remanente).
+  6. **Nuevo Art. 115 E.T. (Art. 69 Ley 2646)**: Elimina el 50 % deducible universal del 4x1000 sin causalidad y crea un **descuento tributario directo del 50 % para ICA y GMF** pagados con relación de causalidad económica (Casilla 124).
+  7. **Nuevos obligados a declarar (Art. 54 → Art. 592 num. 1)**: Tope de ingresos brutos baja de 1.400 UVT a **1.040 UVT** ($ 57.900.000) o renta líquida gravable Art. 241 **> 720 UVT**.
+
+---
+
+### 2. Alivios Inmediatos en 2027 (Aplicables a años anteriores) y Criptoactivos
+* **Reducción Transitoria de Sanciones e Intereses (Arts. 146–147 Ley 2646)**: Hasta el **30 de junio de 2027**, declaraciones omisas o correcciones de obligaciones con vencimiento hasta el **30 de septiembre de 2026** acceden a **sanción reducida al 5 %** (mínimo 10 UVT) e **interés moratorio del 5 % efectivo anual**.
+* **Normalización Tributaria 2027 (Arts. 91–92)**: Hasta el **30 de junio de 2027** al **15 % general** y **5 % preferencial para criptoactivos omitidos**.
+* **Régimen de Criptoactivos (Art. 114 → Art. 21-2 E.T.)**: Valoración por costo fiscal (promedio ponderado); se entienden poseídos en el exterior para efectos de la declaración anual de activos en el exterior (Formulario 160 si superan 2.000 UVT).
+
+---
+${context ? `### Contexto Actual de su Expediente:\n${context}\n\n` : ""}
+### Fuentes y Referencias Oficiales:
+- [DIAN Normatividad Oficial — Ley 2646 de 2026 y Resolución 000045 de 2026](https://www.dian.gov.co/normatividad/Paginas/default.aspx)
+- [Estatuto Tributario de Colombia](https://estatuto.co/)
+
+*Nota: Puede usar el Selector de Régimen en el panel UVT o el botón "Impacto Reforma 2646" en Liquidación para simular ambos regímenes sobre su expediente.*`;
+  }
+
   // 1. Pregunta: 25% Renta Exenta Laboral vs. Costos y Gastos en Honorarios
   if (
     (q.includes("25") || q.includes("exenta") || q.includes("exención")) &&
@@ -44,8 +88,8 @@ En el régimen tributario colombiano para personas naturales (Cédula General - 
 ---
 
 ### 1. Fundamento Legal Principal: Artículos 206 (Numeral 10) y 103 del Estatuto Tributario
-* **Artículo 206, Numeral 10 del E.T. (Modificado por Ley 2277 de 2022)**:
-  Establece una renta exenta del **25 %** sobre los pagos laborales o pagos por honorarios/servicios personales percibidos por personas naturales, con un límite máximo anual de **790 UVT**.
+* **Artículo 206, Numeral 10 del E.T.**:
+  Establece una renta exenta del **25 %** sobre los pagos laborales o pagos por honorarios/servicios personales percibidos por personas naturales, con un límite máximo anual de **790 UVT** bajo Ley 2277 (AG ≤ 2026) o **630 UVT** a partir de AG 2027 (Art. 47 Ley 2646 de 2026).
 * **Condición de Incompatibilidad (Parágrafo 5 del Art. 206 y Art. 103 E.T.)**:
   Para los trabajadores independientes u honorarios, la norma señala taxativamente que la exención del 25 % solo procede **cuando el contribuyente manifieste que no imputará costos y deducciones procedentes** asociados a dicha actividad en su declaración de renta.
 
@@ -78,20 +122,24 @@ ${context ? `### Contexto de su Declaración:\n${context}\n\n` : ""}
     q.includes("40") ||
     q.includes("1.340") ||
     q.includes("1340") ||
+    q.includes("1.180") ||
+    q.includes("1180") ||
     (q.includes("tope") && q.includes("deducci")) ||
     (q.includes("limite") && q.includes("cedul"))
   ) {
-    return `### Depuración Cedular: Límite del 40 % (1.340 UVT) y Deducciones Especiales
+    return `### Depuración Cedular: Límite del 40 % (1.340 UVT Ley 2277 / 1.180 UVT Ley 2646) y Deducciones Especiales
 
-En la **Cédula General** (Rentas de Trabajo, de Capital y No Laborales), la Ley 2277 de 2022 fijó reglas estrictas para el cómputo de rentas exentas y deducciones imputables.
+En la **Cédula General** (Rentas de Trabajo, de Capital y No Laborales), el Artículo 336 del Estatuto Tributario fija reglas estrictas según el año gravable:
 
 ---
 
-### 1. El Límite Conjunto General (Art. 336 E.T.)
-La suma total de todas las deducciones imputables y rentas exentas no puede exceder el **40 % de la renta líquida ordinaria** (Ingresos Brutos − Ingresos No Constitutivos de Renta), ni superar el tope absoluto de **1.340 UVT anuales**.
+### 1. El Límite Conjunto General (Art. 336 num. 3 E.T.)
+La suma total de todas las deducciones imputables y rentas exentas no puede exceder el **40 % de la renta líquida cedular** (Ingresos Brutos − Ingresos No Constitutivos de Renta), ni superar el tope absoluto de:
+* **1.340 UVT anuales** para **AG ≤ 2026** (Ley 2277 de 2022).
+* **1.180 UVT anuales** desde **AG 2027** (Art. 51 Ley 2646 de 2026).
 
-#### Conceptos que entran en la limitación del 40 % / 1.340 UVT:
-1. **Renta exenta laboral del 25 %** (Art. 206 Numeral 10 E.T., máx. 790 UVT).
+#### Conceptos que entran en la limitación del 40 %:
+1. **Renta exenta laboral del 25 %** (Art. 206 Numeral 10 E.T.: máx. **790 UVT** en Ley 2277 / **630 UVT** en Ley 2646).
 2. **Intereses de crédito de vivienda** o leasing habitacional (Art. 119 E.T., máx. 1.200 UVT anuales).
 3. **Pagos por medicina prepagada** y pólizas de salud (Art. 387 E.T., máx. 16 UVT mensuales / 192 UVT anuales).
 4. **Deducción tradicional de dependientes económicos** (Art. 387 E.T., 10 % de ingresos de trabajo, máx. 384 UVT anuales).
@@ -100,14 +148,11 @@ La suma total de todas las deducciones imputables y rentas exentas no puede exce
 ---
 
 ### 2. Deducciones Especiales que NO están sujetas al Límite del 40 % (Son Adicionales)
-La reforma tributaria (Ley 2277 de 2022) introdujo dos beneficios que se pueden restar **por encima y de manera independiente al tope del 40 % o 1.340 UVT**:
-
-1. **Deducción por Dependientes Adicionales (Inciso 2, Art. 336 E.T.)**:
-   - Puede deducir **72 UVT anuales por cada dependiente económico**, hasta un máximo de **4 dependientes** (hasta 288 UVT anuales).
-   - Esta deducción no afecta el cupo del 40 % y se resta directamente de la renta líquida gravable.
-2. **Deducción del 1 % por Compras con Factura Electrónica (Numeral 5, Art. 336 E.T.)**:
-   - Puede deducir el **1 % del valor total de bienes o servicios adquiridos** para su consumo propio, respaldados con factura electrónica con CUFE y pagados por medios bancarizados (tarjeta débito, crédito o transferencia).
-   - Límite propio: hasta **240 UVT anuales**. Tampoco computa para el tope del 40 %.
+1. **Deducción por Dependientes Adicionales (Inciso 2 num. 3, Art. 336 E.T. · Casilla 139)**:
+   - **72 UVT anuales** por dependiente en **AG ≤ 2026** (Ley 2277, hasta 4 = 288 UVT).
+   - **40 UVT anuales** por dependiente desde **AG 2027** (Art. 52 Ley 2646, hasta 4 = 160 UVT).
+2. **Deducción del 1 % por Compras con Factura Electrónica (Numeral 5, Art. 336 E.T. · Casilla 28)**:
+   - **1 %** de adquisiciones con factura electrónica pagadas por medios electrónicos, hasta **240 UVT anuales** (vigente tanto en Ley 2277 como en Ley 2646).
 
 ---
 

@@ -31,7 +31,8 @@ export function SancionesCalculatorModal({
   const [fechaPres, setFechaPres] = useState(new Date().toISOString().slice(0, 10));
   const [aplica640, setAplica640] = useState(true);
   const [pct640, setPct640] = useState<50 | 75>(50);
-  const [tasaUsura, setTasaUsura] = useState(28.5);
+  const [aplicaAlivio2646, setAplicaAlivio2646] = useState(true);
+  const [tasaUsura] = useState(28.5);
 
   const res = calcularSancionExtemporaneidad({
     fechaVencimiento: fechaVenc,
@@ -41,8 +42,9 @@ export function SancionesCalculatorModal({
     patrimonioBruto: c.casillas[29] || 0,
     aplicaReduccion640: aplica640,
     porcentajeReduccion: pct640,
+    aplicaAlivioLey2646: aplicaAlivio2646,
     tasaEaMora: tasaUsura,
-    yearPresentacion: c.filingYear,
+    yearPresentacion: Number(fechaPres.slice(0, 4)) || c.filingYear,
     uvtOverrides: d.uvtOverrides,
   });
 
@@ -144,6 +146,37 @@ export function SancionesCalculatorModal({
             )}
           </div>
 
+          {/* Alivio Transitorio Ley 2646 de 2026 */}
+          <div
+            className={`rounded-lg border p-4 space-y-2 ${
+              res.elegibleAlivioLey2646
+                ? "border-emerald-300 bg-emerald-50/70"
+                : "border-line bg-bg/40"
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                id="checkAlivio2646"
+                checked={aplicaAlivio2646 && res.elegibleAlivioLey2646}
+                disabled={!res.elegibleAlivioLey2646}
+                onChange={(e) => setAplicaAlivio2646(e.target.checked)}
+                className="mt-0.5 rounded border-line text-forest focus:ring-forest"
+              />
+              <label htmlFor="checkAlivio2646" className="text-xs leading-relaxed text-ink font-semibold cursor-pointer">
+                Alivio Transitorio Ley 2646 de 2026 (Arts. 146 y 147 · Vigente hasta el 30 de junio de 2027)
+                <span className="block text-[11px] font-normal text-muted mt-0.5">
+                  Para declaraciones omitidas o en mora con vencimiento hasta el <strong>30 de septiembre de 2026</strong> que se presenten y paguen hasta el <strong>30 de junio de 2027</strong>: reduce la sanción al <strong>5 %</strong> (respetando 10 UVT mínimas) y baja los intereses moratorios al <strong>5 % anual</strong>.
+                </span>
+              </label>
+            </div>
+            {res.aplicaAlivioLey2646 && res.ahorroAlivioLey2646 > 0 && (
+              <p className="pl-6 text-[11px] font-bold text-emerald-800">
+                Ahorro estimado por acogerse antes del 30/06/2027: {formatCOP(res.ahorroAlivioLey2646)}
+              </p>
+            )}
+          </div>
+
           {/* Desglose de Resultados */}
           <div className="rounded-xl border border-line bg-bg/40 p-4 space-y-3">
             <h4 className="font-bold text-sm text-ink flex items-center gap-1.5">
@@ -175,7 +208,9 @@ export function SancionesCalculatorModal({
                 <span className="font-bold text-ink text-sm">{formatCOP(res.sancionFinal)}</span>
               </div>
               <div className="flex justify-between items-center text-xs">
-                <span>Intereses Moratorios estimados (Art. 634 E.T. al {tasaUsura} % E.A.):</span>
+                <span>
+                  Intereses Moratorios estimados ({res.aplicaAlivioLey2646 ? "Ley 2646 al 5 % E.A." : `Art. 634 E.T. al ${tasaUsura} % E.A.`}):
+                </span>
                 <span className="font-semibold text-amber-800">{formatCOP(res.interesesMoratorios)}</span>
               </div>
               <div className="flex justify-between items-center border-t border-line pt-2 font-bold text-sm text-forest">

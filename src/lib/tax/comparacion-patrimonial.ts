@@ -23,10 +23,11 @@ export interface ComparacionPatrimonialResult {
   retencionesSufridas: number;
   consumosEstimados: number;
   
-  // Ajustes especiales (Art. 238 E.T.)
+  // Ajustes especiales (Art. 238 E.T. y Normalización Ley 2646 de 2026)
   valorizacionesJustificadas: number;
   desvalorizacionesJustificadas: number;
   herenciasLegadosDonaciones: number;
+  activosNormalizadosLey2646: number;
   otrosAjustesJustificativos: number;
   
   // Resultados finales
@@ -51,6 +52,7 @@ export function calcularComparacionPatrimonial(
     valorizacionesJustificadas?: number;
     desvalorizacionesJustificadas?: number;
     herenciasLegadosDonaciones?: number;
+    activosNormalizadosLey2646?: number;
     otrosAjustesJustificativos?: number;
     impuestoAnteriorPagado?: number;
   }
@@ -101,10 +103,11 @@ export function calcularComparacionPatrimonial(
     (c.casillas[107] ?? 0);
   const consumosEstimados = options?.consumosEstimados ?? (d.patrimonio.consumosEstimadosAnio ?? Math.round(totalIngresosBrutos * 0.15));
 
-  // Ajustes de valorización patrimonial o herencias (Art. 238 E.T.)
+  // Ajustes de valorización patrimonial, herencias o Normalización Tributaria Ley 2646 (Arts. 91 y 92)
   const valorizacionesJustificadas = options?.valorizacionesJustificadas ?? (d.patrimonio.valorizacionesJustificadas ?? 0);
   const desvalorizacionesJustificadas = options?.desvalorizacionesJustificadas ?? (d.patrimonio.desvalorizacionesJustificadas ?? 0);
   const herenciasLegadosDonaciones = options?.herenciasLegadosDonaciones ?? (d.patrimonio.herenciasLegadosDonaciones ?? 0);
+  const activosNormalizadosLey2646 = options?.activosNormalizadosLey2646 ?? (d.patrimonio.activosNormalizadosLey2646 ?? 0);
   const otrosAjustesJustificativos = options?.otrosAjustesJustificativos ?? (d.patrimonio.otrosAjustesJustificativos ?? 0);
 
   // Total de fondos generados en el año
@@ -123,6 +126,7 @@ export function calcularComparacionPatrimonial(
     valorizacionesJustificadas -
     desvalorizacionesJustificadas +
     herenciasLegadosDonaciones +
+    activosNormalizadosLey2646 +
     otrosAjustesJustificativos;
 
   const capacidadTotalJustificada = totalRentasJustificativas + totalAjustesPatrimoniales;
@@ -168,6 +172,7 @@ export function calcularComparacionPatrimonial(
     valorizacionesJustificadas,
     desvalorizacionesJustificadas,
     herenciasLegadosDonaciones,
+    activosNormalizadosLey2646,
     otrosAjustesJustificativos,
     totalRentasJustificativas,
     totalAjustesPatrimoniales,

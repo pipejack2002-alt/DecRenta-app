@@ -11,6 +11,12 @@ import type { VaultDoc, IngestedNorm } from "@/lib/docs/types";
 import { MAX_NORMA_CHARS, MAX_NORMAS } from "@/lib/docs/types";
 import { normalizeOverrides, type UvtOverrides } from "@/lib/tax/uvt";
 import {
+  normalizeRegimeMode,
+  normalizeRuleOverrides,
+  type NormativeRegimeMode,
+  type TaxRuleOverrides,
+} from "@/lib/tax/regimes";
+import {
   getDefaultTaxYear,
   mergeRuntimeRegistry,
   type DianRegistry,
@@ -91,6 +97,8 @@ function hydrateDeclaration(raw: Declaration): Declaration {
   return {
     ...base,
     ...raw,
+    regimeMode: normalizeRegimeMode(raw.regimeMode),
+    ruleOverrides: normalizeRuleOverrides(raw.ruleOverrides),
     uvtOverrides: normalizeOverrides(raw.uvtOverrides),
     identity: { ...base.identity, ...raw.identity },
     topes: { autoSyncFromDeclaration: true, ...base.topes, ...raw.topes },
@@ -156,6 +164,8 @@ type AppState = {
   activeProfileId: string | null;
 
   setYear: (year: TaxYear) => void;
+  setRegimeMode: (mode: NormativeRegimeMode) => void;
+  setRuleOverrides: (overrides: TaxRuleOverrides | null) => void;
   setUvtOverride: (year: number, value: number | null) => void;
   setAiSettings: (settings: Partial<AiSettings>) => void;
   patch: (fn: (d: Declaration) => void) => void;
@@ -260,6 +270,21 @@ export const useAppStore = create<AppState>()(
       setYear: (year) =>
         set((s) => {
           const nextDecl = { ...s.declaration, year };
+          const nextProfiles = syncCurrentProfile(s, nextDecl);
+          return { declaration: nextDecl, profiles: nextProfiles };
+        }),
+      setRegimeMode: (mode) =>
+        set((s) => {
+          const nextDecl = { ...s.declaration, regimeMode: normalizeRegimeMode(mode) };
+          const nextProfiles = syncCurrentProfile(s, nextDecl);
+          return { declaration: nextDecl, profiles: nextProfiles };
+        }),
+      setRuleOverrides: (overrides) =>
+        set((s) => {
+          const nextDecl = {
+            ...s.declaration,
+            ruleOverrides: overrides ? normalizeRuleOverrides(overrides) : {},
+          };
           const nextProfiles = syncCurrentProfile(s, nextDecl);
           return { declaration: nextDecl, profiles: nextProfiles };
         }),

@@ -91,9 +91,9 @@ function Home() {
     "Cliente Principal";
 
   const uvtVal = computed.uvt;
-  const topePatrimonio = 4500 * uvtVal;
-  const topeIngresos = 1400 * uvtVal;
-  const topeCompras = 1400 * uvtVal;
+  const topePatrimonio = computed.regime.topePatrimonioObligadoUvt * uvtVal;
+  const topeIngresos = computed.regime.topeIngresosObligadoUvt * uvtVal;
+  const topeCompras = computed.regime.topeMovimientosObligadoUvt * uvtVal;
 
   const simObligado =
     simPatrimonio >= topePatrimonio ||
@@ -132,7 +132,7 @@ function Home() {
                   AG {d.year} · UVT {formatCOP(computed.uvt)}
                 </span>
                 <span className="text-white/30">|</span>
-                <span className="text-amber-300">Multianual · Bot DIAN</span>
+                <span className="text-amber-300">{computed.regime.shortLabel} · Bot DIAN</span>
               </div>
 
               <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold leading-[1.08] tracking-tight text-white">
@@ -141,7 +141,7 @@ function Home() {
               </h1>
 
               <p className="max-w-xl text-sm sm:text-base leading-relaxed text-emerald-50/85">
-                Importa la <strong className="text-white">Exógena en Excel</strong> en segundos, depura tus cédulas automáticamente con los topes de la Ley 2277 y genera el{" "}
+                Importa la <strong className="text-white">Exógena en Excel</strong> en segundos, depura tus cédulas automáticamente con el motor multirrégimen (<strong className="text-white">{computed.regime.shortLabel}</strong>) y genera el{" "}
                 <strong className="text-white">Formulario 210 oficial en PDF, Excel y XML Muisca</strong> para cualquier año gravable.
               </p>
 
@@ -311,22 +311,22 @@ function Home() {
       <GuideBox
         title="¿Cómo funciona la Declaración de Renta en Colombia? (Explicación en 30 segundos)"
         summary="Entiende en lenguaje claro qué revisa la DIAN, por qué declarar no siempre es pagar y cómo usar DeclaraPro."
-        citation="Arts. 26, 206, 241, 336, 592 y 594-3 del Estatuto Tributario · Ley 2277 de 2022"
+        citation={`Arts. 26, 206, 241, 336, 592 y 594-3 del Estatuto Tributario · ${computed.regime.shortLabel}`}
         points={[
           {
             label: "1. Declarar no siempre significa pagar",
             detail:
-              "Si superas uno de los 5 topes de ley debes presentar el Formulario 210, pero tus deducciones, rentas exentas y retenciones ya pagadas pueden dejar tu saldo en $ 0 o incluso a favor.",
+              "Si superas uno de los topes de ley debes presentar el Formulario 210, pero tus deducciones, rentas exentas y retenciones ya pagadas pueden dejar tu saldo en $ 0 o incluso a favor.",
           },
           {
-            label: "2. ¿Qué entra al límite del 40 % / 1.340 UVT?",
+            label: `2. ¿Qué entra al límite del 40 % / ${computed.regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT?`,
             detail:
-              "Intereses de vivienda, medicina prepagada, 50 % del 4x1000, cuentas AFC y el 25 % exento laboral se suman hasta el tope. Los dependientes (72 UVT c/u) y el 1 % de factura electrónica van por fuera.",
+              `Intereses de vivienda, medicina prepagada, cuentas AFC y el 25 % exento laboral (${computed.regime.topeExenta25Uvt} UVT) se suman hasta el tope. Los dependientes (${computed.regime.dependienteAdicionalUvt} UVT c/u) y el 1 % de factura electrónica van por fuera.`,
           },
           {
-            label: "3. Multianual y siempre actualizada",
+            label: "3. Multianual y multirrégimen (Ley 2277 & Ley 2646)",
             detail:
-              "Puedes guardar expedientes de 2024, 2025, 2030 o cualquier año futuro. El Bot DIAN sincroniza calendarios, UVT y Formulario 210 automáticamente.",
+              "Liquida AG ≤ 2026 con Ley 2277 y AG 2027+ con la Reforma Ley 2646 de 2026 (UVT 2027 = $ 55.673), o compara ambos regímenes en vivo.",
           },
         ]}
       />
@@ -385,7 +385,7 @@ function Home() {
               max: 500_000_000,
               step: 5_000_000,
               tope: topePatrimonio,
-              uvtLabel: "4.500 UVT",
+              uvtLabel: `${computed.regime.topePatrimonioObligadoUvt.toLocaleString("es-CO")} UVT`,
               pct: patPct,
               exceeded: simPatrimonio >= topePatrimonio,
             },
@@ -396,7 +396,7 @@ function Home() {
               max: 200_000_000,
               step: 2_000_000,
               tope: topeIngresos,
-              uvtLabel: "1.400 UVT",
+              uvtLabel: `${computed.regime.topeIngresosObligadoUvt.toLocaleString("es-CO")} UVT`,
               pct: ingPct,
               exceeded: simIngresos >= topeIngresos,
             },
@@ -407,7 +407,7 @@ function Home() {
               max: 200_000_000,
               step: 2_000_000,
               tope: topeCompras,
-              uvtLabel: "1.400 UVT",
+              uvtLabel: `${computed.regime.topeMovimientosObligadoUvt.toLocaleString("es-CO")} UVT`,
               pct: comPct,
               exceeded: simCompras >= topeCompras,
             },
@@ -506,10 +506,10 @@ function Home() {
             {
               step: "03",
               to: "/cedulas",
-              badge: "Ley 2277",
+              badge: computed.regime.shortLabel,
               tone: "gold" as const,
               title: "Exenciones y Límites",
-              desc: "Visualiza la depuración del 25 % laboral, dependientes (72 UVT), 1 % FE y el tope del 40 % / 1.340 UVT.",
+              desc: `Visualiza la depuración del 25 % laboral (${computed.regime.topeExenta25Uvt} UVT), dependientes (${computed.regime.dependienteAdicionalUvt} UVT), 1 % FE y el tope del 40 % / ${computed.regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT.`,
               cta: "Ver depuración",
             },
             {
@@ -618,7 +618,7 @@ function Home() {
               </div>
             </div>
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-ink-soft">
-              Entrenado estrictamente en el Estatuto Tributario colombiano, la Ley 2277 y las cifras reales de tu Formulario 210. Pregunta sobre deducciones, dependientes, beneficio de auditoría o cómo bajar legalmente tu impuesto.
+              Entrenado estrictamente en el Estatuto Tributario colombiano, Ley 2277 de 2022, Reforma Ley 2646 de 2026 y las cifras reales de tu Formulario 210. Pregunta sobre deducciones, dependientes, alivios de sanciones o cómo optimizar legalmente tu impuesto.
             </p>
           </div>
 

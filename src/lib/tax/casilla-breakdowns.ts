@@ -25,6 +25,11 @@ export function getCasillaItemizedBreakdown(
   c: ComputedDeclaration
 ): CasillaBreakdownInfo | null {
   const uvt = c.uvt;
+  const reg = c.regime;
+  const topeEx25 = reg.topeExenta25Uvt;
+  const tope40 = reg.topeGlobal40Uvt;
+  const depUvt = reg.dependienteAdicionalUvt;
+  const umbral241 = reg.umbralExentoTabla241Uvt;
 
   switch (casillaNum) {
     // -------------------------------------------------------------------------
@@ -55,7 +60,7 @@ export function getCasillaItemizedBreakdown(
         ],
         totalLabel: "Deducción neta calculada en Casilla 28",
         totalValue: deduccion,
-        footnote: "Esta deducción se resta directamente en la Casilla 92 y no está sujeta al límite conjunto del 40 % ni a los 1.340 UVT.",
+        footnote: `Esta deducción se resta directamente en la Casilla 92 y no está sujeta al límite conjunto del 40 % ni a los ${formatNumber(tope40)} UVT.`,
       };
     }
 
@@ -124,6 +129,9 @@ export function getCasillaItemizedBreakdown(
         items.push({
           label: "Criptoactivos y activos digitales",
           value: formatCOP(p.cripto),
+          legal: reg.criptoRegimenArt21_2
+            ? "Art. 21-2 E.T. (Ley 2646/2026: costo fiscal / promedio ponderado; activos en el exterior Form. 160)"
+            : "Art. 267 E.T.",
         });
       }
       if (p.otrosActivos > 0) {
@@ -371,7 +379,7 @@ export function getCasillaItemizedBreakdown(
         (t.otrasExentasIlimitadas || 0) +
         (t.cesantiasAcumuladas2016 || 0);
       const baseRenta25 = Math.max(0, (c.casillas[34] ?? 0) - afcTrabajo - cesantiasExentas - deduccionesImputables - otrasEx);
-      const renta25 = (c.casillas[32] ?? 0) > 0 ? Math.min(Math.round(baseRenta25 * 0.25), uvt * 790) : 0;
+      const renta25 = (c.casillas[32] ?? 0) > 0 ? Math.min(Math.round(baseRenta25 * 0.25), uvt * topeEx25) : 0;
 
       const items: ItemBreakdown[] = [
         {
@@ -383,7 +391,7 @@ export function getCasillaItemizedBreakdown(
         {
           label: "Exención laboral del 25% (Art. 206 Num. 10 E.T.)",
           value: formatCOP(renta25),
-          legal: `25% legal aplicado sobre base depurada de $${formatNumber(baseRenta25)} (Tope máx. 790 UVT = $${formatNumber(uvt * 790)})`,
+          legal: `25% legal aplicado sobre base depurada de $${formatNumber(baseRenta25)} (Tope máx. ${formatNumber(topeEx25)} UVT = $${formatNumber(uvt * topeEx25)} · ${reg.shortLabel})`,
           source: deduccionesImputables > 0
             ? `Cálculo de la base: Renta líquida ($${formatNumber(c.casillas[34] ?? 0)}) - Cesantías ($${formatNumber(cesantiasExentas)}) - Deducciones Casilla 40 ($${formatNumber(deduccionesImputables)}) = $${formatNumber(baseRenta25)}`
             : `Cálculo de la base: Renta líquida ($${formatNumber(c.casillas[34] ?? 0)}) - Cesantías ($${formatNumber(cesantiasExentas)}) = $${formatNumber(baseRenta25)}`,
@@ -460,10 +468,16 @@ export function getCasillaItemizedBreakdown(
       }
       if (t.gmf > 0) {
         items.push({
-          label: "Gravamen a los Movimientos Financieros (50% del 4x1000)",
-          value: formatCOP(t.gmf * 0.5),
+          label: "Gravamen a los Movimientos Financieros (4x1000)",
+          value: reg.gmfUniversalDeduccion50
+            ? formatCOP(t.gmf * 0.5)
+            : t.gmfRelacionCausalidad
+              ? "$0 (50 % trasladado a descuento en Casilla 124)"
+              : "$0 (sin deducción universal en Ley 2646)",
           source: "Certificados bancarios anuales de GMF",
-          legal: "Art. 115 del Estatuto Tributario",
+          legal: reg.gmfUniversalDeduccion50
+            ? "Art. 115 del Estatuto Tributario (50 % deducible)"
+            : "Art. 115 E.T. (modificado por Art. 69 Ley 2646 de 2026)",
         });
       }
       if (t.icetex > 0) {
@@ -532,16 +546,16 @@ export function getCasillaItemizedBreakdown(
         (c.casillas[76] ?? 0);
       const base40Cedula = Math.max(0, ingresosCedula - incrngoCedula);
       const limite40Valor = base40Cedula * 0.4;
-      const topeUvt1340 = uvt * 1340;
-      const limiteMaximoAplicable = Math.min(limite40Valor, topeUvt1340);
+      const topeUvtGlobal = uvt * tope40;
+      const limiteMaximoAplicable = Math.min(limite40Valor, topeUvtGlobal);
 
       const aceptado = c.casillas[41] ?? 0;
       const superaLimite = totalBeneficiosSolicitados > limiteMaximoAplicable;
 
       return {
-        title: "Liquidación y Control de Límites del 40% y 1.340 UVT (Casilla 41)",
+        title: `Liquidación y Control de Límites del 40% y ${formatNumber(tope40)} UVT (Casilla 41)`,
         description:
-          "El Art. 336 numeral 3 del Estatuto Tributario establece que la suma de rentas exentas y deducciones no puede superar el 40% de los ingresos netos de la Cédula General ni 1.340 UVT anuales:",
+          `El Art. 336 numeral 3 del Estatuto Tributario (${reg.shortLabel}) establece que la suma de rentas exentas y deducciones no puede superar el 40% de los ingresos netos de la Cédula General ni ${formatNumber(tope40)} UVT anuales:`,
         items: [
           {
             label: "Paso 1: Rentas exentas de trabajo solicitadas (Casilla 37)",
@@ -570,14 +584,14 @@ export function getCasillaItemizedBreakdown(
             legal: `40% × $${formatNumber(base40Cedula)} = $${formatNumber(limite40Valor)}`,
           },
           {
-            label: "Tope máximo legal absoluto en UVT (1.340 UVT)",
-            value: formatCOP(topeUvt1340),
-            legal: `1.340 UVT × $${formatNumber(uvt)} = $${formatNumber(topeUvt1340)}`,
+            label: `Tope máximo legal absoluto en UVT (${formatNumber(tope40)} UVT)`,
+            value: formatCOP(topeUvtGlobal),
+            legal: `${formatNumber(tope40)} UVT × $${formatNumber(uvt)} = $${formatNumber(topeUvtGlobal)}`,
           },
           {
-            label: "Límite legal aplicable (Menor entre 40% y 1.340 UVT)",
+            label: `Límite legal aplicable (Menor entre 40% y ${formatNumber(tope40)} UVT)`,
             value: formatCOP(limiteMaximoAplicable),
-            legal: "Art. 336 numeral 3 E.T. (Ley 2277 de 2022)",
+            legal: `Art. 336 numeral 3 E.T. (${reg.shortLabel})`,
             highlight: true,
           },
         ],
@@ -729,9 +743,11 @@ export function getCasillaItemizedBreakdown(
       const items: ItemBreakdown[] = [];
       if (h.gmf > 0) {
         items.push({
-          label: "Deducción 50% GMF (4x1000)",
-          value: formatCOP(h.gmf),
-          legal: "Art. 115 E.T.",
+          label: "GMF (4x1000)",
+          value: reg.gmfUniversalDeduccion50
+            ? formatCOP(h.gmf * 0.5)
+            : "$0 (50 % en descuento Casilla 124 si tiene causalidad)",
+          legal: reg.gmfUniversalDeduccion50 ? "Art. 115 E.T." : "Art. 115 E.T. (Ley 2646/2026)",
         });
       }
       if (h.medicinaPrepagada > 0) {
@@ -801,13 +817,12 @@ export function getCasillaItemizedBreakdown(
         (c.casillas[76] ?? 0);
       const base40Cedula = Math.max(0, ingresosCedula - incrngoCedula);
       const limite40Valor = base40Cedula * 0.4;
-      const topeUvt1340 = uvt * 1340;
-      const limiteMaximoAplicable = Math.min(limite40Valor, topeUvt1340);
+      const topeUvtGlobal = uvt * tope40;
 
       return {
-        title: "Control de Límites del 40% y 1.340 UVT en Honorarios (Casilla 53)",
+        title: `Control de Límites del 40% y ${formatNumber(tope40)} UVT en Honorarios (Casilla 53)`,
         description:
-          "Rentas exentas y deducciones aceptadas en honorarios y servicios personales (Art. 336 numeral 3 del Estatuto Tributario):",
+          `Rentas exentas y deducciones aceptadas en honorarios y servicios personales (Art. 336 numeral 3 E.T. · ${reg.shortLabel}):`,
         items: [
           {
             label: "Rentas exentas solicitadas en honorarios (Casilla 49)",
@@ -830,9 +845,9 @@ export function getCasillaItemizedBreakdown(
             legal: `40% × base Cédula General ($${formatNumber(base40Cedula)})`,
           },
           {
-            label: "Tope máximo legal anual (1.340 UVT)",
-            value: formatCOP(topeUvt1340),
-            legal: `1.340 UVT × $${formatNumber(uvt)}`,
+            label: `Tope máximo legal anual (${formatNumber(tope40)} UVT)`,
+            value: formatCOP(topeUvtGlobal),
+            legal: `${formatNumber(tope40)} UVT × $${formatNumber(uvt)}`,
           },
         ],
         totalLabel: "Valor Aceptado en Casilla 53",
@@ -1071,9 +1086,13 @@ export function getCasillaItemizedBreakdown(
       const items: ItemBreakdown[] = [];
       if (k.gmf > 0) {
         items.push({
-          label: "Deducción del 50% del GMF (4x1000 bancario)",
-          value: formatCOP(k.gmf * 0.5),
-          legal: "Art. 115 E.T. (50% del 4x1000 certificado por bancos)",
+          label: "GMF (4x1000 bancario)",
+          value: reg.gmfUniversalDeduccion50
+            ? formatCOP(k.gmf * 0.5)
+            : "$0 (50 % trasladado a descuento Casilla 124)",
+          legal: reg.gmfUniversalDeduccion50
+            ? "Art. 115 E.T. (50% del 4x1000 certificado por bancos)"
+            : "Art. 115 E.T. (modificado por Art. 69 Ley 2646 de 2026)",
           source: "Certificados tributarios bancarios (ej. Nu Colombia + Bancolombia)",
         });
       }
@@ -1139,12 +1158,12 @@ export function getCasillaItemizedBreakdown(
         (c.casillas[76] ?? 0);
       const base40Cedula = Math.max(0, ingresosCedula - incrngoCedula);
       const limite40Valor = base40Cedula * 0.4;
-      const topeUvt1340 = uvt * 1340;
+      const topeUvtGlobal = uvt * tope40;
 
       return {
-        title: "Control de Límites del 40% y 1.340 UVT en Rentas de Capital (Casilla 69)",
+        title: `Control de Límites del 40% y ${formatNumber(tope40)} UVT en Rentas de Capital (Casilla 69)`,
         description:
-          "Rentas exentas y deducciones aceptadas en rentas de capital (Art. 336 numeral 3 del Estatuto Tributario):",
+          `Rentas exentas y deducciones aceptadas en rentas de capital (Art. 336 numeral 3 E.T. · ${reg.shortLabel}):`,
         items: [
           {
             label: "Rentas exentas solicitadas en capital (Casilla 65)",
@@ -1167,9 +1186,9 @@ export function getCasillaItemizedBreakdown(
             legal: `40% × base Cédula General ($${formatNumber(base40Cedula)})`,
           },
           {
-            label: "Tope máximo legal anual (1.340 UVT)",
-            value: formatCOP(topeUvt1340),
-            legal: `1.340 UVT × $${formatNumber(uvt)}`,
+            label: `Tope máximo legal anual (${formatNumber(tope40)} UVT)`,
+            value: formatCOP(topeUvtGlobal),
+            legal: `${formatNumber(tope40)} UVT × $${formatNumber(uvt)}`,
           },
         ],
         totalLabel: "Valor Aceptado en Casilla 69",
@@ -1380,9 +1399,11 @@ export function getCasillaItemizedBreakdown(
       const items: ItemBreakdown[] = [];
       if (nl.gmf > 0) {
         items.push({
-          label: "Deducción del 50% del GMF (4x1000 bancario)",
-          value: formatCOP(nl.gmf * 0.5),
-          legal: "Art. 115 E.T.",
+          label: "GMF (4x1000 bancario)",
+          value: reg.gmfUniversalDeduccion50
+            ? formatCOP(nl.gmf * 0.5)
+            : "$0 (50 % trasladado a descuento Casilla 124)",
+          legal: reg.gmfUniversalDeduccion50 ? "Art. 115 E.T." : "Art. 115 E.T. (Ley 2646/2026)",
         });
       }
       if (nl.icetex > 0) {
@@ -1446,12 +1467,12 @@ export function getCasillaItemizedBreakdown(
         (c.casillas[76] ?? 0);
       const base40Cedula = Math.max(0, ingresosCedula - incrngoCedula);
       const limite40Valor = base40Cedula * 0.4;
-      const topeUvt1340 = uvt * 1340;
+      const topeUvtGlobal = uvt * tope40;
 
       return {
-        title: "Control de Límites del 40% y 1.340 UVT en Rentas No Laborales (Casilla 86)",
+        title: `Control de Límites del 40% y ${formatNumber(tope40)} UVT en Rentas No Laborales (Casilla 86)`,
         description:
-          "Rentas exentas y deducciones aceptadas en actividades comerciales y no laborales (Art. 336 numeral 3 del Estatuto Tributario):",
+          `Rentas exentas y deducciones aceptadas en actividades comerciales y no laborales (Art. 336 numeral 3 E.T. · ${reg.shortLabel}):`,
         items: [
           {
             label: "Rentas exentas solicitadas en no laborales (Casilla 82)",
@@ -1474,9 +1495,9 @@ export function getCasillaItemizedBreakdown(
             legal: `40% × base Cédula General ($${formatNumber(base40Cedula)})`,
           },
           {
-            label: "Tope máximo legal anual (1.340 UVT)",
-            value: formatCOP(topeUvt1340),
-            legal: `1.340 UVT × $${formatNumber(uvt)}`,
+            label: `Tope máximo legal anual (${formatNumber(tope40)} UVT)`,
+            value: formatCOP(topeUvtGlobal),
+            legal: `${formatNumber(tope40)} UVT × $${formatNumber(uvt)}`,
           },
         ],
         totalLabel: "Valor Aceptado en Casilla 86",
@@ -1533,7 +1554,7 @@ export function getCasillaItemizedBreakdown(
         totalLabel: "Total Renta Líquida Cédula General (Casilla 91)",
         totalValue: c.casillas[91] ?? 0,
         footnote:
-          "Esta suma representa la base consolidada de la Cédula General antes de restar la Casilla 92 (beneficios limitados + 1 % factura electrónica + 72 UVT por dependientes).",
+          `Esta suma representa la base consolidada de la Cédula General antes de restar la Casilla 92 (beneficios limitados + 1 % factura electrónica + ${depUvt} UVT por dependientes).`,
       };
     }
 
@@ -1572,9 +1593,9 @@ export function getCasillaItemizedBreakdown(
 
       if ((c.casillas[139] ?? 0) > 0) {
         items.push({
-          label: "Deducción adicional 72 UVT por dependientes (Casilla 139)",
+          label: `Deducción adicional ${depUvt} UVT por dependientes (Casilla 139)`,
           value: formatCOP(c.casillas[139] ?? 0),
-          legal: `Art. 336 inciso 2 E.T. (${d.trabajo.dependientes || 0} dependiente(s) × 72 UVT = ${formatCOP(c.casillas[139] ?? 0)}) - Fuera del 40%`,
+          legal: `Art. 336 inciso 2 E.T. (${d.trabajo.dependientes || 0} dependiente(s) × ${depUvt} UVT = ${formatCOP(c.casillas[139] ?? 0)}) - Fuera del 40%`,
           highlight: true,
         });
       }
@@ -1587,7 +1608,7 @@ export function getCasillaItemizedBreakdown(
         totalLabel: "Total Beneficios Restables (Casilla 92)",
         totalValue: c.casillas[92] ?? 0,
         footnote:
-          "Incluye los beneficios del 40% más los beneficios especiales otorgados por la Ley 2277 (1% de compras electrónicas y los 72 UVT por cada dependiente económico).",
+          `Incluye los beneficios del 40% (tope ${formatNumber(tope40)} UVT) más los beneficios especiales (1% de compras electrónicas y ${depUvt} UVT por cada dependiente económico · ${reg.shortLabel}).`,
       };
     }
 
@@ -1605,7 +1626,7 @@ export function getCasillaItemizedBreakdown(
           {
             label: "Total rentas exentas y deducciones aplicadas (Casilla 92)",
             value: formatCOP(c.casillas[92] ?? 0),
-            source: "Total de beneficios, deducciones, 1% compras y dependientes 72 UVT",
+            source: `Total de beneficios, deducciones, 1% compras y dependientes ${depUvt} UVT`,
           },
         ],
         totalLabel: "Renta Líquida Ordinaria (Casilla 93)",
@@ -1639,7 +1660,7 @@ export function getCasillaItemizedBreakdown(
         ],
         totalLabel: "Base Gravable Final (Casilla 97)",
         totalValue: c.casillas[97] ?? 0,
-        footnote: `Esta es la base neta de tu declaración (${formatCOP(c.casillas[97] ?? 0)} = ${(c.uvt > 0 ? (c.casillas[97] / c.uvt).toFixed(1) : 0)} UVT). Si es menor a 1.090 UVT ($${formatNumber(uvt * 1090)}), la tarifa de impuesto es 0%.`,
+        footnote: `Esta es la base neta de tu declaración (${formatCOP(c.casillas[97] ?? 0)} = ${(c.uvt > 0 ? (c.casillas[97] / c.uvt).toFixed(1) : 0)} UVT). Si es menor o igual a ${formatNumber(umbral241)} UVT ($${formatNumber(uvt * umbral241)}), la tarifa de impuesto es 0%.`,
       };
     }
 
@@ -1817,7 +1838,10 @@ export function getCasillaItemizedBreakdown(
     case 107: {
       return {
         title: "1ª Subcédula Dividendos 2017+ No Gravados en Sociedad (Casilla 107)",
-        description: "Utilidades pagaron impuesto en la sociedad (Num. 3 Art. 49 E.T.). Se integran a la base de la tabla del Art. 241 con descuento del 19% (Art. 242 E.T.):",
+        description:
+          reg.dividendosModo === "separado_242_10pct_300uvt"
+            ? "Utilidades que pagaron impuesto en la sociedad (Num. 3 Art. 49 E.T.). Bajo Ley 2646 (Art. 242 E.T.) tributan por separado: 0 % hasta 300 UVT y 10 % sobre el exceso (no se integran a Casilla 111):"
+            : "Utilidades pagaron impuesto en la sociedad (Num. 3 Art. 49 E.T.). Se integran a la base de la tabla del Art. 241 con descuento del 19% (Art. 242 y 254-1 E.T.):",
         items: [
           {
             label: "Dividendos 1ª subcédula 2017 y siguientes",
@@ -1833,7 +1857,10 @@ export function getCasillaItemizedBreakdown(
     case 108: {
       return {
         title: "2ª Subcédula Dividendos 2017+ Gravados en Sociedad (Casilla 108)",
-        description: "Utilidades NO pagaron impuesto en la sociedad (Par. 2 Art. 49 E.T.). Tributan primero al 35% de sociedades y el remanente a la tabla general:",
+        description:
+          reg.dividendosModo === "separado_242_10pct_300uvt"
+            ? "Utilidades que NO pagaron impuesto en la sociedad (Par. 2 Art. 49 E.T.). Bajo Ley 2646 tributan primero a la tarifa del Art. 240 (35 %) y el remanente neto al 10 % sobre el exceso de 300 UVT (Art. 242 inc. 2 E.T.):"
+            : "Utilidades NO pagaron impuesto en la sociedad (Par. 2 Art. 49 E.T.). Tributan primero al 35% de sociedades y el remanente a la tabla general:",
         items: [
           {
             label: "Dividendos 2ª subcédula 2017 y siguientes",
@@ -2028,14 +2055,40 @@ export function getCasillaItemizedBreakdown(
 
     case 124: {
       const total124 = c.casillas[124] ?? 0;
-      const manual = (d.descuentos.ivaActivosFijos || 0) + (d.descuentos.otros || 0);
-      const descDiv = Math.max(0, total124 - manual);
+      const gmfCausalidadBase =
+        (d.descuentos.gmfConCausalidad || 0) > 0
+          ? Math.max(0, Math.round(d.descuentos.gmfConCausalidad || 0))
+          : Math.max(
+              0,
+              Math.round(
+                (d.trabajo.gmfRelacionCausalidad ? d.trabajo.gmf : 0) +
+                  (d.honorarios.usarCostos ? d.honorarios.gmf : 0) +
+                  d.capital.gmf +
+                  d.noLaborales.gmf,
+              ),
+            );
+      const icaCausalidadBase = Math.max(0, Math.round(d.descuentos.icaConCausalidad || 0));
+      const descArt115 =
+        reg.aplicaDescuento50IcaGmfConCausalidad && !reg.gmfUniversalDeduccion50
+          ? Math.round((gmfCausalidadBase + icaCausalidadBase) * 0.5)
+          : reg.aplicaDescuento50IcaGmfConCausalidad
+            ? Math.round(icaCausalidadBase * 0.5)
+            : 0;
+      const manual = (d.descuentos.ivaActivosFijos || 0) + (d.descuentos.otros || 0) + descArt115;
+      const descDiv = reg.aplicaDescuento254_1 ? Math.max(0, total124 - manual) : 0;
       const items: ItemBreakdown[] = [];
       if (descDiv > 0) {
         items.push({
           label: "Descuento tributario por dividendos (19 % sobre exceso de 1.090 UVT)",
           value: formatCOP(descDiv),
           legal: "Art. 254-1 E.T. (Ley 2277 de 2022)",
+        });
+      }
+      if (descArt115 > 0) {
+        items.push({
+          label: "Descuento 50 % de ICA y GMF pagados con relación de causalidad",
+          value: formatCOP(descArt115),
+          legal: "Art. 115 E.T. (modificado por Art. 69 Ley 2646 de 2026)",
         });
       }
       if ((d.descuentos.ivaActivosFijos || 0) > 0) {
@@ -2049,12 +2102,14 @@ export function getCasillaItemizedBreakdown(
         items.push({
           label: "Otros descuentos tributarios aplicados",
           value: formatCOP(d.descuentos.otros || 0),
-          legal: "Arts. 254-1, 255, 256 y 258-1 del Estatuto Tributario",
+          legal: "Arts. 115, 255, 256 y 258-1 del Estatuto Tributario",
         });
       }
       return {
-        title: "Descuento por Dividendos, Participaciones y Otros (Casilla 124)",
-        description: "Incluye el descuento del 19 % por dividendos que superen 1.090 UVT (Art. 254-1 E.T.), IVA en activos fijos reales productivos (Art. 258-1) y otros descuentos autorizados:",
+        title: "Descuento por Dividendos, ICA/GMF y Otros (Casilla 124)",
+        description: reg.aplicaDescuento254_1
+          ? "Incluye el descuento del 19 % por dividendos que superen 1.090 UVT (Art. 254-1 E.T.), IVA en activos fijos reales productivos (Art. 258-1) y otros descuentos autorizados:"
+          : "Incluye el descuento del 50 % por ICA y GMF pagados con relación de causalidad económica (Art. 115 E.T., Ley 2646 Art. 69), IVA en activos fijos reales productivos (Art. 258-1) y otros descuentos (Art. 254-1 derogado desde AG 2027):",
         items,
         totalLabel: "Total Descuento Casilla 124",
         totalValue: total124,
@@ -2234,16 +2289,16 @@ export function getCasillaItemizedBreakdown(
       const val139 = c.casillas[139] ?? 0;
       return {
         title: "Deducción Adicional por Dependientes Económicos (Casilla 139)",
-        description: "Art. 336 numeral 2 del Estatuto Tributario (Ley 2277 de 2022): deducción adicional de 72 UVT anuales por cada dependiente económico (hasta 4), sin exceder la renta líquida ordinaria laboral/honorarios y fuera del límite del 40 %.",
+        description: `Art. 336 inciso 2 del Estatuto Tributario (${reg.shortLabel}): deducción adicional de ${depUvt} UVT anuales por cada dependiente económico (hasta 4), sin exceder la renta líquida ordinaria laboral/honorarios y fuera del límite del 40 %.`,
         items: [
           {
             label: "Número de dependientes económicos a cargo (Casilla 138)",
             value: `${depCount} dependiente(s)`,
           },
           {
-            label: "Deducción legal por cada dependiente (72 UVT)",
-            value: formatCOP(uvt * 72),
-            legal: `72 UVT × $${formatNumber(uvt)} (Decreto 2231 de 2023)`,
+            label: `Deducción legal por cada dependiente (${depUvt} UVT)`,
+            value: formatCOP(uvt * depUvt),
+            legal: `${depUvt} UVT × $${formatNumber(uvt)} (${reg.id === "ley2646" ? "Art. 52 Ley 2646 de 2026" : "Ley 2277 de 2022 · Decreto 2231 de 2023"})`,
           },
         ],
         totalLabel: "Total Adición Dependientes (Casilla 139)",

@@ -164,9 +164,9 @@ function DeclaracionPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={`Paso 3 · Formulario 210 · Año Gravable ${d.year}`}
-        badge={`UVT ${formatCOP(c.uvt)}`}
+        badge={`${c.regime.shortLabel} · UVT ${formatCOP(c.uvt)}`}
         title="Diligenciamiento 210"
-        description="Completa las pestañas en orden. El motor aplica automáticamente el 25 % exento laboral, dependientes, intereses de vivienda, GMF 50 %, 1 % factura electrónica y el límite conjunto del 40 % o 1.340 UVT."
+        description={`Completa las pestañas en orden. El motor aplica automáticamente el 25 % exento laboral (${c.regime.topeExenta25Uvt} UVT), dependientes (${c.regime.dependienteAdicionalUvt} UVT), intereses de vivienda, 1 % factura electrónica y el límite conjunto del 40 % o ${c.regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT.`}
         actions={
           <>
             <Button
@@ -198,7 +198,7 @@ function DeclaracionPage() {
         points={[
           {
             label: "Trabajo vs. Honorarios con costos",
-            detail: "Si eres independiente y NO restas costos directos, entra por Rentas de Trabajo para aprovechar el 25 % exento (hasta 790 UVT).",
+            detail: `Si eres independiente y NO restas costos directos, entra por Rentas de Trabajo para aprovechar el 25 % exento (hasta ${c.regime.topeExenta25Uvt} UVT).`,
           },
           {
             label: "Vista dividida 210 en tiempo real",
@@ -555,6 +555,12 @@ function DeclaracionPage() {
                 onChange={(v) => patch((x) => (x.identity.residente = v))}
               />
               <ToggleField
+                label="Miembro activo de la Fuerza Pública (FF.MM. o Policía Nacional)"
+                hint="Parágrafo Art. 241 y Par. 4 Art. 383 E.T. (Ley 2646 de 2026): conserva la tarifa 0 % hasta 1.090 UVT anuales en lugar del umbral general de 720 UVT."
+                checked={Boolean(d.identity.miembroFuerzaPublica)}
+                onChange={(v) => patch((x) => (x.identity.miembroFuerzaPublica = v))}
+              />
+              <ToggleField
                 label="Obligado a llevar libros de contabilidad"
                 hint="Los no obligados solo pueden solicitar pasivos de fecha cierta (art. 283 E.T. y arts. 48-61 C. Co.)."
                 checked={d.identity.llevaLibros}
@@ -705,7 +711,11 @@ function DeclaracionPage() {
                   value={d.patrimonio.cripto}
                   onChange={(n) => patch((x) => (x.patrimonio.cripto = n))}
                   source="Extractos de Binance, Buda, Coinbase o billeteras virtuales a 31/12"
-                  hint="Valor por el que compraste tus Bitcoin, Ethereum, USDT u otros criptoactivos que aún tenías el 31 de diciembre (costo fiscal, Art. 267 E.T.)."
+                  hint={
+                    c.regime.criptoRegimenArt21_2
+                      ? "Art. 21-2 E.T. (Ley 2646 de 2026): declara por costo fiscal de adquisición (promedio ponderado). Se entienden poseídos en el exterior para efectos del Formulario 160 si tus activos externos superan 2.000 UVT."
+                      : "Valor por el que compraste tus Bitcoin, Ethereum, USDT u otros criptoactivos que aún tenías el 31 de diciembre (costo fiscal, Art. 267 E.T.)."
+                  }
                 />
                 <MoneyField
                   label="Otros activos y derechos patrimoniales"
@@ -1035,14 +1045,30 @@ function DeclaracionPage() {
                   hint="Total pagado en el año por medicina prepagada o póliza de salud para ti, tu cónyuge e hijos (tope 16 UVT/mes = 192 UVT/año). NO incluyas el aporte obligatorio a la EPS."
                 />
                 <MoneyField
-                  label="4x1000 pagado en el año (GMF · la app deduce automáticamente el 50 %)"
+                  label={
+                    c.regime.gmfUniversalDeduccion50
+                      ? "4x1000 pagado en el año (GMF · la app deduce automáticamente el 50 %)"
+                      : "4x1000 pagado en el año (GMF · Art. 115 Ley 2646)"
+                  }
                   casilla={39}
                   year={y}
                   value={d.trabajo.gmf}
                   onChange={(n) => patch((x) => (x.trabajo.gmf = n))}
                   source="Art. 115 E.T. · Certificado tributario anual de tus bancos (renglón GMF)"
-                  hint="Escribe el 100 % del 4x1000 que certificaron tus bancos; el sistema aplica automáticamente el 50 % deducible."
+                  hint={
+                    c.regime.gmfUniversalDeduccion50
+                      ? "Escribe el 100 % del 4x1000 que certificaron tus bancos; el sistema aplica automáticamente el 50 % deducible."
+                      : "Bajo la Ley 2646 (Art. 69) el 4x1000 ya no es deducible sin causalidad, pero otorga 50 % de DESCUENTO TRIBUTARIO (Casilla 124) si tiene relación de causalidad económica."
+                  }
                 />
+                {!c.regime.gmfUniversalDeduccion50 && (
+                  <ToggleField
+                    label="¿El 4x1000 (GMF) laboral/independiente tiene relación de causalidad económica?"
+                    hint="Art. 115 E.T. (Ley 2646 Art. 69): actívalo solo si el GMF corresponde a cuentas usadas en tu actividad generadora de renta para aplicar el 50 % como descuento directo en Casilla 124."
+                    checked={Boolean(d.trabajo.gmfRelacionCausalidad)}
+                    onChange={(v) => patch((x) => (x.trabajo.gmfRelacionCausalidad = v))}
+                  />
+                )}
                 <MoneyField
                   label="Intereses pagados en créditos educativos del ICETEX"
                   casilla={39}
@@ -1163,7 +1189,7 @@ function DeclaracionPage() {
                 <p className="text-[11.5px] text-muted leading-relaxed flex items-start gap-2">
                   <Lightbulb className="size-4 text-gold shrink-0 mt-0.5" />
                   <span className="min-w-0 flex-1 break-words">
-                    <strong>¿Quién puede ser dependiente?</strong> Hijos menores de 18 años, hijos de 18 a 23 años estudiando, cónyuge/padres/hermanos en dependencia económica (ingresos &lt; 260 UVT/año) o con discapacidad. En relación laboral aplica beneficio doble: <strong>10 % del ingreso (Casilla 39)</strong> + <strong>72 UVT por cada dependiente (Casilla 139, fuera del 40 %)</strong>.
+                    <strong>¿Quién puede ser dependiente?</strong> Hijos menores de 18 años, hijos de 18 a 23 años estudiando, cónyuge/padres/hermanos en dependencia económica (ingresos &lt; 260 UVT/año) o con discapacidad. En relación laboral aplica beneficio doble: <strong>10 % del ingreso (Casilla 39)</strong> + <strong>{c.regime.dependienteAdicionalUvt} UVT por cada dependiente (Casilla 139, fuera del 40 % · {c.regime.shortLabel})</strong>.
                   </span>
                 </p>
               </div>
@@ -1405,7 +1431,7 @@ function DeclaracionPage() {
                     <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
                       <Info className="size-4 text-forest shrink-0 mt-0.5" />
                       <span className="min-w-0 flex-1 break-words">
-                        Como tienes ingresos registrados en <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10 % por dependientes</strong> ya se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>72 UVT</strong> en la <strong>Casilla 139</strong>. Por ley (Art. 387 E.T.), no se duplica en honorarios.
+                        Como tienes ingresos registrados en <strong>Trabajo (Casilla 32)</strong>, la deducción del <strong>10 % por dependientes</strong> ya se aplica automáticamente en la <strong>Casilla 39</strong> y las <strong>{c.regime.dependienteAdicionalUvt} UVT</strong> en la <strong>Casilla 139</strong>. Por ley (Art. 387 E.T.), no se duplica en honorarios.
                       </span>
                     </p>
 
@@ -1471,7 +1497,7 @@ function DeclaracionPage() {
                     <p className="text-xs text-ink-soft leading-relaxed font-medium flex items-start gap-2">
                       <Briefcase className="size-4 text-forest shrink-0 mt-0.5" />
                       <span className="min-w-0 flex-1 break-words">
-                        Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, cuando solo tienes honorarios con costos, un mismo dependiente da lugar a una deducción: el 1.º aplica el <strong>10 % (Casilla 51)</strong> y los dependientes adicionales (del 2.º al 4.º) aplican <strong>72 UVT anuales cada uno (Casilla 139)</strong>.
+                        Según el <strong>Decreto 2231 de 2023 (Art. 1.2.1.20.3 DUR 1625)</strong>, cuando solo tienes honorarios con costos, un mismo dependiente da lugar a una deducción: el 1.º aplica el <strong>10 % (Casilla 51)</strong> y los dependientes adicionales (del 2.º al 4.º) aplican <strong>{c.regime.dependienteAdicionalUvt} UVT anuales cada uno (Casilla 139)</strong>.
                       </span>
                     </p>
 
@@ -2402,7 +2428,11 @@ function DeclaracionPage() {
                     year={y}
                     value={d.dividendos.subcedula1}
                     onChange={(n) => patch((x) => (x.dividendos.subcedula1 = n))}
-                    hint="El caso más frecuente: utilidades que ya pagaron impuesto en la empresa (Num. 3 Art. 49 E.T.). Se suman a la tabla general con descuento tributario automático del 19 % sobre el exceso de 1.090 UVT (Art. 242 E.T.)."
+                    hint={
+                      c.regime.dividendosModo === "separado_242_10pct_300uvt"
+                        ? "Utilidades que ya pagaron impuesto en la empresa (Num. 3 Art. 49 E.T.). Bajo Ley 2646 (Art. 242 E.T.) NO se suman a la Casilla 111: pagan 0 % hasta 300 UVT y 10 % sobre el exceso."
+                        : "El caso más frecuente: utilidades que ya pagaron impuesto en la empresa (Num. 3 Art. 49 E.T.). Se suman a la tabla general con descuento tributario automático del 19 % sobre el exceso de 1.090 UVT (Art. 242 E.T.)."
+                    }
                     source="Certificado tributario de dividendos / Formato 1010"
                   />
                   <MoneyField
@@ -2411,7 +2441,11 @@ function DeclaracionPage() {
                     year={y}
                     value={d.dividendos.subcedula2}
                     onChange={(n) => patch((x) => (x.dividendos.subcedula2 = n))}
-                    hint="Utilidades que NO pagaron impuesto en la empresa (Par. 2 Art. 49 E.T.). Tributan primero al 35 % y el remanente a la tabla general."
+                    hint={
+                      c.regime.dividendosModo === "separado_242_10pct_300uvt"
+                        ? "Utilidades que NO pagaron impuesto en la empresa (Par. 2 Art. 49 E.T.). Tributan primero al 35 % (Art. 240) y el remanente al 10 % sobre el exceso de 300 UVT."
+                        : "Utilidades que NO pagaron impuesto en la empresa (Par. 2 Art. 49 E.T.). Tributan primero al 35 % y el remanente a la tabla general."
+                    }
                     source="Certificado tributario de dividendos"
                   />
                 </div>
@@ -2625,6 +2659,28 @@ function DeclaracionPage() {
               <div className="space-y-3 pt-2 border-t border-line">
                 <h3 className="font-display text-base font-semibold text-ink">2. Descuentos Directos al Impuesto · Casillas 122 a 125</h3>
                 <div className={fieldGrid}>
+                  {c.regime.aplicaDescuento50IcaGmfConCausalidad && (
+                    <>
+                      <MoneyField
+                        label="ICA, avisos y tableros pagado con relación de causalidad (Base 100 % · 50 % descuento Casilla 124)"
+                        casilla={124}
+                        year={y}
+                        value={d.descuentos.icaConCausalidad || 0}
+                        onChange={(n) => patch((x) => (x.descuentos.icaConCausalidad = n))}
+                        hint="Art. 115 E.T. (mod. Art. 69 Ley 2646 de 2026): ingresa el 100 % del ICA efectivamente pagado con relación de causalidad económica (que no hayas tomado como costo/deducción); el motor aplica el 50 % como descuento tributario."
+                        source="Declaraciones y recibos oficiales de pago de ICA municipal / distrital"
+                      />
+                      <MoneyField
+                        label="GMF (4x1000) total con relación de causalidad (Base 100 % · opcional si difiere de cédulas)"
+                        casilla={124}
+                        year={y}
+                        value={d.descuentos.gmfConCausalidad || 0}
+                        onChange={(n) => patch((x) => (x.descuentos.gmfConCausalidad = n))}
+                        hint="Si lo dejas en $ 0, el motor toma automáticamente el GMF con causalidad registrado en tus cédulas. Si ingresas un valor aquí, aplica el 50 % de este monto como descuento en Casilla 124 (Art. 115 E.T.)."
+                        source="Certificados tributarios bancarios anuales de GMF"
+                      />
+                    </>
+                  )}
                   <MoneyField
                     label="Impuestos pagados en el exterior (Tax Credit · Casilla 122)"
                     casilla={122}

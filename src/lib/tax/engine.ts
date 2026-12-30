@@ -1,5 +1,11 @@
 import { getFormulario210Meta } from "./dian-registry.ts";
-import { taxArt241, taxArt241_2016, discountArt254_1 } from "./tarifas.ts";
+import { resolveTaxRegime } from "./regimes.ts";
+import {
+  taxArt241,
+  taxArt241_2016,
+  discountArt254_1,
+  taxDividendosArt242_2027,
+} from "./tarifas.ts";
 import type { CasillaMap, ComputedDeclaration, Declaration, TaxAlert } from "./types.ts";
 import {
   dianRoundThousands,
@@ -37,6 +43,13 @@ function take(pool: { left: number }, want: number, cap: number): number {
 export function compute(d: Declaration): ComputedDeclaration {
   const year = d.year;
   const ov = normalizeOverrides(d.uvtOverrides);
+  const regime = resolveTaxRegime({
+    year,
+    fraccionAnioSiguiente: d.identity.fraccionAnioSiguiente,
+    miembroFuerzaPublica: d.identity.miembroFuerzaPublica,
+    regimeMode: d.regimeMode,
+    ruleOverrides: d.ruleOverrides,
+  });
   const filingYear = filingYearOf(year);
   const uvt = uvtValue(year, ov);
   const uvtFiling = uvtValue(filingYear, ov);
@@ -144,7 +157,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   const depDeductionT = dep > 0 && isLaboral ? min3(C[32] * 0.1, U(32) * 12, C[34]) : 0;
 
   const medCapT = min3(t.medicinaPrepagada, U(16) * 12, C[34]);
-  const gmfDedT = n(t.gmf * 0.5);
+  const gmfDedT = regime.gmfUniversalDeduccion50 ? n(t.gmf * 0.5) : 0;
   const intVivCap = min3(t.interesesVivienda, U(1200), C[34]);
   const icetexCapT = min3(t.icetex, U(100), C[34]);
   const fnceT = C[34] > 0 ? n(t.fnceAnual) : 0;
@@ -154,7 +167,7 @@ export function compute(d: Declaration): ComputedDeclaration {
     C[34] > 0 ? n(depDeductionT + medCapT + gmfDedT + icetexCapT + fnceT + t.otrasDeducciones) : 0;
   C[40] = n(C[38] + C[39]);
 
-  // 25 % numeral 10 art. 206 — después de INCRNGO, demás exentas y deducciones
+  // 25 % numeral 10 art. 206 — después de INCRNGO, demás exentas y deducciones (790 UVT Ley 2277 / 630 UVT Ley 2646)
   const otrasExLim = t.otrasExentas;
   const otrasExIlim = n(
     t.indemnizaciones +
@@ -166,7 +179,7 @@ export function compute(d: Declaration): ComputedDeclaration {
       t.otrasExentasIlimitadas,
   );
   const pre25 = n(C[34] - C[35] - n(cesExempt) - otrasExLim - otrasExIlim - C[40]);
-  const exenta25 = C[32] > 0 ? min3(pre25 * 0.25, U(790), pos(pre25)) : 0;
+  const exenta25 = C[32] > 0 ? min3(pre25 * 0.25, U(regime.topeExenta25Uvt), pos(pre25)) : 0;
 
   C[36] = C[34] > 0 ? n(cesExempt + otrasExLim + otrasExIlim + exenta25) : 0;
   C[37] = n(C[35] + C[36]);
@@ -188,7 +201,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   const cesIndH = C[46] > 0 ? min3(h.aportesCesantiasIndependiente, U(2500), n(C[46] / 12)) : 0;
   const icetexH = C[46] > 0 ? min3(h.icetex, U(100), C[46]) : 0;
   const medH = C[46] > 0 ? min3(h.medicinaPrepagada, U(16) * 12, C[46]) : 0;
-  const gmfH = C[46] > 0 ? n(h.gmf * 0.5) : 0;
+  const gmfH = C[46] > 0 && regime.gmfUniversalDeduccion50 ? n(h.gmf * 0.5) : 0;
   const fnceH = C[46] > 0 ? n(h.fnceAnual) : 0;
   C[51] =
     C[46] > 0
@@ -235,7 +248,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[66] = baseCap > 0 ? min3(k.interesesVivienda, U(1200), baseCap) : 0;
   const cesIndK = baseCap > 0 ? min3(k.aportesCesantiasIndependiente, U(2500), n(baseCap / 12)) : 0;
   const icetexK = baseCap > 0 ? min3(k.icetex, U(100), baseCap) : 0;
-  const gmfK = baseCap > 0 ? n(k.gmf * 0.5) : 0;
+  const gmfK = baseCap > 0 && regime.gmfUniversalDeduccion50 ? n(k.gmf * 0.5) : 0;
   const fnceK = baseCap > 0 ? n(k.fnceAnual) : 0;
   C[67] = baseCap > 0 ? n(k.otrasDeducciones + cesIndK + icetexK + gmfK + fnceK) : 0;
   C[68] = n(C[66] + C[67]);
@@ -273,7 +286,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[83] = baseNL > 0 ? min3(nl.interesesVivienda, U(1200), baseNL) : 0;
   const cesIndN = baseNL > 0 ? min3(nl.aportesCesantiasIndependiente, U(2500), n(baseNL / 12)) : 0;
   const icetexN = baseNL > 0 ? min3(nl.icetex, U(100), baseNL) : 0;
-  const gmfN = baseNL > 0 ? n(nl.gmf * 0.5) : 0;
+  const gmfN = baseNL > 0 && regime.gmfUniversalDeduccion50 ? n(nl.gmf * 0.5) : 0;
   const fnceN = baseNL > 0 ? n(nl.fnceAnual) : 0;
   C[84] = baseNL > 0 ? n(nl.otrasDeducciones + cesIndN + icetexN + gmfN + fnceN) : 0;
   C[85] = n(C[83] + C[84]);
@@ -406,12 +419,12 @@ export function compute(d: Declaration): ComputedDeclaration {
     });
   }
 
-  // ——— Límite 40 % / 1.340 UVT art. 336-3 ———
+  // ——— Límite 40 % / tope UVT art. 336-3 (1.340 UVT Ley 2277 / 1.180 UVT Ley 2646) ———
   const ingresosCedula =
     C[32] + C[43] + C[58] + C[62] + C[74] + C[79];
   const incrngoCedula = C[33] + C[44] + C[59] + C[76];
   const base40 = n(ingresosCedula - incrngoCedula);
-  const poolLimit = Math.min(base40 * 0.4, U(1340));
+  const poolLimit = Math.min(base40 * regime.porcentajeGlobalCedula, U(regime.topeGlobal40Uvt));
 
   // Ilimitadas (nums. 1–3, 6–8 art. 206, primas, CAN): no consumen el 40 %
   const ilimTrabajo = otrasExIlim;
@@ -451,9 +464,12 @@ export function compute(d: Declaration): ComputedDeclaration {
     alerts.push({
       id: "limite-40",
       level: "info",
-      title: "Tope del 40 % / 1.340 UVT aplicado",
-      detail: `Las rentas exentas y deducciones imputables de la cédula general no pueden superar el 40 % de la renta (máx. 1.340 UVT = ${formatU(U(1340))}). Cedulario las distribuyó en este orden: trabajo, honorarios, capital y no laborales. Quedan ${formatU(pool.left)} de cupo sin usar.`,
-      source: "Num. 3 art. 336 E.T. · art. 1.2.1.20.4 DUR 1625/2016",
+      title: `Tope del 40 % / ${regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT aplicado`,
+      detail: `Las rentas exentas y deducciones imputables de la cédula general no pueden superar el 40 % de la renta (máx. ${regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT = ${formatU(U(regime.topeGlobal40Uvt))}). El motor las distribuyó en este orden: trabajo, honorarios, capital y no laborales. Quedan ${formatU(pool.left)} de cupo sin usar.`,
+      source:
+        regime.id === "ley2646"
+          ? "Num. 3 art. 336 E.T. (mod. Art. 51 Ley 2646 de 2026)"
+          : "Num. 3 art. 336 E.T. · art. 1.2.1.20.4 DUR 1625/2016",
       casilla: 92,
       section: "liquidacion",
     });
@@ -461,13 +477,13 @@ export function compute(d: Declaration): ComputedDeclaration {
 
   // 1 % factura electrónica — num. 5 art. 336, no sujeta al 40 %
   const feWant = n(t.comprasFacturaElectronica * 0.01);
-  C[28] = Math.min(feWant, U(240));
-  if (t.comprasFacturaElectronica > 0 && C[28] === U(240)) {
+  C[28] = Math.min(feWant, U(regime.topeFacturaElectronicaUvt));
+  if (t.comprasFacturaElectronica > 0 && C[28] === U(regime.topeFacturaElectronicaUvt)) {
     alerts.push({
       id: "fe-240",
       level: "info",
-      title: "Tope de 240 UVT en el 1 % de factura electrónica",
-      detail: `La deducción del 1 % de compras con factura electrónica pagadas por medio electrónico (num. 5 art. 336 E.T.) no puede superar 240 UVT (${formatU(U(240))}).`,
+      title: `Tope de ${regime.topeFacturaElectronicaUvt} UVT en el 1 % de factura electrónica`,
+      detail: `La deducción del 1 % de compras con factura electrónica pagadas por medio electrónico (num. 5 art. 336 E.T.) no puede superar ${regime.topeFacturaElectronicaUvt} UVT (${formatU(U(regime.topeFacturaElectronicaUvt))}).`,
       source: "Num. 5 art. 336 E.T.",
       casilla: 28,
     });
@@ -476,9 +492,9 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[91] = n(C[41] + C[42] + C[53] + C[57] + C[69] + C[73] + C[86] + C[90]);
 
   C[138] = dep;
-  // Decreto 2231 de 2023: Para honorarios sin relación laboral, el dependiente que tomó el 10% no puede repetir en 72 UVT.
+  // Decreto 2231 de 2023: Para honorarios sin relación laboral, el dependiente que tomó el 10% no puede repetir en deducción adicional.
   const depCountFor72 = isLaboral ? dep : (depDeductionH > 0 ? Math.max(0, dep - 1) : dep);
-  const extraDep = n(Math.min(depCountFor72, 4) * U(72));
+  const extraDep = n(Math.min(depCountFor72, regime.maxDependientes) * U(regime.dependienteAdicionalUvt));
   const cap139 = n(C[42] + C[57]);
   C[139] = Math.min(extraDep, cap139);
 
@@ -525,8 +541,10 @@ export function compute(d: Declaration): ComputedDeclaration {
     ingresosBrutos: n(ingresosCedula),
     incrngo: n(incrngoCedula),
     subtotal: base40,
-    cuarentaPct: n(base40 * 0.4),
-    tope1340: U(1340),
+    cuarentaPct: n(base40 * regime.porcentajeGlobalCedula),
+    tope1340: U(regime.topeGlobal40Uvt),
+    topeGlobalUvt: regime.topeGlobal40Uvt,
+    dependientesUvtUnit: regime.dependienteAdicionalUvt,
     poolLimit: n(poolLimit),
     limitedUsed: n(limT + limH + limC + limN),
     ilimitadas: n(ilimTrabajo + ilimHon + ilimCap + ilimNL),
@@ -550,7 +568,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[102] = n(exentaPen);
   C[103] = n(C[101] - C[102]);
 
-  // ——— Dividendos arts. 48, 49, 242, 343 ———
+  // ——— Dividendos arts. 48, 49, 242, 331, 343 ———
   C[104] = n(div.div2016);
   C[105] = n(div.incrngo2016);
   C[106] = n(C[104] - C[105]);
@@ -559,8 +577,26 @@ export function compute(d: Declaration): ComputedDeclaration {
   C[109] = n(div.exterior);
   C[110] = n(div.exentasExterior);
 
-  C[118] = n(C[108] * (div.tarifaSub2 || 0.35));
-  C[111] = n(mayorCedula + C[103] + C[107] + C[108] - C[118]);
+  let div2027Calc: ReturnType<typeof taxDividendosArt242_2027> | null = null;
+  if (regime.dividendosModo === "separado_242_10pct_300uvt") {
+    // Ley 2646 de 2026 (Arts. 49 y 50 -> Arts. 242 y 331 E.T.):
+    // Los dividendos 2017+ NO se suman a la base del Art. 241 (Casilla 111) sino que tributan
+    // autónomamente en Art. 242 (0 % hasta 300 UVT; 10 % exceso; Subcédula 2 y exterior: Art. 240 + 10 % sobre remanente).
+    div2027Calc = taxDividendosArt242_2027({
+      subcedula1: C[107],
+      subcedula2: C[108],
+      tarifaSub2: div.tarifaSub2 || 0.35,
+      exteriorNeto: n(C[109] - C[110]),
+      year,
+      overrides: ov,
+    });
+    C[118] = div2027Calc.casilla118;
+    C[111] = n(mayorCedula + C[103]);
+  } else {
+    // Ley 2277 de 2022 (AG ≤ 2026): dividendos 2017+ se integran a Casilla 111 (tabla Art. 241)
+    C[118] = n(C[108] * (div.tarifaSub2 || 0.35));
+    C[111] = n(mayorCedula + C[103] + C[107] + C[108] - C[118]);
+  }
 
   // ——— Ganancias ocasionales ———
   const ingGO = n(
@@ -602,21 +638,40 @@ export function compute(d: Declaration): ComputedDeclaration {
 
   // ——— Impuesto ———
   const usaPresuntiva = C[98] > C[97];
-  const impuesto241 = taxArt241(C[111], year, ov);
+  const impuesto241 = taxArt241(C[111], year, ov, regime.tabla241Variante);
   C[116] = usaPresuntiva ? 0 : impuesto241;
   C[117] = usaPresuntiva ? impuesto241 : 0;
   C[119] = taxArt241_2016(C[106], year, ov);
-  C[120] = n(n(C[109] - C[110]) * 0.35);
+  C[120] = div2027Calc ? div2027Calc.casilla120 : n(n(C[109] - C[110]) * 0.35);
   C[121] = n(C[116] + C[117] + C[118] + C[119] + C[120]);
 
   const descDivBase = n(C[107] + C[108] - C[118]);
-  const descDiv = discountArt254_1(descDivBase, year, ov);
+  const descDiv = regime.aplicaDescuento254_1 ? discountArt254_1(descDivBase, year, ov) : 0;
+
+  // Art. 69 Ley 2646 de 2026 (nuevo Art. 115 E.T.): Descuento tributario del 50 % de ICA y 50 % de GMF con relación de causalidad
+  const gmfCausalidadBase =
+    (dsc.gmfConCausalidad || 0) > 0
+      ? n(dsc.gmfConCausalidad || 0)
+      : n(
+          (t.gmfRelacionCausalidad ? t.gmf : 0) +
+            (h.usarCostos ? h.gmf : 0) +
+            k.gmf +
+            nl.gmf,
+        );
+  const icaCausalidadBase = n(dsc.icaConCausalidad || 0);
+  const descArt115IcaGmf =
+    regime.aplicaDescuento50IcaGmfConCausalidad && !regime.gmfUniversalDeduccion50
+      ? n((gmfCausalidadBase + icaCausalidadBase) * 0.5)
+      : regime.aplicaDescuento50IcaGmfConCausalidad
+        ? n(icaCausalidadBase * 0.5)
+        : 0;
+
   const donaDiscount = n(dsc.donaciones * 0.25);
   const tope30 = n(C[121] * 0.3);
   const donaCapped = Math.min(donaDiscount, tope30);
   C[122] = n(dsc.impuestosExterior);
   C[123] = donaCapped;
-  C[124] = n(descDiv + dsc.ivaActivosFijos + dsc.otros);
+  C[124] = n(descDiv + descArt115IcaGmf + dsc.ivaActivosFijos + dsc.otros);
   C[125] = n(C[122] + C[123] + C[124]);
   if (dsc.donaciones > 0) {
     alerts.push({
@@ -687,15 +742,21 @@ export function compute(d: Declaration): ComputedDeclaration {
 
   // ——— Topes de obligación arts. 592, 593, 594-1, 594-3 ———
   const topesPesos = {
-    ingresos: dianRoundThousands(U(1400)),
-    patrimonio: dianRoundThousands(U(4500)),
-    movimientos: dianRoundThousands(U(1400)),
+    ingresos: dianRoundThousands(U(regime.topeIngresosObligadoUvt)),
+    patrimonio: dianRoundThousands(U(regime.topePatrimonioObligadoUvt)),
+    movimientos: dianRoundThousands(U(regime.topeMovimientosObligadoUvt)),
+    rentaLiquida:
+      regime.topeRentaLiquidaObligadoUvt !== null
+        ? pesosFromUvt(regime.topeRentaLiquidaObligadoUvt, year, ov)
+        : null,
   };
   const razones: string[] = [];
   if (d.identity.responsableIva) razones.push("Fue responsable de IVA al 31 de diciembre del año gravable (art. 592 E.T.).");
   const patrimonioBrutoConsolidado = Math.max(C[29] || 0, d.topes.patrimonioBruto || 0);
   if (patrimonioBrutoConsolidado >= topesPesos.patrimonio) {
-    razones.push(`Patrimonio bruto ≥ 4.500 UVT (${formatU(topesPesos.patrimonio)}).`);
+    razones.push(
+      `Patrimonio bruto ≥ ${regime.topePatrimonioObligadoUvt.toLocaleString("es-CO")} UVT (${formatU(topesPesos.patrimonio)}).`,
+    );
   }
   const sumCedulasIngresos =
     (C[32] || 0) +
@@ -710,16 +771,29 @@ export function compute(d: Declaration): ComputedDeclaration {
     (C[112] || 0);
   const ingBrutosDeclarados = Math.max(d.topes.ingresosBrutos || 0, sumCedulasIngresos);
   if (ingBrutosDeclarados >= topesPesos.ingresos) {
-    razones.push(`Ingresos brutos ≥ 1.400 UVT (${formatU(topesPesos.ingresos)}).`);
+    razones.push(
+      `Ingresos brutos ≥ ${regime.topeIngresosObligadoUvt.toLocaleString("es-CO")} UVT (${formatU(topesPesos.ingresos)}).`,
+    );
+  }
+  if (topesPesos.rentaLiquida !== null && (C[111] || 0) > topesPesos.rentaLiquida) {
+    razones.push(
+      `Renta líquida gravable (Art. 241) > ${regime.topeRentaLiquidaObligadoUvt?.toLocaleString("es-CO")} UVT (${formatU(topesPesos.rentaLiquida)}) — Art. 592 num. 1 E.T. (Ley 2646 de 2026).`,
+    );
   }
   if (d.topes.consumosTarjeta >= topesPesos.movimientos) {
-    razones.push("Consumos con tarjeta de crédito ≥ 1.400 UVT (art. 594-3 E.T.).");
+    razones.push(
+      `Consumos con tarjeta de crédito ≥ ${regime.topeMovimientosObligadoUvt.toLocaleString("es-CO")} UVT (art. 594-3 E.T.).`,
+    );
   }
   if (d.topes.compras >= topesPesos.movimientos) {
-    razones.push("Compras y consumos ≥ 1.400 UVT (art. 594-3 E.T.).");
+    razones.push(
+      `Compras y consumos ≥ ${regime.topeMovimientosObligadoUvt.toLocaleString("es-CO")} UVT (art. 594-3 E.T.).`,
+    );
   }
   if (d.topes.consignaciones >= topesPesos.movimientos) {
-    razones.push("Consignaciones, depósitos o inversiones ≥ 1.400 UVT (art. 594-3 E.T.).");
+    razones.push(
+      `Consignaciones, depósitos o inversiones ≥ ${regime.topeMovimientosObligadoUvt.toLocaleString("es-CO")} UVT (art. 594-3 E.T.).`,
+    );
   }
   const obligado = razones.length > 0;
 
@@ -749,23 +823,35 @@ export function compute(d: Declaration): ComputedDeclaration {
 
   // Comparación patrimonial (art. 236 y ss. — renta por comparación)
   const aumentoPatrimonio = n(C[31] - p.patrimonioLiquidoAnterior);
-  if (p.patrimonioLiquidoAnterior > 0 && aumentoPatrimonio > C[97] + C[115] + 1) {
+  const coberturaNormalizacion = n(p.activosNormalizadosLey2646 || 0);
+  if (
+    p.patrimonioLiquidoAnterior > 0 &&
+    aumentoPatrimonio > C[97] + C[115] + coberturaNormalizacion + 1
+  ) {
     alerts.push({
       id: "comp-pat",
       level: "warn",
       title: "Posible renta por comparación patrimonial",
-      detail: `El patrimonio líquido aumentó ${formatU(aumentoPatrimonio)} y la renta líquida gravable más ganancias ocasionales no cubren ese incremento. El art. 236 E.T. puede exigir adicionar la diferencia como renta gravable (casilla 96). Justifique con herencias, donaciones, pasivos, ajustes o ingresos no constitutivos.`,
+      detail: `El patrimonio líquido aumentó ${formatU(aumentoPatrimonio)} y la renta líquida gravable más ganancias ocasionales no cubren ese incremento. El art. 236 E.T. puede exigir adicionar la diferencia como renta gravable (casilla 96). Justifique con herencias, donaciones, normalización tributaria (Arts. 91–92 Ley 2646), pasivos, ajustes o ingresos no constitutivos.`,
       source: "Arts. 236 a 239 E.T.",
       casilla: 96,
       section: "patrimonio",
     });
   }
 
-  // Beneficio de auditoría art. 689-3
+  // Beneficio de auditoría art. 689-3 (vigente AG 2022–2026)
   if (x.impuestoNetoAnterior > 0 && C[126] > 0) {
     const inc = (C[126] - x.impuestoNetoAnterior) / x.impuestoNetoAnterior;
-    const min71 = U(71);
-    if (x.impuestoNetoAnterior < min71) {
+    const min71 = pesosFromUvt(71, year - 1, ov);
+    if (!regime.beneficioAuditoriaVigente) {
+      alerts.push({
+        id: "ba-expirado",
+        level: "info",
+        title: "Beneficio de auditoría no prorrogado para AG 2027+",
+        detail: `El beneficio de firmeza reducida del art. 689-3 E.T. rigió hasta el año gravable 2026 y no fue prorrogado por la Ley 2646 de 2026. Para AG ${year} aplica el término general de firmeza de 3 años (art. 714 E.T.).`,
+        source: "Arts. 689-3 y 714 E.T. · Ley 2646 de 2026",
+      });
+    } else if (x.impuestoNetoAnterior < min71) {
       alerts.push({
         id: "ba-71",
         level: "info",
@@ -779,9 +865,7 @@ export function compute(d: Declaration): ComputedDeclaration {
         level: "ok",
         title: "Posible firmeza a 6 meses",
         detail:
-          year <= 2026
-            ? "Si el impuesto neto sube al menos 35 % frente al año anterior, la declaración se presenta a tiempo y se paga en plazo, la liquidación privada puede quedar en firme en 6 meses (art. 689-3 E.T.)."
-            : `Si el impuesto neto sube al menos 35 % frente al año anterior y el beneficio del art. 689-3 E.T. se encuentra prorrogado para AG ${year}, la liquidación privada puede quedar en firme en 6 meses si se presenta y paga en plazo.`,
+          "Si el impuesto neto sube al menos 35 % frente al año anterior, la declaración se presenta a tiempo y se paga en plazo, la liquidación privada puede quedar en firme en 6 meses (art. 689-3 E.T.).",
         source: "Art. 689-3 E.T.",
       });
     } else if (inc >= 0.25) {
@@ -796,14 +880,61 @@ export function compute(d: Declaration): ComputedDeclaration {
     }
   }
 
-  if (t.gmf > 0) {
+  if (p.cripto > 0 && regime.criptoRegimenArt21_2) {
     alerts.push({
-      id: "gmf-cert",
+      id: "cripto-21-2",
       level: "info",
-      title: "Certifique el GMF",
-      detail: "El 50 % del gravamen a los movimientos financieros es deducible si está certificado por el agente retenedor (banco).",
-      source: "Art. 115 E.T.",
-      casilla: 39,
+      title: "Criptoactivos bajo nuevo Art. 21-2 E.T. (Formulario 160)",
+      detail: `Los criptoactivos (${formatU(p.cripto)}) se declaran por su costo fiscal de adquisición (promedio ponderado en activos fungibles, sin gravar valorizaciones no realizadas) y, salvo activo subyacente en Colombia, se entienden poseídos en el exterior: verifique si supera el tope de 2.000 UVT para presentar la Declaración Anual de Activos en el Exterior (Formulario 160).`,
+      source: "Art. 21-2 E.T. (adicionado por Art. 114 Ley 2646 de 2026)",
+      casilla: 29,
+      section: "patrimonio",
+    });
+  }
+
+  if (regime.isOverridden) {
+    alerts.push({
+      id: "regimen-simulado",
+      level: "info",
+      title: `Régimen normativo personalizado activo (${regime.shortLabel})`,
+      detail: `Está liquidando AG ${year} aplicando los parámetros de ${regime.label} (25 % exento hasta ${regime.topeExenta25Uvt} UVT, límite global 40 % / ${regime.topeGlobal40Uvt} UVT, dependientes ${regime.dependienteAdicionalUvt} UVT). Puede restaurar el modo Automático en el Panel de Parámetros.`,
+      source: regime.lawCitation,
+    });
+  }
+
+  if (t.gmf > 0) {
+    if (regime.gmfUniversalDeduccion50) {
+      alerts.push({
+        id: "gmf-cert",
+        level: "info",
+        title: "Certifique el GMF",
+        detail: "El 50 % del gravamen a los movimientos financieros es deducible si está certificado por el agente retenedor (banco).",
+        source: "Art. 115 E.T.",
+        casilla: 39,
+      });
+    } else if (!t.gmfRelacionCausalidad) {
+      alerts.push({
+        id: "gmf-ley2646-causalidad",
+        level: "info",
+        title: "GMF (4x1.000) requiere causalidad bajo Ley 2646",
+        detail:
+          "El Art. 69 de la Ley 2646 de 2026 reescribió el Art. 115 E.T.: eliminó la deducción general del 50 % del GMF sin relación de causalidad para personas naturales, pero habilitó tomar el 50 % del GMF y del ICA como Descuento Tributario directo (Casilla 124) cuando tengan relación de causalidad con su actividad económica.",
+        source: "Art. 115 E.T. (mod. Art. 69 Ley 2646 de 2026)",
+        casilla: 124,
+        section: "trabajo",
+      });
+    }
+  }
+
+  if (descArt115IcaGmf > 0) {
+    alerts.push({
+      id: "desc-115-ica-gmf",
+      level: "ok",
+      title: "Descuento tributario 50 % ICA / GMF aplicado (Art. 115 E.T.)",
+      detail: `Se aplicó un descuento tributario directo de ${formatU(descArt115IcaGmf)} en la Casilla 124 (50 % de ICA y/o GMF efectivamente pagados con relación de causalidad). Recuerde que estos valores no pueden solicitarse simultáneamente como costo o deducción.`,
+      source: "Art. 115 inc. 3 y 4 E.T. (mod. Art. 69 Ley 2646 de 2026)",
+      casilla: 124,
+      section: "liquidacion",
     });
   }
 
@@ -841,6 +972,7 @@ export function compute(d: Declaration): ComputedDeclaration {
   const computed: ComputedDeclaration = {
     year,
     filingYear,
+    regime,
     uvt,
     uvtFiling,
     uvtOverridden: Boolean(ov[year] || ov[filingYear]),

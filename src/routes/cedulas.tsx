@@ -27,58 +27,73 @@ export const Route = createFileRoute("/cedulas")({
   component: CedulasPage,
 });
 
-const TABS: { id: "incr" | "exenta" | "deduccion" | "depuracion"; label: string }[] = [
-  { id: "incr", label: "No Constitutivos de Renta (Salud/Pensión)" },
-  { id: "exenta", label: "Rentas exentas" },
-  { id: "deduccion", label: "Deducciones imputables" },
-  { id: "depuracion", label: "Límite 40 % / 1.340 UVT" },
-];
-
 function CedulasPage() {
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("incr");
+  const [tab, setTab] = useState<"incr" | "exenta" | "deduccion" | "depuracion">("incr");
   const [open, setOpen] = useState<string | null>(null);
   const d = useAppStore((s) => s.declaration);
   const c = useComputed();
   const y = d.year;
   const ov = d.uvtOverrides;
+  const tope40Str = c.regime.topeGlobal40Uvt.toLocaleString("es-CO");
 
-  const rows = tab === "incr" ? INCR_ROWS : tab === "exenta" ? EXENTA_ROWS : tab === "deduccion" ? DEDUCCION_ROWS : [];
+  const tabs: { id: "incr" | "exenta" | "deduccion" | "depuracion"; label: string }[] = [
+    { id: "incr", label: "No Constitutivos de Renta (Salud/Pensión)" },
+    { id: "exenta", label: "Rentas exentas" },
+    { id: "deduccion", label: "Deducciones imputables" },
+    { id: "depuracion", label: `Límite 40 % / ${tope40Str} UVT` },
+  ];
+
+  const exentaRows = useMemo(
+    () =>
+      EXENTA_ROWS.map((r) =>
+        r.id === "exenta-25"
+          ? {
+              ...r,
+              capUvt: c.regime.topeExenta25Uvt,
+              cap: `Limitada a ${c.regime.topeExenta25Uvt} UVT anuales (${c.regime.shortLabel})`,
+            }
+          : r,
+      ),
+    [c.regime.topeExenta25Uvt, c.regime.shortLabel],
+  );
+
+  const rows = tab === "incr" ? INCR_ROWS : tab === "exenta" ? exentaRows : tab === "deduccion" ? DEDUCCION_ROWS : [];
   const selected = useMemo(
-    () => [...INCR_ROWS, ...EXENTA_ROWS, ...DEDUCCION_ROWS].find((r) => r.id === open) ?? null,
-    [open],
+    () => [...INCR_ROWS, ...exentaRows, ...DEDUCCION_ROWS].find((r) => r.id === open) ?? null,
+    [open, exentaRows],
   );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Paso 4 · Sistema Cedular · Ley 2277"
-        badge={`AG ${y}`}
+        eyebrow={`Paso 4 · Sistema Cedular · ${c.regime.shortLabel}`}
+        badge={`AG ${y} · ${c.regime.shortLabel}`}
         title="Depuración Cedular"
-        description="Matriz oficial de depuración para la Cédula General (Trabajo, Honorarios, Capital y No Laborales), Pensiones y Dividendos. Aplica aportes obligatorios, rentas exentas, deducciones y el límite conjunto del 40 % o 1.340 UVT."
+        description={`Matriz oficial de depuración para la Cédula General (Trabajo, Honorarios, Capital y No Laborales), Pensiones y Dividendos. Aplica aportes obligatorios, rentas exentas, deducciones y el límite conjunto del 40 % o ${tope40Str} UVT.`}
       />
 
       <GuideBox
         title="¿Qué significan las 4 pestañas de depuración cedular?"
         summary="Sigue el orden exacto con el que la DIAN reduce tus ingresos brutos hasta llegar a la base sobre la que se calcula el impuesto."
-        citation="Art. 336, Art. 206 num. 10, Art. 387 y Art. 55-56 del Estatuto Tributario"
+        citation={`Art. 336, Art. 206 num. 10, Art. 387 y Art. 55-56 E.T. · ${c.regime.shortLabel}`}
         points={[
           {
             label: "1. No Constitutivos (Salud y Pensión)",
             detail: "Aportes obligatorios de nómina o PILA y componente inflacionario. Se restan primero y NO consumen el tope del 40 %.",
           },
           {
-            label: "2. Exentas y Deducciones (Tope 40 % / 1.340 UVT)",
-            detail: "Incluye 25 % laboral (hasta 790 UVT), vivienda (1.200 UVT), prepagada (192 UVT), GMF 50 % y cuentas AFC/FVP.",
+            label: `2. Exentas y Deducciones (Tope 40 % / ${tope40Str} UVT)`,
+            detail: `Incluye 25 % laboral (hasta ${c.regime.topeExenta25Uvt} UVT), vivienda (1.200 UVT), prepagada (192 UVT)${c.regime.gmfUniversalDeduccion50 ? ", GMF 50 %" : ""} y cuentas AFC/FVP.`,
           },
           {
             label: "3. Beneficios por fuera del límite",
-            detail: "Hasta 4 dependientes (72 UVT c/u) y el 1 % de compras con factura electrónica (hasta 240 UVT) se restan adicionalmente.",
+            detail: `Hasta 4 dependientes (${c.regime.dependienteAdicionalUvt} UVT c/u) y el 1 % de compras con factura electrónica (hasta 240 UVT) se restan adicionalmente.`,
           },
         ]}
       />
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -146,7 +161,7 @@ function CedulasPage() {
         </Card>
       )}
 
-      {selected && tab !== "depuracion" && <WhyPanel row={selected} year={y} uvt={c.uvt} />}
+      {selected && tab !== "depuracion" && <WhyPanel row={selected} year={y} uvt={c.uvt} tope40Uvt={c.regime.topeGlobal40Uvt} />}
 
       {tab === "depuracion" && <DepuracionPanel />}
 
@@ -179,7 +194,7 @@ function CedulasPage() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>1 % de factura electrónica · num. 5 art. 336</CardTitle>
-            <CardHint>No se somete al 40 % ni a 1.340 UVT. Tope 240 UVT = {formatCOP(pesosFromUvt(240, y, ov))}.</CardHint>
+            <CardHint>No se somete al 40 % ni a {tope40Str} UVT. Tope 240 UVT = {formatCOP(pesosFromUvt(240, y, ov))}.</CardHint>
           </div>
           <Badge tone="forest">Casilla 28 · {formatCOP(c.casillas[28] ?? 0)}</Badge>
         </div>
@@ -207,7 +222,11 @@ function CedulasPage() {
         </Card>
         <Card>
           <CardTitle>Dividendos · arts. 48, 49 y 242</CardTitle>
-          <CardHint>La 1ª subcédula (num. 3 art. 49) se suma a la tabla 241. La 2ª (par. 2) se grava a tarifa de sociedades.</CardHint>
+          <CardHint>
+            {c.regime.dividendosModo === "separado_242_10pct_300uvt"
+              ? "Ley 2646 (AG 2027+): tributan por separado del Art. 241 (0 % hasta 300 UVT y 10 % exceso; 2ª subcédula primero al 35 % Art. 240)."
+              : "Ley 2277: la 1ª subcédula (num. 3 art. 49) se suma a la tabla 241 con descuento 19 %. La 2ª (par. 2) se grava primero al 35 %."}
+          </CardHint>
           <dl className="mt-3 space-y-2 text-sm">
             <Row k="2016 y anteriores (104)" v={c.casillas[104] ?? 0} />
             <Row k="1ª subcédula 2017+ (107)" v={c.casillas[107] ?? 0} />
@@ -234,7 +253,7 @@ function CedulasPage() {
   );
 }
 
-function WhyPanel({ row, year, uvt }: { row: MatrixRow; year: number; uvt: number }) {
+function WhyPanel({ row, year, uvt, tope40Uvt }: { row: MatrixRow; year: number; uvt: number; tope40Uvt: number }) {
   const ov = useAppStore((s) => s.declaration.uvtOverrides);
   return (
     <Card className="border-forest/25 bg-forest-mist/40">
@@ -243,7 +262,7 @@ function WhyPanel({ row, year, uvt }: { row: MatrixRow; year: number; uvt: numbe
         <CardTitle className="text-lg">{row.label}</CardTitle>
         <Badge tone="forest">{row.article}</Badge>
         {!row.limited40 && row.kind !== "incr" ? <Badge tone="ok">Fuera del 40 %</Badge> : null}
-        {row.limited40 ? <Badge tone="warn">Sometida al 40 % / 1.340 UVT</Badge> : null}
+        {row.limited40 ? <Badge tone="warn">Sometida al 40 % / {tope40Uvt.toLocaleString("es-CO")} UVT</Badge> : null}
       </div>
       {row.cap ? <p className="mt-2 text-sm text-ink-soft">{row.cap}</p> : null}
       {row.capNote ? <p className="mt-1 text-sm text-muted">{row.capNote}</p> : null}
@@ -344,7 +363,7 @@ function DepuracionPanel() {
       capital: c.casillas[69] ?? 0,
       noLaborales: c.casillas[86] ?? 0,
       unificado: d.limitedUsed,
-      note: `Límite 40 % unificado: ${formatCOP(d.poolLimit)} (Tope 1.340 UVT). Aceptado 100%.`,
+      note: `Límite 40 % unificado: ${formatCOP(d.poolLimit)} (Tope ${d.topeGlobalUvt.toLocaleString("es-CO")} UVT · ${c.regime.shortLabel}).`,
       accent: true,
     },
     {
@@ -368,7 +387,7 @@ function DepuracionPanel() {
               <span className="flex size-7 items-center justify-center rounded-lg bg-forest/20 text-forest">
                 <Scale className="size-4" />
               </span>
-              <CardTitle className="text-lg">Depuración Integral y Límite Conjunto (40 % / 1.340 UVT)</CardTitle>
+              <CardTitle className="text-lg">Depuración Integral y Límite Conjunto (40 % / {d.topeGlobalUvt.toLocaleString("es-CO")} UVT)</CardTitle>
             </div>
             <CardHint className="text-xs leading-relaxed">
               Fundamento legal: Art. 336 numeral 3 del E.T. y Art. 1.2.1.20.4 del DUR 1625 de 2016. La ley unifica las 4 subcédulas y aplica el tope del 40 % sobre la base neta general.
@@ -537,7 +556,7 @@ function DepuracionPanel() {
             <h3 className="font-bold text-ink text-sm">Paso 3 · Base Neta y Límite Conjunto Aplicable</h3>
           </div>
           <p className="text-xs text-muted leading-relaxed">
-            Se calcula el 40 % de la base neta y se compara con el tope máximo legal de 1.340 UVT:
+            Se calcula el 40 % de la base neta y se compara con el tope máximo legal de {d.topeGlobalUvt.toLocaleString("es-CO")} UVT ({c.regime.shortLabel}):
           </p>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-line/50">
@@ -549,7 +568,7 @@ function DepuracionPanel() {
               <span className="font-mono font-bold text-forest">{formatCOP(d.cuarentaPct)}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-line/50">
-              <span className="text-muted">Tope legal anual (1.340 UVT × {formatCOP(uvt)}):</span>
+              <span className="text-muted">Tope legal anual ({d.topeGlobalUvt.toLocaleString("es-CO")} UVT × {formatCOP(uvt)}):</span>
               <span className="font-mono font-semibold text-muted">{formatCOP(d.tope1340)}</span>
             </div>
             <div className="flex justify-between pt-1.5 font-bold text-ink">
@@ -593,14 +612,14 @@ function DepuracionPanel() {
       <Card className="p-6 bg-surface border-line space-y-4">
         <div className="flex items-center gap-2 border-b border-line pb-3">
           <span className="flex size-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">5</span>
-          <h3 className="font-bold text-ink text-base">Paso 5 · Beneficios Especiales Sin Límite del 40% (Ley 2277 de 2022)</h3>
+          <h3 className="font-bold text-ink text-base">Paso 5 · Beneficios Especiales Sin Límite del 40% ({c.regime.shortLabel})</h3>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 text-xs">
           <div className="rounded-xl border border-line bg-mist/40 p-3.5 space-y-1">
-            <span className="font-bold text-ink block">Deducción 72 UVT por dependiente económico (Casilla 139)</span>
+            <span className="font-bold text-ink block">Deducción {d.dependientesUvtUnit} UVT por dependiente económico (Casilla 139)</span>
             <p className="text-muted text-[11px]">
-              Art. 336 num. 2 E.T.: {dec.trabajo.dependientes} dependiente(s) × 72 UVT ({formatCOP(uvt * 72)} c/u). Se resta directamente sin estar sujeta al 40 %.
+              Art. 336 inc. 2 E.T.: {dec.trabajo.dependientes} dependiente(s) × {d.dependientesUvtUnit} UVT ({formatCOP(uvt * d.dependientesUvtUnit)} c/u). Se resta directamente sin estar sujeta al 40 %.
             </p>
             <span className="font-mono font-bold text-emerald-800 block text-sm pt-1">
               +{formatCOP(d.dependientes72)}
@@ -610,7 +629,7 @@ function DepuracionPanel() {
           <div className="rounded-xl border border-line bg-mist/40 p-3.5 space-y-1">
             <span className="font-bold text-ink block">Deducción 1% compras con Factura Electrónica (Casilla 28)</span>
             <p className="text-muted text-[11px]">
-              Art. 336 num. 5 E.T.: 1% de compras pagadas por medios bancarios. Se suma directamente sin estar sujeta al 40 % ni a las 1.340 UVT.
+              Art. 336 num. 5 E.T.: 1% de compras pagadas por medios bancarios. Se suma directamente sin estar sujeta al 40 % ni a las {d.topeGlobalUvt.toLocaleString("es-CO")} UVT.
             </p>
             <span className="font-mono font-bold text-emerald-800 block text-sm pt-1">
               +{formatCOP(d.facturaElectronica)}
@@ -624,7 +643,7 @@ function DepuracionPanel() {
             <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">Total Liquidado en Formulario 210</span>
             <p className="font-bold text-ink text-base">Total Rentas Exentas y Deducciones Imputables (Casilla 92)</p>
             <p className="text-xs text-muted">
-              Fórmula: Beneficios del 40 % ({formatCOP(d.limitedUsed)}) + Dependientes 72 UVT ({formatCOP(d.dependientes72)}) + Factura Electrónica ({formatCOP(d.facturaElectronica)})
+              Fórmula: Beneficios del 40 % ({formatCOP(d.limitedUsed)}) + Dependientes {d.dependientesUvtUnit} UVT ({formatCOP(d.dependientes72)}) + Factura Electrónica ({formatCOP(d.facturaElectronica)})
             </p>
           </div>
           <p className="font-mono text-2xl font-bold text-forest-deep">{formatCOP(d.total92)}</p>

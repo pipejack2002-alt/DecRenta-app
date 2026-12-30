@@ -147,6 +147,12 @@ export function ComparacionPatrimonialCard() {
                     value={d.patrimonio.herenciasLegadosDonaciones || 0}
                     onChange={(v) => patch((draft) => { draft.patrimonio.herenciasLegadosDonaciones = v; })}
                   />
+                  <MoneyField
+                    label="(+) Activos Normalizados Ley 2646 (15 % / 5 % Cripto)"
+                    hint="Activos omitidos o criptoactivos normalizados hasta el 30/06/2027 (Arts. 91 y 92 Ley 2646): no generan renta por comparación patrimonial."
+                    value={d.patrimonio.activosNormalizadosLey2646 || 0}
+                    onChange={(v) => patch((draft) => { draft.patrimonio.activosNormalizadosLey2646 = v; })}
+                  />
                 </div>
               </div>
 
@@ -187,9 +193,9 @@ export function ComparacionPatrimonialCard() {
                       <td className="p-3 text-muted text-[11px]">Casilla 114</td>
                     </tr>
                     <tr>
-                      <td className="p-3 text-ink pl-6">(+) Ajustes Justificativos (Valorizaciones / Herencias)</td>
+                      <td className="p-3 text-ink pl-6">(+) Ajustes Justificativos (Valorizaciones / Herencias / Normalización Ley 2646)</td>
                       <td className="p-3 text-right text-emerald-700">{formatCOP(comp.totalAjustesPatrimoniales)}</td>
-                      <td className="p-3 text-muted text-[11px]">Art. 238 E.T.</td>
+                      <td className="p-3 text-muted text-[11px]">Art. 238 E.T. · Arts. 91–92 Ley 2646</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(−) Impuesto de Renta y Ganancia Ocasional</td>

@@ -149,7 +149,7 @@ export function getSuggestedTaxYears(activeYear?: number, now = new Date()): num
   const set = new Set<number>([base + 1, base, base - 1, base - 2, base - 3]);
   for (const k of Object.keys(runtimeRegistry.years)) {
     const y = Number(k);
-    if (Number.isInteger(y) && y <= base + 1) set.add(y);
+    if (Number.isInteger(y) && y >= base - 3) set.add(y);
   }
   if (activeYear && activeYear >= 1990 && activeYear <= 2099) {
     set.add(activeYear);

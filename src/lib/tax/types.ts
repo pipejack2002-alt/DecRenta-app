@@ -1,5 +1,10 @@
 import type { UvtOverrides } from "./uvt.ts";
 import { getDefaultTaxYear } from "./dian-registry.ts";
+import type {
+  NormativeRegimeMode,
+  TaxRegimeProfile,
+  TaxRuleOverrides,
+} from "./regimes.ts";
 
 export type TaxYear = number;
 
@@ -35,6 +40,8 @@ export type Identity = {
   llevaLibros: boolean;
   sucursalIliquida: boolean;
   residente: boolean;
+  /** Miembro activo de las Fuerzas Militares o Policía Nacional (Par. Art. 241 y Par. 4 Art. 383 E.T. - Ley 2646 de 2026). */
+  miembroFuerzaPublica?: boolean;
   /** Domicilio fiscal al 10/08/2026 en seccional no listada (Palmira, Tuluá, Buenaventura, Quibdó). */
   zonaSismo1226: boolean;
 };
@@ -72,6 +79,8 @@ export type Patrimonio = {
   valorizacionesJustificadas?: number;
   desvalorizacionesJustificadas?: number;
   herenciasLegadosDonaciones?: number;
+  /** Activos omitidos / criptoactivos o pasivos saneados en Normalización Tributaria Ley 2646 de 2026 (Arts. 91 y 92). */
+  activosNormalizadosLey2646?: number;
   otrosAjustesJustificativos?: number;
 };
 
@@ -123,6 +132,8 @@ export type Trabajo = {
   interesesVivienda: number;
   medicinaPrepagada: number;
   gmf: number;
+  /** En Ley 2646 (Art. 69 -> Art. 115 E.T.), indica si el GMF tiene relación de causalidad con actividad económica para aplicar como descuento del 50 %. */
+  gmfRelacionCausalidad?: boolean;
   dependientes: number;
   dependientesDetalle?: DependienteItem[];
   icetex: number;
@@ -244,6 +255,10 @@ export type Descuentos = {
   impuestosExterior: number;
   donaciones: number;
   ivaActivosFijos: number;
+  /** ICA, avisos y tableros efectivamente pagado con relación de causalidad para descuento del 50 % (Art. 115 lit. a E.T. - Ley 2646 de 2026). */
+  icaConCausalidad?: number;
+  /** GMF pagado con relación de causalidad para descuento del 50 % (Art. 115 lit. b E.T. - Ley 2646 de 2026). */
+  gmfConCausalidad?: number;
   otros: number;
 };
 
@@ -276,6 +291,10 @@ export type RegistroPerdidaCompensable = {
 
 export type Declaration = {
   year: TaxYear;
+  /** Modo de régimen normativo: 'auto' (por año gravable/fracción), 'ley2277' o 'ley2646'. */
+  regimeMode?: NormativeRegimeMode;
+  /** Overrides opcionales de topes en UVT para simulación y planeación tributaria. */
+  ruleOverrides?: TaxRuleOverrides;
   /** UVT digitada por el usuario. Si hay valor > 0 para un año, sustituye la tabla oficial. */
   uvtOverrides: UvtOverrides;
   identity: Identity;
@@ -299,6 +318,7 @@ export type CasillaMap = Record<number, number>;
 export type ComputedDeclaration = {
   year: TaxYear;
   filingYear: number;
+  regime: TaxRegimeProfile;
   uvt: number;
   uvtFiling: number;
   uvtOverridden: boolean;
@@ -320,7 +340,10 @@ export type DepuracionCedula = {
   incrngo: number;
   subtotal: number;
   cuarentaPct: number;
+  /** Tope global en pesos (1.340 UVT en Ley 2277; 1.180 UVT en Ley 2646). Se conserva el nombre tope1340 por compatibilidad. */
   tope1340: number;
+  topeGlobalUvt: number;
+  dependientesUvtUnit: number;
   poolLimit: number;
   limitedUsed: number;
   ilimitadas: number;
@@ -349,6 +372,7 @@ export const emptyIdentity = (): Identity => ({
   llevaLibros: false,
   sucursalIliquida: false,
   residente: true,
+  miembroFuerzaPublica: false,
   zonaSismo1226: false,
 });
 
@@ -527,6 +551,8 @@ export const emptyDescuentos = (): Descuentos => ({
   impuestosExterior: 0,
   donaciones: 0,
   ivaActivosFijos: 0,
+  icaConCausalidad: 0,
+  gmfConCausalidad: 0,
   otros: 0,
 });
 
@@ -547,6 +573,8 @@ export const emptyExtra = (): LiquidacionExtra => ({
 export function emptyDeclaration(year: TaxYear = getDefaultTaxYear()): Declaration {
   return {
     year,
+    regimeMode: "auto",
+    ruleOverrides: {},
     uvtOverrides: {},
     identity: emptyIdentity(),
     topes: emptyTopes(),

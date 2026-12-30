@@ -6,6 +6,7 @@
 import { pesosFromUvt } from "./uvt.ts";
 
 export interface BeneficioAuditoriaResult {
+  vigenteEnAnio: boolean;
   impuestoNetoAnterior: number;
   impuestoNetoActual: number;
   incrementoPorcentaje: number;
@@ -36,7 +37,7 @@ export function calcularBeneficioAuditoria({
   year?: number;
   uvtOverrides?: Record<number, number>;
 }): BeneficioAuditoriaResult {
-  // Para el año gravable 2025 (Ley 2277 de 2022 Art. 689-3), la base mínima del año anterior es 71 UVT
+  const vigenteEnAnio = year >= 2022 && year <= 2026;
   const baseMinima71UvtPesos = pesosFromUvt(71, year - 1, uvtOverrides);
   const cumpleBaseMinima71Uvt = impuestoNetoAnterior >= baseMinima71UvtPesos;
 
@@ -51,13 +52,16 @@ export function calcularBeneficioAuditoria({
   const impuestoRequerido12Meses = Math.ceil(impuestoNetoAnterior * 1.25);
   const adicionalRequerido12Meses = Math.max(0, impuestoRequerido12Meses - impuestoNetoActual);
 
-  const aplicaFirmeza6Meses = cumpleBaseMinima71Uvt && incrementoPorcentaje >= 35;
-  const aplicaFirmeza12Meses = cumpleBaseMinima71Uvt && incrementoPorcentaje >= 25 && !aplicaFirmeza6Meses;
+  const aplicaFirmeza6Meses = vigenteEnAnio && cumpleBaseMinima71Uvt && incrementoPorcentaje >= 35;
+  const aplicaFirmeza12Meses = vigenteEnAnio && cumpleBaseMinima71Uvt && incrementoPorcentaje >= 25 && !aplicaFirmeza6Meses;
 
   let estado: BeneficioAuditoriaResult["estado"] = "no_aplica";
   let diagnostico = "";
 
-  if (impuestoNetoAnterior <= 0) {
+  if (!vigenteEnAnio) {
+    estado = "no_aplica";
+    diagnostico = `El Beneficio de Auditoría (Art. 689-3 E.T.) estuvo vigente hasta el Año Gravable 2026 y no fue prorrogado por la Ley 2646 de 2026. Para AG ${year} rige la firmeza general de 3 años (Art. 714 E.T.).`;
+  } else if (impuestoNetoAnterior <= 0) {
     estado = "no_aplica";
     diagnostico =
       "Para acceder al Beneficio de Auditoría (Art. 689-3 E.T.), el impuesto neto de renta del año gravable anterior debe haber sido liquidado y ser igual o superior a 71 UVT.";
@@ -76,6 +80,7 @@ export function calcularBeneficioAuditoria({
   }
 
   return {
+    vigenteEnAnio,
     impuestoNetoAnterior,
     impuestoNetoActual,
     incrementoPorcentaje,
@@ -112,8 +117,13 @@ export interface CalculoSancionResult {
   // Sanción mínima (10 UVT año presentación)
   sancionMinima10Uvt: number;
   sancionFinal: number;
+
+  // Alivio Transitorio Ley 2646 de 2026 (Arts. 146 y 147 — hasta 30 de junio de 2027)
+  elegibleAlivioLey2646: boolean;
+  aplicaAlivioLey2646: boolean;
+  ahorroAlivioLey2646: number;
   
-  // Intereses moratorios (Art. 634 E.T.)
+  // Intereses moratorios (Art. 634 E.T. o 5 % anual Ley 2646)
   tasaEfectivaAnualUsura: number;
   tasaDiariaMora: number;
   interesesMoratorios: number;
@@ -130,6 +140,7 @@ export function calcularSancionExtemporaneidad({
   patrimonioBruto = 0,
   aplicaReduccion640 = false,
   porcentajeReduccion = 50, // 50 % si no ha cometido infracción en 2 años
+  aplicaAlivioLey2646 = false,
   tasaEaMora = 28.5, // Tasa de usura anual estimada DIAN
   yearPresentacion = 2026,
   uvtOverrides,
@@ -141,6 +152,7 @@ export function calcularSancionExtemporaneidad({
   patrimonioBruto?: number;
   aplicaReduccion640?: boolean;
   porcentajeReduccion?: 50 | 75;
+  aplicaAlivioLey2646?: boolean;
   tasaEaMora?: number;
   yearPresentacion?: number;
   uvtOverrides?: Record<number, number>;
@@ -188,24 +200,55 @@ export function calcularSancionExtemporaneidad({
     sancionConReduccion = sancionPlena * (1 - porcentajeReduccion / 100);
   }
 
-  // La sanción final no puede ser inferior a la sanción mínima
+  // Alivio Transitorio Ley 2646 de 2026 (Arts. 146 y 147):
+  // Obligaciones cuyo plazo venció hasta el 30/09/2026 presentadas y pagadas hasta el 30/06/2027:
+  // sanción reducida al 5 % (concurrente con Art. 640 según Par. 3 Art. 147, respetando sanción mínima) e interés al 5 % anual.
+  const elegibleAlivioLey2646 =
+    diasMora > 0 &&
+    fechaVencimiento <= "2026-09-30" &&
+    fechaPresentacion >= "2026-12-24" &&
+    fechaPresentacion <= "2027-06-30";
+  const alivioActivo = Boolean(aplicaAlivioLey2646 && elegibleAlivioLey2646);
+
+  const sancionOrdinariaFinal =
+    mesesExtemporaneidad > 0
+      ? Math.max(sancionMinima10Uvt, Math.round(sancionConReduccion))
+      : 0;
+  const tasaDiariaOrdinaria = Math.pow(1 + tasaEaMora / 100, 1 / 365) - 1;
+  const interesesOrdinarios =
+    diasMora > 0 && impuestoCargo > 0
+      ? Math.round(impuestoCargo * tasaDiariaOrdinaria * diasMora)
+      : 0;
+
+  if (alivioActivo) {
+    sancionConReduccion = sancionConReduccion * 0.05;
+  }
+
+  // La sanción final no puede ser inferior a la sanción mínima (Art. 639 E.T. y Par. 3 Art. 147 Ley 2646)
   const sancionFinal =
     mesesExtemporaneidad > 0
       ? Math.max(sancionMinima10Uvt, Math.round(sancionConReduccion))
       : 0;
 
-  // Intereses moratorios (Art. 634 E.T.) sobre el impuesto a cargo
-  const tasaDiaria = Math.pow(1 + tasaEaMora / 100, 1 / 365) - 1;
+  // Intereses moratorios (Art. 634 E.T. o 5 % anual bajo Arts. 146–147 Ley 2646)
+  const tasaAplicada = alivioActivo ? 5.0 : tasaEaMora;
+  const tasaDiaria = Math.pow(1 + tasaAplicada / 100, 1 / 365) - 1;
   const interesesMoratorios =
     diasMora > 0 && impuestoCargo > 0
       ? Math.round(impuestoCargo * tasaDiaria * diasMora)
       : 0;
 
   const totalPagarSancionEIntereses = sancionFinal + interesesMoratorios;
+  const ahorroAlivioLey2646 = Math.max(
+    0,
+    sancionOrdinariaFinal + interesesOrdinarios - totalPagarSancionEIntereses,
+  );
 
   let explicacion = "";
   if (diasMora <= 0) {
     explicacion = "Declaración presentada oportunamente dentro del plazo legal. Sin sanción ni intereses.";
+  } else if (alivioActivo) {
+    explicacion = `Alivio Transitorio Ley 2646 de 2026 aplicado (Arts. 146–147): Presentación extemporánea por ${diasMora} días de obligación vencida hasta el 30/09/2026 y pagada antes del 30/06/2027. Sanción reducida al 5 % (piso 10 UVT = $ ${sancionMinima10Uvt.toLocaleString("es-CO")}) e interés moratorio al 5 % anual. Ahorro total: $ ${ahorroAlivioLey2646.toLocaleString("es-CO")}.`;
   } else {
     explicacion = `Presentación extemporánea por ${diasMora} días (${mesesExtemporaneidad} mes(es) o fracción). Se liquidó sanción del ${(porcentajeTotal * 100).toFixed(1)} % sobre la base de ${baseCalculo} con sanción mínima legal de 10 UVT ($ ${sancionMinima10Uvt.toLocaleString("es-CO")}).`;
   }
@@ -222,7 +265,10 @@ export function calcularSancionExtemporaneidad({
     sancionConReduccion: Math.round(sancionConReduccion),
     sancionMinima10Uvt,
     sancionFinal,
-    tasaEfectivaAnualUsura: tasaEaMora,
+    elegibleAlivioLey2646,
+    aplicaAlivioLey2646: alivioActivo,
+    ahorroAlivioLey2646,
+    tasaEfectivaAnualUsura: tasaAplicada,
     tasaDiariaMora: tasaDiaria,
     interesesMoratorios,
     totalPagarSancionEIntereses,

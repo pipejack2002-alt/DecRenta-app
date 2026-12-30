@@ -38,14 +38,25 @@ export function BeneficioAuditoriaCard() {
               <ShieldCheck className="size-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="text-base">Beneficio de Auditoría</CardTitle>
-                {res.estado === "firme_6m" && <Badge tone="ok">Firmeza en 6 Meses (≥ 35 %)</Badge>}
-                {res.estado === "firme_12m" && <Badge tone="ok">Firmeza en 12 Meses (≥ 25 %)</Badge>}
-                {res.estado === "requiere_adicion" && <Badge tone="warn">Oportunidad de Firmeza</Badge>}
-                {res.estado === "no_aplica" && <Badge tone="neutral">No Aplica / Revisar</Badge>}
+                {!res.vigenteEnAnio ? (
+                  <Badge tone="warn">Expirado en AG {d.year} (Firmeza 3 años)</Badge>
+                ) : (
+                  <>
+                    {res.estado === "firme_6m" && <Badge tone="ok">Firmeza en 6 Meses (≥ 35 %)</Badge>}
+                    {res.estado === "firme_12m" && <Badge tone="ok">Firmeza en 12 Meses (≥ 25 %)</Badge>}
+                    {res.estado === "requiere_adicion" && <Badge tone="warn">Oportunidad de Firmeza</Badge>}
+                    {res.estado === "no_aplica" && <Badge tone="neutral">No Aplica / Revisar</Badge>}
+                    {d.year === 2026 && <Badge tone="forest">Último año vigente</Badge>}
+                  </>
+                )}
               </div>
-              <CardHint className="text-xs">Art. 689-3 del Estatuto Tributario (Ley 2277 de 2022)</CardHint>
+              <CardHint className="text-xs">
+                {res.vigenteEnAnio
+                  ? "Art. 689-3 del Estatuto Tributario (Vigente AG 2022–2026)"
+                  : "Art. 689-3 E.T. no prorrogado por Ley 2646 de 2026 · Aplica Art. 714 E.T."}
+              </CardHint>
             </div>
           </div>
 

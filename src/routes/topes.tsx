@@ -118,7 +118,7 @@ export function TopesPage() {
       key: "patrimonioBruto",
       label: "Patrimonio bruto al 31 de diciembre",
       hint: "Bienes y derechos apreciables en dinero, en el país o en el exterior (Casilla 29 del Formulario 210).",
-      uvt: 4500,
+      uvt: c.regime.topePatrimonioObligadoUvt,
       source: "Art. 592 E.T.",
       origin: isAutoSync && patrimonioDeclarado > 0 ? "Casilla 29 · Diligenciamiento 210" : undefined,
     },
@@ -126,8 +126,8 @@ export function TopesPage() {
       key: "ingresosBrutos",
       label: "Ingresos brutos del año",
       hint: "Suma de todos los ingresos ordinarios y extraordinarios de todas las cédulas y ganancias ocasionales.",
-      uvt: 1400,
-      source: "Art. 592 E.T.",
+      uvt: c.regime.topeIngresosObligadoUvt,
+      source: c.regime.id === "ley2646" ? "Art. 592 num. 1 E.T. (Ley 2646/2026)" : "Art. 592 E.T.",
       origin:
         isAutoSync && ingBrutosDeclarados > 0
           ? "Suma de 7 Cédulas y GO · Diligenciamiento 210"
@@ -137,7 +137,7 @@ export function TopesPage() {
       key: "consumosTarjeta",
       label: "Consumos con tarjeta de crédito",
       hint: "Incluye consumos con tarjetas de crédito propias y de terceros utilizadas en el año.",
-      uvt: 1400,
+      uvt: c.regime.topeMovimientosObligadoUvt,
       source: "Art. 594-3 E.T.",
       origin: d.topes.consumosTarjeta > 0 ? "Extractos Bancarios / Exógena" : undefined,
     },
@@ -145,7 +145,7 @@ export function TopesPage() {
       key: "compras",
       label: "Compras y consumos totales",
       hint: "Adquisiciones del año con cualquier medio de pago, con o sin factura.",
-      uvt: 1400,
+      uvt: c.regime.topeMovimientosObligadoUvt,
       source: "Art. 594-3 E.T.",
       origin:
         comprasFE > 0 && d.topes.compras === comprasFE
@@ -156,7 +156,7 @@ export function TopesPage() {
       key: "consignaciones",
       label: "Consignaciones, depósitos e inversiones",
       hint: "Valor acumulado consignado en cuentas bancarias, fiduciarias o fondos.",
-      uvt: 1400,
+      uvt: c.regime.topeMovimientosObligadoUvt,
       source: "Art. 594-3 E.T.",
       origin: d.topes.consignaciones > 0 ? "Extractos Bancarios / Exógena" : undefined,
     },
@@ -179,9 +179,9 @@ export function TopesPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Paso 1 · Arts. 592, 593 y 594-3 E.T."
-        badge={`AG ${year} · UVT ${formatCOP(c.uvt)}`}
+        badge={`AG ${year} · ${c.regime.shortLabel} · UVT ${formatCOP(c.uvt)}`}
         title="Diagnóstico de Topes"
-        description={`Evaluación oficial al 31 de diciembre de ${year}. Basta con cruzar uno solo de los 5 umbrales legales para estar obligado a presentar el Formulario 210 ante la DIAN.`}
+        description={`Evaluación oficial al 31 de diciembre de ${year} (${c.regime.shortLabel}). Basta con cruzar uno solo de los umbrales legales para estar obligado a presentar el Formulario 210 ante la DIAN.`}
         actions={
           <>
             {hasDeclarationData && (
@@ -213,21 +213,24 @@ export function TopesPage() {
       />
 
       <GuideBox
-        title="¿Cómo leer estos 5 topes? (Regla práctica DIAN)"
-        summary="Superar cualquiera de los 5 topes activa la obligación de declarar, incluso si tu impuesto final resulta en $ 0."
-        citation="Arts. 592, 593 y 594-3 del Estatuto Tributario"
+        title="¿Cómo leer estos topes? (Regla práctica DIAN)"
+        summary="Superar cualquiera de los topes activa la obligación de declarar, incluso si tu impuesto final resulta en $ 0."
+        citation={`Arts. 592, 593 y 594-3 del Estatuto Tributario · ${c.regime.shortLabel}`}
         points={[
           {
-            label: "Patrimonio Bruto (4.500 UVT)",
+            label: `Patrimonio Bruto (${formatUvt(c.regime.topePatrimonioObligadoUvt, 0)})`,
             detail: "Suma el valor de tus bienes (casa, carro, ahorros, CDTs) SIN restar deudas ni hipotecas al 31 de diciembre.",
           },
           {
-            label: "Ingresos, Compras o Tarjeta (1.400 UVT)",
-            detail: "Aplica sobre ingresos brutos totales, compras con cualquier medio o consumos con tarjeta de crédito en el año.",
+            label: `Ingresos Brutos (${formatUvt(c.regime.topeIngresosObligadoUvt, 0)})`,
+            detail:
+              c.regime.topeRentaLiquidaObligadoUvt !== null
+                ? `Con la Ley 2646 (Art. 54) el umbral de ingresos baja a ${formatUvt(c.regime.topeIngresosObligadoUvt, 0)} y además obliga quien supere ${formatUvt(c.regime.topeRentaLiquidaObligadoUvt, 0)} de renta líquida gravable (Art. 241).`
+                : "Aplica sobre la suma de ingresos brutos ordinarios y extraordinarios del año.",
           },
           {
-            label: "Consignaciones (1.400 UVT)",
-            detail: "Incluye todo dinero que entró a tus cuentas bancarias o billeteras digitales (Nequi/Daviplata), aunque sea de terceros o traslados.",
+            label: `Tarjeta, Compras o Consignaciones (${formatUvt(c.regime.topeMovimientosObligadoUvt, 0)})`,
+            detail: "Incluye consumos con tarjeta, compras totales o todo dinero que entró a tus cuentas bancarias o billeteras digitales (Art. 594-3 E.T.).",
           },
         ]}
       />
@@ -505,6 +508,58 @@ export function TopesPage() {
             </Card>
           );
         })}
+
+        {c.regime.topeRentaLiquidaObligadoUvt !== null && (() => {
+          const rlgUvt = c.regime.topeRentaLiquidaObligadoUvt;
+          const pesos = dianRoundThousands(pesosFromUvt(rlgUvt, year, ov));
+          const value = c.casillas[111] || 0;
+          const over = value > pesos;
+          const pct = Math.min(100, (value / Math.max(pesos, 1)) * 100);
+          return (
+            <Card className={over ? "border-stamp/30 bg-stamp-mist/10" : ""}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-medium text-ink">
+                      Renta líquida gravable ordinaria (Base Art. 241 · Casilla 111)
+                    </p>
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-forest bg-forest-mist border border-forest/30 px-2 py-0.5 rounded-full">
+                      <Sparkles className="size-3" />
+                      Nuevo umbral Ley 2646 · Casilla 111
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted mt-0.5">
+                    Art. 592 num. 1 E.T. (modificado por Art. 54 Ley 2646 de 2026): obliga a declarar si la renta líquida gravable sometida a la tabla del Art. 241 supera {formatUvt(rlgUvt, 0)}.
+                  </p>
+                </div>
+                <Badge tone={over ? "stamp" : "forest"} className="font-mono text-xs">
+                  Máx. {formatUvt(rlgUvt, 0)} · {formatCOP(pesos)}
+                </Badge>
+              </div>
+
+              <div className="mt-3 flex items-baseline justify-between text-sm">
+                <span className="text-xs text-muted">Renta líquida gravable calculada (Casilla 111):</span>
+                <span className="font-mono font-bold text-ink">{formatCOP(value)}</span>
+              </div>
+
+              <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  className={`h-full transition-all duration-300 ${over ? "bg-stamp" : "bg-forest"}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between text-[11.5px]">
+                <p className={over ? "font-semibold text-stamp" : "text-faint"}>
+                  {over
+                    ? `Excede ${formatUvt(rlgUvt, 0)} por ${formatCOP(value - pesos)} (genera impuesto en el tramo del 9 % Art. 241).`
+                    : `Debajo del umbral gravado de ${formatUvt(rlgUvt, 0)}.`}
+                </p>
+                <span className="font-medium text-muted">Art. 592 num. 1 E.T. (Ley 2646/2026)</span>
+              </div>
+            </Card>
+          );
+        })()}
       </div>
 
       <Card>
@@ -517,10 +572,12 @@ export function TopesPage() {
           más prudente del micrositio DIAN AG {year}.
         </CardHint>
         <p className="mt-3 text-xs text-faint">
-          1.400 UVT × {formatCOP(c.uvt)} = {formatCOP(pesosFromUvt(1400, year, ov))} (DIAN publica ${" "}
-          {formatCOP(dianRoundThousands(pesosFromUvt(1400, year, ov)))}). 4.500 UVT ={" "}
-          {formatCOP(pesosFromUvt(4500, year, ov))} (DIAN publica ${" "}
-          {formatCOP(dianRoundThousands(pesosFromUvt(4500, year, ov)))}).
+          {formatUvt(c.regime.topeIngresosObligadoUvt, 0)} (ingresos) × {formatCOP(c.uvt)} ={" "}
+          {formatCOP(dianRoundThousands(pesosFromUvt(c.regime.topeIngresosObligadoUvt, year, ov)))} ·{" "}
+          {formatUvt(c.regime.topeMovimientosObligadoUvt, 0)} (consumos/consignaciones) ={" "}
+          {formatCOP(dianRoundThousands(pesosFromUvt(c.regime.topeMovimientosObligadoUvt, year, ov)))} ·{" "}
+          {formatUvt(c.regime.topePatrimonioObligadoUvt, 0)} (patrimonio) ={" "}
+          {formatCOP(dianRoundThousands(pesosFromUvt(c.regime.topePatrimonioObligadoUvt, year, ov)))}.
         </p>
       </Card>
 

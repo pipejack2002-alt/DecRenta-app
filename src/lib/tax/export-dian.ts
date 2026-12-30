@@ -38,12 +38,12 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 33, label: "Ingresos no constitutivos de renta", legal: "Arts. 55 y 56 E.T.", section: "Cédula General - Rentas de Trabajo" },
   { num: 34, label: "Renta líquida", legal: "Art. 336 num. 1 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Casilla 32 - Casilla 33" },
   { num: 35, label: "Rentas exentas AFC / FVP / AVC", legal: "Arts. 126-1 y 126-4 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Máx 30% ingreso y 3.800 UVT" },
-  { num: 36, label: "Otras rentas exentas", legal: "Arts. 206 y 206-1 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Incluye 25% num. 10 (máx 790 UVT)" },
+  { num: 36, label: "Otras rentas exentas", legal: "Arts. 206 y 206-1 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Incluye 25% num. 10 (máx 790 / 630 UVT)" },
   { num: 37, label: "Total rentas exentas de trabajo", legal: "Art. 206 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Casilla 35 + Casilla 36" },
   { num: 38, label: "De vivienda (intereses)", legal: "Art. 119 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Máx 1.200 UVT año" },
   { num: 39, label: "Otras deducciones imputables", legal: "Arts. 387, 115 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Dependientes 10%, Medicina prepagada, GMF 50%" },
   { num: 40, label: "Total deducciones imputables de trabajo", legal: "Art. 387 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Casilla 38 + Casilla 39" },
-  { num: 41, label: "Rentas exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Límite 40 % o 1.340 UVT" },
+  { num: 41, label: "Rentas exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Límite 40 % o 1.340 / 1.180 UVT" },
   { num: 42, label: "Renta líquida ordinaria", legal: "Art. 336 num. 5 E.T.", section: "Cédula General - Rentas de Trabajo", formula: "Casilla 34 - Casilla 41" },
 
   // Cédula General - Honorarios con Costos
@@ -57,7 +57,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 50, label: "Intereses de vivienda honorarios", legal: "Art. 119 E.T.", section: "Cédula General - Honorarios con Costos" },
   { num: 51, label: "Otras deducciones honorarios", legal: "Arts. 387, 115 E.T.", section: "Cédula General - Honorarios con Costos" },
   { num: 52, label: "Total deducciones honorarios", legal: "Art. 387 E.T.", section: "Cédula General - Honorarios con Costos", formula: "Casilla 50 + Casilla 51" },
-  { num: 53, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Honorarios con Costos", formula: "Límite 40 % o 1.340 UVT" },
+  { num: 53, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Honorarios con Costos", formula: "Límite 40 % o 1.340 / 1.180 UVT" },
   { num: 54, label: "Renta líquida ordinaria del ejercicio", legal: "Art. 336 E.T.", section: "Cédula General - Honorarios con Costos", formula: "Casilla 46 - Casilla 53" },
   { num: 55, label: "Pérdida líquida del ejercicio", legal: "Art. 330 E.T.", section: "Cédula General - Honorarios con Costos" },
   { num: 56, label: "Compensación por pérdidas", legal: "Art. 147 E.T.", section: "Cédula General - Honorarios con Costos" },
@@ -75,7 +75,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 66, label: "Intereses de vivienda capital", legal: "Art. 119 E.T.", section: "Cédula General - Rentas de Capital" },
   { num: 67, label: "Otras deducciones capital", legal: "Arts. 115, 387 E.T.", section: "Cédula General - Rentas de Capital" },
   { num: 68, label: "Total deducciones capital", legal: "Art. 387 E.T.", section: "Cédula General - Rentas de Capital", formula: "Casilla 66 + Casilla 67" },
-  { num: 69, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas de Capital", formula: "Límite 40 % o 1.340 UVT" },
+  { num: 69, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas de Capital", formula: "Límite 40 % o 1.340 / 1.180 UVT" },
   { num: 70, label: "Renta líquida ordinaria del ejercicio", legal: "Art. 336 E.T.", section: "Cédula General - Rentas de Capital", formula: "Casilla 61 + Casilla 62 - Casilla 69" },
   { num: 71, label: "Pérdida líquida del ejercicio", legal: "Art. 330 E.T.", section: "Cédula General - Rentas de Capital" },
   { num: 72, label: "Compensación por pérdidas", legal: "Art. 147 E.T.", section: "Cédula General - Rentas de Capital" },
@@ -94,7 +94,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 83, label: "Intereses de vivienda no laborales", legal: "Art. 119 E.T.", section: "Cédula General - Rentas No Laborales" },
   { num: 84, label: "Otras deducciones no laborales", legal: "Arts. 115, 387 E.T.", section: "Cédula General - Rentas No Laborales" },
   { num: 85, label: "Total deducciones no laborales", legal: "Art. 387 E.T.", section: "Cédula General - Rentas No Laborales", formula: "Casilla 83 + Casilla 84" },
-  { num: 86, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas No Laborales", formula: "Límite 40 % o 1.340 UVT" },
+  { num: 86, label: "Exentas y deducciones limitadas", legal: "Art. 336 E.T.", section: "Cédula General - Rentas No Laborales", formula: "Límite 40 % o 1.340 / 1.180 UVT" },
   { num: 87, label: "Renta líquida ordinaria del ejercicio", legal: "Art. 336 E.T.", section: "Cédula General - Rentas No Laborales", formula: "Casilla 78 + Casilla 79 - Casilla 86" },
   { num: 88, label: "Pérdida líquida del ejercicio", legal: "Art. 330 E.T.", section: "Cédula General - Rentas No Laborales" },
   { num: 89, label: "Compensación por pérdidas", legal: "Art. 147 E.T.", section: "Cédula General - Rentas No Laborales" },
@@ -125,7 +125,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   { num: 108, label: "2ª subcédula 2017 y siguientes (par. 2 art. 49)", legal: "Art. 242 inc. 2 E.T.", section: "Cédula de Dividendos y Participaciones" },
   { num: 109, label: "Dividendos y participaciones del exterior", legal: "Art. 242 par. 1 E.T.", section: "Cédula de Dividendos y Participaciones" },
   { num: 110, label: "Rentas exentas de la casilla 109", legal: "Dec. 578 CAN / CDI", section: "Cédula de Dividendos y Participaciones" },
-  { num: 111, label: "Renta líquida gravable consolidada (base art. 241)", legal: "Arts. 241 y 242 E.T.", section: "Cédula de Dividendos y Participaciones", formula: "MAX(97, 98) + 103 + 107 + 108 - 118" },
+  { num: 111, label: "Renta líquida gravable consolidada (base art. 241)", legal: "Arts. 241, 242 y 331 E.T.", section: "Cédula de Dividendos y Participaciones", formula: "MAX(97, 98) + 103 (+ 107 + 108 - 118 en Ley 2277)" },
 
   // Ganancias Ocasionales
   { num: 112, label: "Ingresos por ganancias ocasionales", legal: "Arts. 299 a 306 E.T.", section: "Ganancias Ocasionales" },
@@ -144,7 +144,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
   // Liquidación Privada - Descuentos
   { num: 122, label: "Descuento por impuestos pagados en el exterior", legal: "Art. 254 E.T.", section: "Liquidación Privada - Descuentos Tributarios" },
   { num: 123, label: "Descuento por donaciones", legal: "Arts. 257 y 257-1 E.T.", section: "Liquidación Privada - Descuentos Tributarios", formula: "25 % del valor donado" },
-  { num: 124, label: "Descuento dividendos y otros", legal: "Art. 254-1 E.T.", section: "Liquidación Privada - Descuentos Tributarios" },
+  { num: 124, label: "Descuento dividendos, ICA/GMF y otros", legal: "Arts. 254-1, 115 y 258-1 E.T.", section: "Liquidación Privada - Descuentos Tributarios" },
   { num: 125, label: "Total descuentos tributarios", legal: "Art. 259 E.T.", section: "Liquidación Privada - Descuentos Tributarios", formula: "Casilla 122 + Casilla 123 + Casilla 124" },
 
   // Liquidación Privada - Totales y Saldos
@@ -163,7 +163,7 @@ export const CASILLAS_OFICIALES_210: CasillaMetaInfo[] = [
 
   // Datos Informativos y Recaudo
   { num: 138, label: "Número de dependientes económicos (hasta 4)", legal: "Art. 336 E.T.", section: "Datos Informativos" },
-  { num: 139, label: "Adición por dependientes a la casilla 92", legal: "Art. 336 inc. 2 E.T.", section: "Datos Informativos", formula: "72 UVT por dependiente (máx 288 UVT)" },
+  { num: 139, label: "Adición por dependientes a la casilla 92", legal: "Art. 336 inc. 2 E.T.", section: "Datos Informativos", formula: "72 o 40 UVT por dependiente (máx 4)" },
   { num: 140, label: "¿Superó el límite del 60 % de costos y gastos?", legal: "Art. 336-1 E.T.", section: "Datos Informativos", formula: "Marcar X si costos > 60 %" },
   { num: 141, label: "Aporte voluntario", legal: "Art. 244-1 E.T.", section: "Datos Informativos" },
   { num: 980, label: "Pago total", legal: "Art. 800 E.T.", section: "Control de Pago y Recaudo" },
@@ -421,7 +421,7 @@ export async function generateFormulario210Workbook(
     ["Patrimonio Líquido", 31, numVal(31)],
     ["", "", ""],
     ["Renta Líquida Cédula General", 91, numVal(91)],
-    ["Rentas Exentas y Deducciones Limitadas (40 % / 1.340 UVT)", 92, numVal(92)],
+    [`Rentas Exentas y Deducciones Limitadas (40 % / ${c.regime.topeGlobal40Uvt.toLocaleString("es-CO")} UVT)`, 92, numVal(92)],
     ["Renta Líquida Gravable Cédula General", 97, c.rentaLiquidaGravable ?? 0],
     ["Renta Líquida Gravable Pensiones", 103, numVal(103)],
     ["Renta Líquida Gravable Dividendos", 111, numVal(111)],

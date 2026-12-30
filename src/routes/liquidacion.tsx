@@ -10,7 +10,7 @@ import { Card, CardHint, CardTitle } from "@/components/ui/card";
 import { GuideBox } from "@/components/ui/guide-box";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAppStore, useComputed } from "@/lib/store";
-import { ART_241 } from "@/lib/tax/tarifas";
+import { getArt241Table } from "@/lib/tax/tarifas";
 import { CASILLA_LABELS } from "@/lib/tax/engine";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
 import { uvtFromPesos } from "@/lib/tax/uvt";
@@ -29,6 +29,11 @@ const SimuladorSimpleModal = lazy(() =>
 const ComparativoMultianualModal = lazy(() =>
   import("@/components/tax/comparativo-multianual-modal").then((m) => ({
     default: m.ComparativoMultianualModal,
+  })),
+);
+const ComparadorReformaModal = lazy(() =>
+  import("@/components/tax/comparador-reforma-modal").then((m) => ({
+    default: m.ComparadorReformaModal,
   })),
 );
 const LiquidacionExplicacionModal = lazy(() =>
@@ -58,17 +63,19 @@ function LiquidacionPage() {
   const [informeOpen, setInformeOpen] = useState(false);
   const [simpleOpen, setSimpleOpen] = useState(false);
   const [comparativoOpen, setComparativoOpen] = useState(false);
+  const [reformaOpen, setReformaOpen] = useState(false);
 
   const c = useComputed();
   const d = useAppStore((s) => s.declaration);
   const ov = d.uvtOverrides;
+  const tabla241Activa = getArt241Table(c.regime.tabla241Variante);
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Paso 5 · Determinación del Impuesto y Anticipos"
-        badge={`AG ${c.year} · UVT ${formatCOP(c.uvt)}`}
+        badge={`AG ${c.year} · ${c.regime.shortLabel} · UVT ${formatCOP(c.uvt)}`}
         title="Liquidación y Anticipos"
-        description={`Cálculo progresivo del impuesto según la tabla del Art. 241 E.T. (UVT AG ${c.year} = ${formatCOP(c.uvt)}; UVT presentación ${c.filingYear} = ${formatCOP(c.uvtFiling)}). Haz clic en cualquier tarjeta para ver su fórmula paso a paso.`}
+        description={`Cálculo progresivo del impuesto según la tabla del Art. 241 E.T. (${c.regime.shortLabel} · UVT AG ${c.year} = ${formatCOP(c.uvt)}; UVT presentación ${c.filingYear} = ${formatCOP(c.uvtFiling)}). Haz clic en cualquier tarjeta para ver su fórmula paso a paso.`}
         actions={
           <>
             <Button
@@ -78,6 +85,16 @@ function LiquidacionPage() {
             >
               <FileText className="size-3.5" />
               Informe Cliente (PDF)
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setReformaOpen(true)}
+              className="border-forest/35 text-forest"
+              title="Comparar el impuesto de este expediente bajo Ley 2277 vs Reforma Ley 2646 (AG 2027)"
+            >
+              <Sparkles className="size-3.5 text-forest" />
+              Impacto Reforma 2646
             </Button>
             <Button
               size="sm"
@@ -104,11 +121,11 @@ function LiquidacionPage() {
       <GuideBox
         title="Cómo interpretar tu liquidación final (Impuesto, Retenciones y Anticipo)"
         summary="Por qué el impuesto del Art. 241 es marginal por tramos y cómo las retenciones pueden generar saldo a favor."
-        citation="Arts. 241, 236–239, 689-3 y 807 del Estatuto Tributario"
+        citation={`Arts. 241, 236–239, 689-3 y 807 E.T. · ${c.regime.shortLabel}`}
         points={[
           {
             label: "Tarifa marginal (Art. 241 E.T.)",
-            detail: "Las primeras 1.090 UVT de renta gravable siempre pagan 0 %. Las tarifas del 19 % al 39 % solo aplican al excedente de cada tramo.",
+            detail: `Las primeras ${c.regime.umbralExentoTabla241Uvt.toLocaleString("es-CO")} UVT de renta gravable siempre pagan 0 %. Las tarifas progresivas solo aplican al excedente de cada tramo.`,
           },
           {
             label: "Retenciones ya pagadas (Casilla 132)",
@@ -145,6 +162,15 @@ function LiquidacionPage() {
           <ComparativoMultianualModal
             isOpen={comparativoOpen}
             onClose={() => setComparativoOpen(false)}
+          />
+        ) : null}
+
+        {reformaOpen ? (
+          <ComparadorReformaModal
+            isOpen={reformaOpen}
+            onClose={() => setReformaOpen(false)}
+            declaration={d}
+            computed={c}
           />
         ) : null}
       </Suspense>
@@ -195,7 +221,7 @@ function LiquidacionPage() {
           </div>
           <p className="mt-2 font-display text-3xl font-bold tabular-nums text-ink">{formatCOP(c.impuestoNeto)}</p>
           <div className="mt-1.5 flex items-center justify-between text-xs text-muted">
-            <span>Art. 241 E.T. · Tarifa 0 % (&lt; 1.090 UVT)</span>
+            <span>Art. 241 E.T. · Tarifa 0 % (≤ {c.regime.umbralExentoTabla241Uvt.toLocaleString("es-CO")} UVT)</span>
             <span className="text-[10px] font-semibold text-forest flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
               <Info className="size-3" /> Ver tabla
             </span>
@@ -296,7 +322,14 @@ function LiquidacionPage() {
       <DepuracionCard />
 
       <Card>
-        <CardTitle className="text-lg">Tabla art. 241</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-lg">
+            Tabla art. 241 E.T. ({c.regime.usaTablaFuerzaPublica ? "Parágrafo Fuerza Pública · Ley 2646" : c.regime.shortLabel})
+          </CardTitle>
+          <Badge tone="forest" className="text-[11px]">
+            {tabla241Activa.length} tramos · Exento hasta {c.regime.umbralExentoTabla241Uvt.toLocaleString("es-CO")} UVT
+          </Badge>
+        </div>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-[11px] uppercase tracking-[0.12em] text-muted">
@@ -308,7 +341,7 @@ function LiquidacionPage() {
               </tr>
             </thead>
             <tbody>
-              {ART_241.map((b) => (
+              {tabla241Activa.map((b) => (
                 <tr key={b.from} className="border-t border-line">
                   <td className="py-2 tabular-nums">{b.from}</td>
                   <td className="tabular-nums">{b.to ?? "en adelante"}</td>
@@ -363,22 +396,23 @@ function LiquidacionPage() {
 function DepuracionCard() {
   const c = useComputed();
   const d = c.depuracion;
+  const tope40Str = d.topeGlobalUvt.toLocaleString("es-CO");
   const rows: { k: string; v: number; hint?: string }[] = [
     { k: "Ingresos brutos cédula general", v: d.ingresosBrutos },
     { k: "(−) Ingresos no constitutivos (Salud, Pensión, Inflación Art. 38)", v: d.incrngo },
     { k: "Base neta para el límite del 40 % (Subtotal)", v: d.subtotal },
-    { k: "Tope conjunto del 40 % (máx. 1.340 UVT)", v: d.poolLimit, hint: `40 % = ${formatCOP(d.cuarentaPct)} · 1.340 UVT = ${formatCOP(d.tope1340)}` },
+    { k: `Tope conjunto del 40 % (máx. ${tope40Str} UVT)`, v: d.poolLimit, hint: `40 % = ${formatCOP(d.cuarentaPct)} · ${tope40Str} UVT = ${formatCOP(d.tope1340)}` },
     { k: "Exentas y deducciones independientes (fuera del 40 %)", v: d.ilimitadas, hint: "Indemnizaciones laborales, gastos de representación, CAN." },
-    { k: "Deducción dependientes adicionales (72 UVT c/u · Casilla 139)", v: d.dependientes72 },
-    { k: "1 % compras con factura electrónica (Casilla 28)", v: d.facturaElectronica, hint: "Deducción especial independiente (Art. 336 par. 5)." },
+    { k: `Deducción dependientes adicionales (${d.dependientesUvtUnit} UVT c/u · Casilla 139)`, v: d.dependientes72 },
+    { k: "1 % compras con factura electrónica (Casilla 28)", v: d.facturaElectronica, hint: "Deducción especial independiente (Art. 336 num. 5)." },
     { k: "Rentas exentas y deducciones imputables (Casilla 92)", v: d.total92 },
   ];
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <CardTitle>Depuración y Límite del 40 % / 1.340 UVT</CardTitle>
-          <CardHint>Art. 336 E.T. y Art. 1.2.1.20.4 DUR 1625. Metodología oficial de depuración de la Cédula General DIAN.</CardHint>
+          <CardTitle>Depuración y Límite del 40 % / {tope40Str} UVT</CardTitle>
+          <CardHint>Art. 336 E.T. ({c.regime.shortLabel}) y Art. 1.2.1.20.4 DUR 1625. Metodología oficial de depuración de la Cédula General DIAN.</CardHint>
         </div>
         <Link to="/cedulas" className="text-sm text-forest underline-offset-2 hover:underline">
           Ver matriz cedular

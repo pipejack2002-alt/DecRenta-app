@@ -2,6 +2,7 @@ import { X, BookOpen, Calculator, Sparkles, Scale, Info, CheckCircle2, AlertCirc
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatCOP, formatUvt } from "@/lib/tax/format";
+import { getArt241Table } from "@/lib/tax/tarifas";
 import { type ComputedDeclaration, type Declaration } from "@/lib/tax/types";
 import { uvtFromPesos } from "@/lib/tax/uvt";
 
@@ -30,6 +31,10 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
   const nombreCliente = [d.identity.primerNombre, d.identity.primerApellido].filter(Boolean).join(" ") || "el contribuyente";
   const tieneIngresos = c.depuracion.ingresosBrutos > 0;
   const uvtGravable = uvtFromPesos(c.rentaLiquidaGravable, y, ov);
+  const uvtBase241 = uvtFromPesos(c.casillas[111] ?? 0, y, ov);
+  const tope40Str = c.regime.topeGlobal40Uvt.toLocaleString("es-CO");
+  const umbral241 = c.regime.umbralExentoTabla241Uvt;
+  const tabla241 = getArt241Table(c.regime.tabla241Variante);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
@@ -68,7 +73,7 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
               </div>
               {tieneIngresos ? (
                 <p className="text-xs text-ink-soft leading-relaxed">
-                  De los <strong>{formatCOP(c.depuracion.ingresosBrutos)}</strong> de ingresos brutos obtenidos en el año, se restaron <strong>{formatCOP(c.depuracion.incrngo)}</strong> de aportes a seguridad social (salud/pensión), <strong>{formatCOP(c.depuracion.total92)}</strong> en rentas exentas y deducciones (con límite conjunto del 40 % o 1.340 UVT) y <strong>{formatCOP(c.casillas[28] ?? 0)}</strong> por el 1 % de compras con factura electrónica, dejando una base gravable de <strong>{formatCOP(c.rentaLiquidaGravable)}</strong>.
+                  De los <strong>{formatCOP(c.depuracion.ingresosBrutos)}</strong> de ingresos brutos obtenidos en el año, se restaron <strong>{formatCOP(c.depuracion.incrngo)}</strong> de aportes a seguridad social (salud/pensión), <strong>{formatCOP(c.depuracion.total92)}</strong> en rentas exentas y deducciones (con límite conjunto del 40 % o {tope40Str} UVT, más dependientes y 1 % factura electrónica), dejando una base gravable de <strong>{formatCOP(c.rentaLiquidaGravable)}</strong>.
                 </p>
               ) : (
                 <p className="text-xs text-ink-soft leading-relaxed">
@@ -114,7 +119,7 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
                 Regla Tributaria Clave:
               </div>
               <p>
-                El <strong>Artículo 336 del Estatuto Tributario</strong> establece que las rentas exentas (como el 25 % laboral o aportes AFC) y deducciones (intereses de vivienda, dependientes, prepagada) no pueden exceder el <strong>40 % del ingreso neto</strong> (tope máximo de 1.340 UVT). La deducción del 1 % de compras con factura electrónica es adicional y no consume este límite del 40 %.
+                El <strong>Artículo 336 del Estatuto Tributario</strong> ({c.regime.shortLabel}) establece que las rentas exentas (como el 25 % laboral hasta {c.regime.topeExenta25Uvt} UVT o aportes AFC) y deducciones (intereses de vivienda, dependientes, prepagada) no pueden exceder el <strong>40 % del ingreso neto</strong> (tope máximo de {tope40Str} UVT). La deducción del 1 % de compras con factura electrónica (240 UVT) y las {c.regime.dependienteAdicionalUvt} UVT por dependiente no consumen este límite del 40 %.
               </p>
             </div>
           </div>
@@ -145,11 +150,11 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
               </div>
               {c.impuestoNeto === 0 ? (
                 <p className="text-xs text-ink-soft leading-relaxed">
-                  La ley tributaria otorga una <strong>tarifa del 0 %</strong> a las primeras <strong>1.090 UVT</strong> de renta líquida gravable ({formatCOP(c.uvt * 1090)} en {y}). Al tener {nombreCliente} una renta líquida de <strong>{formatCOP(c.rentaLiquidaGravable)}</strong> (menor a 1.090 UVT), el impuesto liquidado da exactamente <strong>$0</strong>.
+                  La ley tributaria ({c.regime.shortLabel}) otorga una <strong>tarifa del 0 %</strong> a las primeras <strong>{umbral241.toLocaleString("es-CO")} UVT</strong> de base gravable Art. 241 ({formatCOP(c.uvt * umbral241)} en {y}). Al tener {nombreCliente} una base de <strong>{formatCOP(c.casillas[111] ?? 0)}</strong>, el impuesto liquidado en tabla da <strong>$0</strong>.
                 </p>
               ) : (
                 <p className="text-xs text-ink-soft leading-relaxed">
-                  Con una renta líquida gravable de <strong>{formatCOP(c.rentaLiquidaGravable)}</strong> ({formatUvt(uvtGravable)}), el impuesto básico calculado según la tabla progresiva es de <strong>{formatCOP(c.impuestoNeto)}</strong>.
+                  Con una base gravable consolidada (Casilla 111) de <strong>{formatCOP(c.casillas[111] ?? 0)}</strong> ({formatUvt(uvtBase241)}), el impuesto neto calculado bajo {c.regime.shortLabel} es de <strong>{formatCOP(c.impuestoNeto)}</strong>.
                 </p>
               )}
             </div>
@@ -158,7 +163,7 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
             <div className="rounded-xl border border-line bg-surface p-4 space-y-3 shadow-sm">
               <div className="flex items-center gap-2 text-ink font-semibold text-xs uppercase tracking-wider">
                 <Scale className="size-4 text-forest" />
-                Rangos de Tarifa Progresiva (Art. 241 E.T. · Personas Naturales)
+                Rangos de Tarifa Progresiva (Art. 241 E.T. · {c.regime.usaTablaFuerzaPublica ? "Parágrafo Fuerza Pública" : c.regime.shortLabel})
               </div>
               <div className="overflow-x-auto text-xs">
                 <table className="w-full text-left">
@@ -170,47 +175,43 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line font-mono text-[11px]">
-                    <tr className={uvtGravable <= 1090 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
-                      <td className="py-1.5">0 a 1.090 UVT</td>
-                      <td>Hasta {formatCOP(c.uvt * 1090)}</td>
-                      <td className="flex items-center gap-2 py-1.5">
-                        <span>0 % (Exento)</span>
-                        {uvtGravable <= 1090 ? (
-                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
-                            Tramo actual
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
-                    <tr className={uvtGravable > 1090 && uvtGravable <= 1700 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
-                      <td className="py-1.5">1.090 a 1.700 UVT</td>
-                      <td>{formatCOP(c.uvt * 1090 + 1)} a {formatCOP(c.uvt * 1700)}</td>
-                      <td className="flex items-center gap-2 py-1.5">
-                        <span>19 % sobre el exceso de 1.090 UVT</span>
-                        {uvtGravable > 1090 && uvtGravable <= 1700 ? (
-                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
-                            Tramo actual
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
-                    <tr className={uvtGravable > 1700 && uvtGravable <= 4100 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
-                      <td className="py-1.5">1.700 a 4.100 UVT</td>
-                      <td>{formatCOP(c.uvt * 1700 + 1)} a {formatCOP(c.uvt * 4100)}</td>
-                      <td className="flex items-center gap-2 py-1.5">
-                        <span>28 % + 116 UVT</span>
-                        {uvtGravable > 1700 && uvtGravable <= 4100 ? (
-                          <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
-                            Tramo actual
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
-                    <tr className={uvtGravable > 4100 ? "bg-forest-mist/70 font-bold text-ink" : ""}>
-                      <td className="py-1.5">4.100 UVT en adelante</td>
-                      <td>Más de {formatCOP(c.uvt * 4100)}</td>
-                      <td>33 % a 39 %</td>
-                    </tr>
+                    {tabla241.map((b) => {
+                      const inBracket =
+                        b.from === 0
+                          ? uvtBase241 <= (b.to ?? Infinity)
+                          : uvtBase241 > b.from && uvtBase241 <= (b.to ?? Infinity);
+                      return (
+                        <tr
+                          key={b.from}
+                          className={inBracket ? "bg-forest-mist/70 font-bold text-ink" : ""}
+                        >
+                          <td className="py-1.5">
+                            {b.to !== null
+                              ? `${b.from.toLocaleString("es-CO")} a ${b.to.toLocaleString("es-CO")} UVT`
+                              : `>${b.from.toLocaleString("es-CO")} UVT`}
+                          </td>
+                          <td>
+                            {b.to !== null
+                              ? b.from === 0
+                                ? `Hasta ${formatCOP(c.uvt * b.to)}`
+                                : `${formatCOP(c.uvt * b.from + 1)} a ${formatCOP(c.uvt * b.to)}`
+                              : `Más de ${formatCOP(c.uvt * b.from)}`}
+                          </td>
+                          <td className="flex items-center gap-2 py-1.5">
+                            <span>
+                              {b.rate === 0
+                                ? "0 % (Exento)"
+                                : `${Math.round(b.rate * 100)} %${b.plusUvt > 0 ? ` + ${b.plusUvt.toLocaleString("es-CO")} UVT` : ""}`}
+                            </span>
+                            {inBracket ? (
+                              <span className="rounded bg-forest px-1.5 py-0.5 font-sans text-[10px] font-semibold text-primary-fg">
+                                Tramo actual
+                              </span>
+                            ) : null}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
