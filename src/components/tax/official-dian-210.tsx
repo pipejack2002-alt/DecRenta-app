@@ -1538,7 +1538,7 @@ export function OfficialDian210({
                           onClick={() => setYear(yr)}
                           className={`h-8 px-2.5 rounded-md border text-xs font-mono font-bold transition-all ${
                             d.year === yr
-                              ? "bg-forest text-white shadow-xs border-forest"
+                              ? "bg-forest text-primary-fg shadow-xs border-forest"
                               : "bg-surface border-line text-ink-soft hover:bg-forest-mist"
                           }`}
                         >
@@ -1874,7 +1874,7 @@ export function OfficialDian210({
                 variant="default"
                 size="sm"
                 onClick={() => setIsEditingDeclarante(false)}
-                className="bg-forest hover:bg-forest-deep text-white font-semibold"
+                className="bg-forest hover:bg-forest-deep text-primary-fg font-semibold"
               >
                 <UserCheck className="mr-1.5 size-3.5" />
                 Guardar y Cerrar
@@ -2269,7 +2269,7 @@ function CasillaInspectorModal({
             variant="default"
             size="sm"
             onClick={onClose}
-            className="bg-forest hover:bg-forest-deep text-white font-semibold ml-auto"
+            className="bg-forest hover:bg-forest-deep text-primary-fg font-semibold ml-auto"
           >
             Entendido
           </Button>

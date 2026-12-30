@@ -414,7 +414,7 @@ function DepuracionPanel() {
               <strong className="font-mono">{formatCOP(d.poolLimit)}</strong> ({pctUsado.toFixed(1)} %)
             </span>
             <span className="text-muted font-mono text-[11px]">
-              Disponible sin agotar: <strong className="text-emerald-700">{formatCOP(cupoDisponible)}</strong>
+              Disponible sin agotar: <strong className="text-ok">{formatCOP(cupoDisponible)}</strong>
             </span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-mist">
@@ -446,7 +446,7 @@ function DepuracionPanel() {
                 <th className="px-3 py-3 text-right font-medium min-w-[110px]">2. Honorarios</th>
                 <th className="px-3 py-3 text-right font-medium min-w-[110px]">3. Capital</th>
                 <th className="px-3 py-3 text-right font-medium min-w-[110px]">4. No Laborales</th>
-                <th className="px-4 py-3 text-right font-bold bg-forest-deep text-white min-w-[140px]">TOTAL UNIFICADO</th>
+                <th className="px-4 py-3 text-right font-bold bg-forest-deep text-primary-fg min-w-[140px]">TOTAL UNIFICADO</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -455,7 +455,7 @@ function DepuracionPanel() {
                   key={idx}
                   className={cn(
                     "hover:bg-bg-raised/80 transition-colors",
-                    m.isSubtotal ? "bg-emerald-50/70 font-semibold text-ink" : "",
+                    m.isSubtotal ? "bg-forest-mist/55 font-semibold text-ink" : "",
                     m.accent ? "bg-mist/30" : ""
                   )}
                 >
@@ -490,7 +490,7 @@ function DepuracionPanel() {
         {/* Paso 1: Ingresos Brutos de las 4 Subcédulas */}
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2 border-b border-line pb-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-blue-100 text-blue-800 text-xs font-bold font-mono">1</span>
+            <span className="flex size-6 items-center justify-center rounded-full bg-forest-mist text-forest text-xs font-bold font-mono">1</span>
             <h3 className="font-bold text-ink text-sm">Paso 1 · Ingresos Brutos de la Cédula General</h3>
           </div>
           <p className="text-xs text-muted leading-relaxed">
@@ -523,7 +523,7 @@ function DepuracionPanel() {
         {/* Paso 2: Ingresos No Constitutivos (Salud, Pensión, Inflación) */}
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2 border-b border-line pb-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-blue-100 text-blue-800 text-xs font-bold font-mono">2</span>
+            <span className="flex size-6 items-center justify-center rounded-full bg-forest-mist text-forest text-xs font-bold font-mono">2</span>
             <h3 className="font-bold text-ink text-sm">Paso 2 · Ingresos No Gravados (Seguridad Social e Inflación)</h3>
           </div>
           <p className="text-xs text-muted leading-relaxed">
@@ -544,7 +544,7 @@ function DepuracionPanel() {
             </div>
             <div className="flex justify-between pt-1.5 font-bold text-ink">
               <span>Total No Gravado a Restar:</span>
-              <span className="font-mono text-emerald-800">-{formatCOP(d.incrngo)}</span>
+              <span className="font-mono text-ok">-{formatCOP(d.incrngo)}</span>
             </div>
           </div>
         </Card>
@@ -552,7 +552,7 @@ function DepuracionPanel() {
         {/* Paso 3: Subtotal y Límite del 40% */}
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2 border-b border-line pb-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-blue-100 text-blue-800 text-xs font-bold font-mono">3</span>
+            <span className="flex size-6 items-center justify-center rounded-full bg-forest-mist text-forest text-xs font-bold font-mono">3</span>
             <h3 className="font-bold text-ink text-sm">Paso 3 · Base Neta y Límite Conjunto Aplicable</h3>
           </div>
           <p className="text-xs text-muted leading-relaxed">
@@ -581,7 +581,7 @@ function DepuracionPanel() {
         {/* Paso 4: Beneficios Imputados Sujetos al 40% */}
         <Card className="p-5 space-y-3">
           <div className="flex items-center gap-2 border-b border-line pb-2">
-            <span className="flex size-6 items-center justify-center rounded-full bg-blue-100 text-blue-800 text-xs font-bold font-mono">4</span>
+            <span className="flex size-6 items-center justify-center rounded-full bg-forest-mist text-forest text-xs font-bold font-mono">4</span>
             <h3 className="font-bold text-ink text-sm">Paso 4 · Asignación de Beneficios dentro del 40%</h3>
           </div>
           <p className="text-xs text-muted leading-relaxed">
@@ -611,7 +611,7 @@ function DepuracionPanel() {
       {/* Paso 5: Beneficios Especiales Fuera del 40% y Total Casilla 92 */}
       <Card className="p-6 bg-surface border-line space-y-4">
         <div className="flex items-center gap-2 border-b border-line pb-3">
-          <span className="flex size-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold font-mono">5</span>
+          <span className="flex size-6 items-center justify-center rounded-full bg-ok-mist text-ok text-xs font-bold font-mono">5</span>
           <h3 className="font-bold text-ink text-base">Paso 5 · Beneficios Especiales Sin Límite del 40% ({c.regime.shortLabel})</h3>
         </div>
 
@@ -621,7 +621,7 @@ function DepuracionPanel() {
             <p className="text-muted text-[11px]">
               Art. 336 inc. 2 E.T.: {dec.trabajo.dependientes} dependiente(s) × {d.dependientesUvtUnit} UVT ({formatCOP(uvt * d.dependientesUvtUnit)} c/u). Se resta directamente sin estar sujeta al 40 %.
             </p>
-            <span className="font-mono font-bold text-emerald-800 block text-sm pt-1">
+            <span className="font-mono font-bold text-ok block text-sm pt-1">
               +{formatCOP(d.dependientes72)}
             </span>
           </div>
@@ -631,7 +631,7 @@ function DepuracionPanel() {
             <p className="text-muted text-[11px]">
               Art. 336 num. 5 E.T.: 1% de compras pagadas por medios bancarios. Se suma directamente sin estar sujeta al 40 % ni a las {d.topeGlobalUvt.toLocaleString("es-CO")} UVT.
             </p>
-            <span className="font-mono font-bold text-emerald-800 block text-sm pt-1">
+            <span className="font-mono font-bold text-ok block text-sm pt-1">
               +{formatCOP(d.facturaElectronica)}
             </span>
           </div>

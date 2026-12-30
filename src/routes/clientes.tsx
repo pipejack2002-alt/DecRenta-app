@@ -308,7 +308,7 @@ function ClientesRoute() {
       </div>
 
       {importError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800 flex items-start gap-2">
+        <div className="rounded-xl border border-stamp/30 bg-stamp-mist p-4 text-xs text-stamp flex items-start gap-2">
           <AlertCircle className="size-4 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold">Error al importar respaldo JSON</p>
@@ -318,7 +318,7 @@ function ClientesRoute() {
       )}
 
       {/* Métricas / Resumen Ejecutivo del Portafolio */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-line bg-surface p-4 space-y-1">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted flex items-center gap-1.5">
             <Users className="size-3.5 text-forest" />
@@ -329,25 +329,25 @@ function ClientesRoute() {
         </Card>
 
         <Card className="border-line bg-surface p-4 space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
-            <CheckCircle2 className="size-3.5 text-emerald-600" />
+          <span className="text-[11px] font-bold uppercase tracking-wider text-ok flex items-center gap-1.5">
+            <CheckCircle2 className="size-3.5 text-ok" />
             Listas / Presentadas
           </span>
-          <p className="text-2xl font-bold font-display text-emerald-800">{stats.listos}</p>
+          <p className="text-2xl font-bold font-display text-ok">{stats.listos}</p>
           <span className="text-[11px] text-muted block">Listas para firma o radicadas</span>
         </Card>
 
         <Card className="border-line bg-surface p-4 space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
-            <Clock className="size-3.5 text-amber-600" />
+          <span className="text-[11px] font-bold uppercase tracking-wider text-warn flex items-center gap-1.5">
+            <Clock className="size-3.5 text-warn" />
             En Proceso / Borrador
           </span>
-          <p className="text-2xl font-bold font-display text-amber-800">{stats.borradores}</p>
+          <p className="text-2xl font-bold font-display text-warn">{stats.borradores}</p>
           <span className="text-[11px] text-muted block">En captura de datos o depuración</span>
         </Card>
 
         <Card className="border-line bg-surface p-4 space-y-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-forest-deep flex items-center gap-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-forest flex items-center gap-1.5">
             <Coins className="size-3.5 text-forest" />
             Saldo a Pagar Consolidado
           </span>
@@ -357,8 +357,8 @@ function ClientesRoute() {
       </div>
 
       {/* Barra de Filtros y Búsqueda */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-surface border border-line rounded-2xl p-4 shadow-xs">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between bg-surface border border-line rounded-2xl p-3.5 sm:p-4 shadow-xs">
+        <div className="relative flex-1 md:max-w-md">
           <Search className="absolute left-3 top-2.5 size-4 text-muted" />
           <Input
             type="text"
@@ -369,6 +369,7 @@ function ClientesRoute() {
           />
           {search && (
             <button
+              type="button"
               onClick={() => setSearch("")}
               className="absolute right-2.5 top-2.5 text-muted hover:text-ink text-xs"
             >
@@ -377,13 +378,13 @@ function ClientesRoute() {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-muted">Año:</span>
+            <span className="text-[11px] font-semibold text-muted">Año:</span>
             <select
               value={filterYear}
               onChange={(e) => setFilterYear(e.target.value)}
-              className="h-8 rounded-lg border border-line bg-bg px-2.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-forest"
+              className="h-9 rounded-xl border border-line bg-bg px-2.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-forest"
             >
               <option value="todos">Todos los Años</option>
               {suggestedYears.map((yr) => (
@@ -395,11 +396,11 @@ function ClientesRoute() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-medium text-muted">Estado:</span>
+            <span className="text-[11px] font-semibold text-muted">Estado:</span>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="h-8 rounded-lg border border-line bg-bg px-2.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-forest"
+              className="h-9 rounded-xl border border-line bg-bg px-2.5 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-forest"
             >
               <option value="todos">Todos los Estados</option>
               <option value="borrador">Borrador</option>
@@ -411,10 +412,10 @@ function ClientesRoute() {
         </div>
       </div>
 
-      {/* Listado de Tarjetas de Declaraciones */}
+      {/* Listado de Tarjetas de Declaraciones (Diseño estructurado 100 % responsivo) */}
       <div className="space-y-4">
         {filteredProfiles.length === 0 ? (
-          <div className="rounded-2xl border-2 border-dashed border-line bg-surface/50 p-12 text-center space-y-3">
+          <div className="rounded-2xl border-2 border-dashed border-line bg-surface/50 p-10 text-center space-y-3">
             <Users className="size-10 text-muted mx-auto" />
             <h3 className="text-sm font-bold text-ink">No se encontraron declaraciones</h3>
             <p className="text-xs text-muted max-w-sm mx-auto">
@@ -435,110 +436,164 @@ function ClientesRoute() {
           filteredProfiles.map((p) => {
             const isActive = p.id === activeProfileId;
             const iden = p.declaration.identity;
-            const fullName = [iden.primerNombre, iden.otrosNombres, iden.primerApellido, iden.segundoApellido]
-              .filter(Boolean)
-              .join(" ") || p.name;
+            const fullName =
+              [iden.primerNombre, iden.otrosNombres, iden.primerApellido, iden.segundoApellido]
+                .filter(Boolean)
+                .join(" ") || p.name;
 
             const c = p.computed;
+            const initials = fullName
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0]?.toUpperCase() ?? "")
+              .join("") || "CL";
 
             return (
               <div
                 key={p.id}
-                className={`group relative rounded-2xl border transition-all duration-200 bg-surface p-5 shadow-xs hover:shadow-md ${
+                className={`group relative rounded-2xl border transition-all duration-200 bg-surface p-4 sm:p-5 shadow-xs hover:shadow-md space-y-4 ${
                   isActive
-                    ? "border-forest ring-2 ring-forest/20 bg-forest-mist/20"
-                    : "border-line hover:border-forest/50"
+                    ? "border-forest ring-1 ring-forest/30 bg-forest-mist/20"
+                    : "border-line hover:border-forest/45"
                 }`}
               >
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                  {/* Información Principal del Cliente */}
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {isActive && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
-                          <Check className="size-3" />
-                          Declaración Activa en Pantalla
-                        </span>
-                      )}
-
-                      <Badge tone={p.year === defaultYear ? "forest" : "neutral"} className="font-mono text-[11px]">
-                        AG {p.year}
-                      </Badge>
-
-                      {/* Dropdown de Estado */}
-                      <select
-                        value={p.status || "borrador"}
-                        onChange={(e) => updateProfileStatus(p.id, e.target.value as ProfileStatus)}
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-md border cursor-pointer focus:outline-none ${
-                          p.status === "presentado"
-                            ? "bg-forest-mist text-forest border-forest/25"
-                            : p.status === "listo"
-                              ? "bg-ok-mist text-ok border-ok/25"
-                              : p.status === "revision"
-                                ? "bg-warn-mist text-warn border-warn/25"
-                                : "bg-bg-raised text-muted border-line"
-                        }`}
-                      >
-                        <option value="borrador">Borrador</option>
-                        <option value="revision">En Revisión</option>
-                        <option value="listo">Lista para Presentar</option>
-                        <option value="presentado">Presentada DIAN</option>
-                      </select>
-
-                      <span className="text-[11px] text-muted">
-                        Modificado: {new Date(p.updatedAt).toLocaleDateString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
-                      </span>
+                {/* Nivel 1: Identidad completa + Insignias en una sola línea + Selector de estado */}
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl font-display text-xs font-extrabold ${
+                        isActive
+                          ? "bg-forest text-primary-fg shadow-xs"
+                          : "bg-bg-raised text-forest border border-line"
+                      }`}
+                    >
+                      {initials}
                     </div>
 
-                    <div>
-                      <h3 className="text-base font-bold font-display text-ink truncate group-hover:text-forest transition-colors">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isActive && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-forest px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-primary-fg whitespace-nowrap shrink-0">
+                            <Check className="size-3 shrink-0" />
+                            Activa en pantalla
+                          </span>
+                        )}
+
+                        <Badge tone={p.year === defaultYear ? "forest" : "neutral"} className="font-mono text-[11px] whitespace-nowrap shrink-0">
+                          AG {p.year}
+                        </Badge>
+
+                        <Badge tone="neutral" className="text-[10.5px] whitespace-nowrap shrink-0">
+                          {c.regime.shortLabel}
+                        </Badge>
+
+                        <span className="text-[11px] text-muted whitespace-nowrap">
+                          Modificado:{" "}
+                          {new Date(p.updatedAt).toLocaleDateString("es-CO", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base sm:text-lg font-bold font-display text-ink leading-snug break-words group-hover:text-forest transition-colors">
                         {fullName}
                       </h3>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-muted mt-0.5">
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                         <span className="font-mono font-semibold text-ink-soft">
-                          NIT: {p.nit || iden.nit || "Sin NIT"}{iden.dv ? `-${iden.dv}` : ""}
+                          NIT: {p.nit || iden.nit || "Sin NIT"}
+                          {iden.dv ? `-${iden.dv}` : ""}
                         </span>
                         {iden.dirSeccional && (
-                          <span>Seccional: {iden.dirSeccional}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <span className="text-line-strong">·</span> Seccional {iden.dirSeccional}
+                          </span>
                         )}
                         {iden.actividadCiiu && (
-                          <span>CIIU: {iden.actividadCiiu}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <span className="text-line-strong">·</span> CIIU {iden.actividadCiiu}
+                          </span>
                         )}
-                        <span>Docs adjuntos: {p.docs.length}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <span className="text-line-strong">·</span> Docs: {p.docs.length}
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Cifras Clave de la Liquidación */}
-                  <div className="grid grid-cols-3 gap-3 border-y lg:border-y-0 lg:border-x border-line py-3 lg:py-0 lg:px-6 text-center">
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-muted block">Patrimonio Bruto</span>
-                      <span className="font-mono text-xs font-bold text-ink">{formatCOP(c.casillas[29] || 0)}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-muted block">Deudas / Pasivos</span>
-                      <span className="font-mono text-xs font-bold text-red-700">{formatCOP(c.casillas[30] || 0)}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-muted block">
-                        {c.saldoPagar > 0 ? "Saldo a Pagar" : c.saldoFavor > 0 ? "Saldo a Favor" : "Total a Pagar"}
-                      </span>
-                      <span
-                        className={`font-mono text-sm font-bold ${
-                          c.saldoPagar > 0
-                            ? "text-red-700"
-                            : c.saldoFavor > 0
-                              ? "text-emerald-700"
-                              : "text-forest-deep"
-                        }`}
-                      >
-                        {formatCOP(c.saldoPagar || c.saldoFavor || 0)}
-                      </span>
-                    </div>
+                  {/* Dropdown de Estado */}
+                  <div className="shrink-0 sm:pt-0.5">
+                    <select
+                      aria-label={`Estado de declaración de ${fullName}`}
+                      value={p.status || "borrador"}
+                      onChange={(e) => updateProfileStatus(p.id, e.target.value as ProfileStatus)}
+                      className={`h-8 w-full sm:w-auto text-xs font-semibold px-3 rounded-lg border cursor-pointer focus:outline-none focus:ring-1 focus:ring-forest ${
+                        p.status === "presentado"
+                          ? "bg-forest-mist text-forest border-forest/30"
+                          : p.status === "listo"
+                            ? "bg-ok-mist text-ok border-ok/30"
+                            : p.status === "revision"
+                              ? "bg-warn-mist text-warn border-warn/30"
+                              : "bg-bg-raised text-ink-soft border-line"
+                      }`}
+                    >
+                      <option value="borrador">Borrador</option>
+                      <option value="revision">En Revisión</option>
+                      <option value="listo">Lista para Presentar</option>
+                      <option value="presentado">Presentada DIAN</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Nivel 2: Franja Financiera Limpia y Uniforme */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border border-line/80 bg-bg-raised/60 px-3.5 py-2.5">
+                  <div className="flex sm:flex-col items-baseline sm:items-start justify-between gap-1">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      Patrimonio Bruto
+                    </span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-ink">
+                      {formatCOP(c.casillas[29] || 0)}
+                    </span>
                   </div>
 
-                  {/* Acciones Rápidas */}
-                  <div className="flex items-center gap-1.5 shrink-0 justify-end">
+                  <div className="flex sm:flex-col items-baseline sm:items-start justify-between gap-1 sm:border-l sm:border-line sm:pl-3.5">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      Deudas / Pasivos
+                    </span>
+                    <span className="font-mono text-sm font-bold tabular-nums text-stamp">
+                      {formatCOP(c.casillas[30] || 0)}
+                    </span>
+                  </div>
+
+                  <div className="flex sm:flex-col items-baseline sm:items-start justify-between gap-1 sm:border-l sm:border-line sm:pl-3.5">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      {c.saldoPagar > 0
+                        ? "Saldo a Pagar"
+                        : c.saldoFavor > 0
+                          ? "Saldo a Favor"
+                          : "Total a Pagar"}
+                    </span>
+                    <span
+                      className={`font-mono text-sm font-bold tabular-nums ${
+                        c.saldoPagar > 0
+                          ? "text-stamp"
+                          : c.saldoFavor > 0
+                            ? "text-ok"
+                            : "text-forest-deep"
+                      }`}
+                    >
+                      {formatCOP(c.saldoPagar || c.saldoFavor || 0)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Nivel 3: Barra de Acciones (sin comprimir ni cortar botones) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-line/70">
+                  <div className="flex flex-wrap items-center gap-2">
                     {!isActive ? (
                       <Button
                         size="sm"
@@ -546,7 +601,7 @@ function ClientesRoute() {
                           switchProfile(p.id);
                           navigate({ to: "/formulario" });
                         }}
-                        className="bg-forest text-primary-fg hover:bg-forest-deep text-xs font-semibold gap-1"
+                        className="h-8 bg-forest text-primary-fg hover:bg-forest-deep text-xs font-semibold gap-1.5"
                         title="Abrir y cargar esta declaración en el espacio de trabajo"
                       >
                         <ArrowRight className="size-3.5" />
@@ -557,7 +612,7 @@ function ClientesRoute() {
                         size="sm"
                         variant="secondary"
                         onClick={() => navigate({ to: "/formulario" })}
-                        className="text-xs font-semibold gap-1 text-forest-deep bg-forest-mist hover:bg-forest-mist/80"
+                        className="h-8 text-xs font-semibold gap-1.5 text-forest-deep bg-forest-mist border border-forest/25 hover:bg-forest-mist/80 shadow-none"
                         title="Ir a ver el Formulario 210 de este cliente"
                       >
                         <FileText className="size-3.5 text-forest" />
@@ -568,18 +623,20 @@ function ClientesRoute() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 text-[11px] font-semibold border-emerald-500/40 text-emerald-800 bg-emerald-50/60 hover:bg-emerald-100 hover:text-emerald-950 gap-1.5 cursor-pointer shadow-2xs"
+                      className="h-8 text-xs font-semibold border-forest/35 text-forest bg-forest-mist/40 hover:bg-forest-mist hover:text-forest-deep gap-1.5"
                       onClick={() => handleRollover(p)}
                       title={`Crear declaración AG ${p.year + 1} traspasando automáticamente anticipos, saldos a favor y patrimonio líquido`}
                     >
-                      <Calendar className="size-3 text-emerald-600" />
+                      <Calendar className="size-3.5 text-forest" />
                       <span>Pasar a AG {p.year + 1}</span>
                     </Button>
+                  </div>
 
+                  <div className="flex items-center gap-1 ml-auto">
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8 text-muted hover:text-forest cursor-pointer"
+                      className="size-8 text-muted hover:text-forest"
                       onClick={() =>
                         setSelectedForInforme({
                           profile: p,
@@ -615,7 +672,7 @@ function ClientesRoute() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="size-8 text-muted hover:text-red-600"
+                      className="size-8 text-muted hover:text-stamp hover:bg-stamp-mist"
                       onClick={() => setDeletingProfile(p)}
                       title="Eliminar declaración"
                     >
@@ -637,7 +694,7 @@ function ClientesRoute() {
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl animate-in zoom-in-95 space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-forest-mist text-forest">
                   <UserPlus className="size-4" />
                 </span>
                 <h3 className="text-base font-bold text-ink">Nueva Declaración / Cliente</h3>
@@ -738,7 +795,7 @@ function ClientesRoute() {
                 size="sm"
                 onClick={handleCreate}
                 disabled={!newName.trim()}
-                className="bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-bold shadow-md shadow-emerald-950/20"
+                className="bg-forest text-primary-fg hover:bg-forest-deep text-xs font-bold shadow-xs"
               >
                 Crear y Abrir Declaración
               </Button>
@@ -879,9 +936,9 @@ function ClientesRoute() {
           ========================================================================= */}
       {deletingProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-red-200 bg-surface p-6 shadow-2xl animate-in zoom-in-95 space-y-4">
-            <div className="flex items-center gap-3 text-red-600">
-              <span className="flex size-10 items-center justify-center rounded-full bg-red-50">
+          <div className="w-full max-w-sm rounded-2xl border border-stamp/35 bg-surface p-6 shadow-2xl animate-in zoom-in-95 space-y-4">
+            <div className="flex items-center gap-3 text-stamp">
+              <span className="flex size-10 items-center justify-center rounded-full bg-stamp-mist">
                 <Trash2 className="size-5" />
               </span>
               <div>
@@ -890,7 +947,7 @@ function ClientesRoute() {
               </div>
             </div>
 
-            <p className="text-xs text-ink/80 leading-relaxed">
+            <p className="text-xs text-ink-soft leading-relaxed">
               Está a punto de eliminar definitivamente el expediente y los cálculos de:{" "}
               <strong className="text-ink font-bold block mt-1">
                 {deletingProfile.name} (AG {deletingProfile.year})
@@ -908,8 +965,9 @@ function ClientesRoute() {
               </Button>
               <Button
                 size="sm"
+                variant="danger"
                 onClick={handleConfirmDelete}
-                className="bg-red-600 text-white hover:bg-red-700 text-xs font-semibold"
+                className="text-xs font-semibold"
               >
                 Sí, Eliminar
               </Button>

@@ -318,7 +318,7 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             onClick={resetDianRegistryPatch}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 hover:underline"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-warn hover:underline"
           >
             <RotateCcw className="size-3" /> Restaurar registro base
           </button>
@@ -338,7 +338,7 @@ export function DianBotPanel({ compact = false }: { compact?: boolean }) {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 className="size-4 text-emerald-700 shrink-0" />
+              <CheckCircle2 className="size-4 text-ok shrink-0" />
               <span>
                 {!syncResult.ok
                   ? syncResult.error || "Error al consultar la DIAN."

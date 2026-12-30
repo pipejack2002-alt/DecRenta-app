@@ -150,7 +150,7 @@ export function SancionesCalculatorModal({
           <div
             className={`rounded-lg border p-4 space-y-2 ${
               res.elegibleAlivioLey2646
-                ? "border-emerald-300 bg-emerald-50/70"
+                ? "border-ok/30 bg-ok-mist"
                 : "border-line bg-bg/40"
             }`}
           >
@@ -171,7 +171,7 @@ export function SancionesCalculatorModal({
               </label>
             </div>
             {res.aplicaAlivioLey2646 && res.ahorroAlivioLey2646 > 0 && (
-              <p className="pl-6 text-[11px] font-bold text-emerald-800">
+              <p className="pl-6 text-[11px] font-bold text-ok">
                 Ahorro estimado por acogerse antes del 30/06/2027: {formatCOP(res.ahorroAlivioLey2646)}
               </p>
             )}
@@ -211,7 +211,7 @@ export function SancionesCalculatorModal({
                 <span>
                   Intereses Moratorios estimados ({res.aplicaAlivioLey2646 ? "Ley 2646 al 5 % E.A." : `Art. 634 E.T. al ${tasaUsura} % E.A.`}):
                 </span>
-                <span className="font-semibold text-amber-800">{formatCOP(res.interesesMoratorios)}</span>
+                <span className="font-semibold text-warn">{formatCOP(res.interesesMoratorios)}</span>
               </div>
               <div className="flex justify-between items-center border-t border-line pt-2 font-bold text-sm text-forest">
                 <span>Total a Pagar (Sanción + Intereses de Mora):</span>

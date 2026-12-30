@@ -231,6 +231,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       : computed.saldoFavor > 0
         ? "Saldo a favor"
         : "Impuesto a cargo";
+  const balanceShortLabel =
+    computed.saldoPagar > 0
+      ? "A pagar"
+      : computed.saldoFavor > 0
+        ? "A favor"
+        : "Impuesto";
   const balanceValue = dianRoundThousands(
     computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo,
   );
@@ -240,6 +246,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       : computed.saldoFavor > 0
         ? "text-ok"
         : "text-ink";
+  const balanceDotClass =
+    computed.saldoPagar > 0
+      ? "bg-stamp"
+      : computed.saldoFavor > 0
+        ? "bg-ok"
+        : "bg-forest";
 
   const navByPath = useMemo(() => new Map<string, (typeof NAV)[number]>(NAV.map((item) => [item.to, item])), []);
 
@@ -252,23 +264,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         Saltar al contenido principal
       </a>
 
-      {/* Barra Superior Moderna (Frosted Glass · Fluida en Vertical y Horizontal) */}
+      {/* Barra Superior Ejecutiva (Uniforme h-9 en todos los controles · 100 % responsiva) */}
       <header
         className="sticky top-0 z-40 border-b border-line surface-glass print:hidden no-print"
         data-print-hide
       >
-        <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 h-15">
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div className="mx-auto flex w-full max-w-[1920px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 h-14 sm:h-15">
+          {/* Izquierda: Marca + Toggle Sidebar + Cliente Activo + Vigencia */}
+          <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/"
               className="flex shrink-0 items-center gap-2 hover:opacity-95 transition-opacity"
             >
-              <Logo size="md" hideTextOnMobile />
+              <Logo size="sm" hideTextOnMobile />
             </Link>
+
             <button
               type="button"
               onClick={() => setSidebarCollapsed((v) => !v)}
-              className="hidden lg:flex items-center justify-center size-9 rounded-lg border border-line bg-surface hover:bg-forest-mist hover:text-forest text-muted transition-colors shrink-0"
+              className="hidden lg:flex items-center justify-center size-9 rounded-xl border border-line bg-surface hover:bg-forest-mist hover:border-forest/35 hover:text-forest text-muted transition-colors shrink-0"
               aria-label={sidebarCollapsed ? "Expandir menú lateral" : "Colapsar menú lateral"}
               title={
                 sidebarCollapsed
@@ -282,31 +296,41 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <PanelLeftClose className="size-4" />
               )}
             </button>
+
+            <span className="hidden sm:block h-5 w-px bg-line shrink-0" aria-hidden="true" />
+
             <ClientSwitcher />
+
             <Link
               to="/topes"
-              title={`Año gravable activo ${declaration.year} (presentación ${computed.filingYear}). Clic para cambiar año o UVT.`}
-              className="hidden xl:inline-flex items-center gap-1.5 rounded-lg border border-forest/20 bg-forest-mist/70 px-2.5 py-1.5 font-mono text-[11px] font-bold text-forest hover:bg-forest-mist transition-colors shrink-0"
+              title={`Año gravable ${declaration.year} (presentación ${computed.filingYear}) · ${computed.regime.label}. Clic para cambiar año, UVT o régimen.`}
+              className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-xl border border-forest/25 bg-forest-mist/80 px-2.5 font-mono text-[11px] font-bold text-forest hover:bg-forest-mist hover:border-forest/45 transition-colors shrink-0 whitespace-nowrap"
             >
               <span>AG {declaration.year}</span>
-              <span className="text-forest/45">→</span>
-              <span>{computed.filingYear}</span>
+              <span className="hidden xl:inline text-forest/50">·</span>
+              <span className="hidden xl:inline font-sans text-[11px] font-semibold">
+                {computed.regime.shortLabel}
+              </span>
             </Link>
           </div>
 
+          {/* Derecha: Indicador Financiero en Línea + Especialista IA + Tema + Menú */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Indicador Financiero en Vivo */}
+            {/* Indicador Financiero en Vivo (una sola línea equilibrada h-9) */}
             <Link
               to="/liquidacion"
-              className="hidden lg:flex flex-col items-end rounded-lg border border-line bg-surface px-3 py-1.5 hover:border-forest/35 transition-colors"
-              title="Ver detalle de liquidación privada"
+              className="hidden md:inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-3 hover:border-forest/40 hover:bg-bg-raised/60 transition-colors whitespace-nowrap"
+              title={`${balanceLabel}: ${formatCOP(balanceValue)} · Clic para ver liquidación privada`}
             >
-              <span className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted leading-none">
-                {balanceLabel}
+              <span className={cn("size-2 rounded-full shrink-0", balanceDotClass)} />
+              <span className="text-[11px] font-semibold text-muted">
+                <span className="xl:hidden">{balanceShortLabel}</span>
+                <span className="hidden xl:inline">{balanceLabel}</span>
               </span>
+              <span className="h-3.5 w-px bg-line" aria-hidden="true" />
               <span
                 className={cn(
-                  "mt-0.5 font-mono text-sm font-bold tabular-nums leading-none",
+                  "font-mono text-[13px] font-bold tabular-nums",
                   balanceToneClass,
                 )}
               >
@@ -314,19 +338,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </Link>
 
-            {/* Botón Especialista IA */}
+            {/* Botón Especialista IA (sin símbolo Mac ilegible en Windows) */}
             <Button
               variant="outline"
               size="sm"
               onClick={() => setAsistenteOpen(true)}
-              className="hidden sm:inline-flex h-9 gap-1.5 rounded-lg border-forest/30 bg-forest-mist/60 text-forest hover:bg-forest hover:text-primary-fg px-3"
-              title="Abrir Especialista Tributario IA (Ctrl + K)"
+              className="hidden sm:inline-flex h-9 gap-1.5 rounded-xl border-forest/35 bg-forest-mist text-forest hover:bg-forest hover:text-primary-fg hover:border-forest px-3 font-semibold shadow-2xs whitespace-nowrap"
+              title="Abrir Especialista Tributario IA (Atajo: Ctrl + K)"
             >
-              <Sparkles className="size-3.5" />
-              <span className="font-semibold">Especialista IA</span>
-              <kbd className="hidden xl:inline-flex items-center rounded border border-current/25 px-1 font-mono text-[10px] opacity-75">
-                ⌘K
-              </kbd>
+              <Sparkles className="size-3.5 shrink-0" />
+              <span>Especialista IA</span>
             </Button>
 
             {/* Selector Modo Claro / Oscuro */}
@@ -335,7 +356,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-muted hover:bg-forest-mist hover:text-forest transition-colors"
+              className={cn(
+                "flex size-9 items-center justify-center rounded-xl border border-line bg-surface transition-colors shrink-0",
+                theme === "dark"
+                  ? "text-gold hover:bg-gold-mist hover:border-gold/40"
+                  : "text-ink-soft hover:bg-forest-mist hover:text-forest hover:border-forest/35",
+              )}
             >
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </button>
@@ -345,7 +371,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 rounded-lg border border-line bg-surface"
+                className="size-9 rounded-xl border border-line bg-surface text-ink hover:bg-forest-mist hover:text-forest"
                 onClick={() => setOpen((v) => !v)}
                 aria-label={open ? "Cerrar menú" : "Abrir menú"}
                 aria-expanded={open}
@@ -384,7 +410,22 @@ export function AppShell({ children }: { children: ReactNode }) {
               : "hidden lg:sticky lg:top-20 lg:self-start lg:flex lg:shrink-0 lg:bg-transparent lg:pr-2 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto scrollbar-subtle",
           )}
         >
-          {/* Tarjeta de Avance del Expediente */}
+          {/* Tarjeta de Avance del Expediente + Resumen rápido en drawer móvil */}
+          {open && (
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3 lg:hidden">
+              <div className="flex items-center gap-2">
+                <span className={cn("size-2 rounded-full", balanceDotClass)} />
+                <span className="text-xs font-semibold text-muted">{balanceLabel}:</span>
+                <span className={cn("font-mono text-xs font-bold tabular-nums", balanceToneClass)}>
+                  {formatCOP(balanceValue)}
+                </span>
+              </div>
+              <span className="rounded-lg border border-forest/25 bg-forest-mist px-2 py-0.5 font-mono text-[11px] font-bold text-forest">
+                AG {declaration.year} · {computed.regime.shortLabel}
+              </span>
+            </div>
+          )}
+
           {!sidebarCollapsed && (
             <div className="mb-4 rounded-xl border border-line bg-surface p-3.5 shadow-(--shadow-raise)">
               <div className="flex items-center justify-between text-[11px]">
@@ -444,7 +485,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           className={cn(
                             "flex size-7 shrink-0 items-center justify-center rounded-md transition-colors",
                             active
-                              ? "bg-white/15 text-primary-fg"
+                              ? "bg-primary-fg/15 text-primary-fg"
                               : "bg-bg-raised text-forest group-hover:bg-forest-mist",
                           )}
                         >

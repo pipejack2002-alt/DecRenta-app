@@ -163,31 +163,31 @@ export function DependientesManagerModal({
         {/* Contenido */}
         <div className="p-5 overflow-y-auto space-y-4 text-xs">
           {/* Explicación del Doble Beneficio Legal */}
-          <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 space-y-2">
-            <div className="flex items-center gap-2 text-emerald-950 font-bold text-xs uppercase tracking-wide">
-              <ShieldCheck className="size-4 text-emerald-700" />
+          <div className="p-4 rounded-xl border border-forest/25 bg-forest-mist/50 space-y-2">
+            <div className="flex items-center gap-2 text-forest-deep font-bold text-xs uppercase tracking-wide">
+              <ShieldCheck className="size-4 text-forest" />
               <span>Doble Beneficio Tributario Concurrente</span>
             </div>
-            <p className="text-xs text-emerald-900 leading-relaxed font-medium">
+            <p className="text-xs text-ink-soft leading-relaxed font-medium">
               Por cada dependiente registrado tienes derecho a <strong>dos beneficios independientes y acumulables</strong>:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-              <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-2xs space-y-1">
-                <span className="font-bold text-emerald-950 text-xs">1. Deducción del 10% (Art. 387 E.T.)</span>
-                <p className="text-[11px] text-gray-600">
+              <div className="bg-surface p-3 rounded-lg border border-line shadow-2xs space-y-1">
+                <span className="font-bold text-ink text-xs">1. Deducción del 10% (Art. 387 E.T.)</span>
+                <p className="text-[11px] text-muted">
                   Deduce hasta el 10% de tu ingreso laboral (máx. 384 UVT = {formatCOP(uvt * 384)}). Aplica en la <strong>Casilla 39 / 40</strong> dentro del 40%.
                 </p>
-                <p className="font-mono font-bold text-emerald-900 text-xs pt-0.5">
+                <p className="font-mono font-bold text-forest-deep text-xs pt-0.5">
                   Monto estimado: {formatCOP(deduc10Pct)}
                 </p>
               </div>
 
-              <div className="bg-white p-3 rounded-lg border border-emerald-100 shadow-2xs space-y-1">
-                <span className="font-bold text-emerald-950 text-xs">2. 72 UVT Adicionales (Art. 336 E.T.)</span>
-                <p className="text-[11px] text-gray-600">
-                  Deducción de 72 UVT ({formatCOP(uvt * 72)}) por cada uno (hasta 4). Aplica en la <strong>Casilla 139 / 92</strong> <u>fuera del límite del 40%</u>.
+              <div className="bg-surface p-3 rounded-lg border border-line shadow-2xs space-y-1">
+                <span className="font-bold text-ink text-xs">2. Deducción Adicional por Dependientes (Art. 336 E.T.)</span>
+                <p className="text-[11px] text-muted">
+                  Deducción adicional por dependiente (hasta 4). Aplica en la <strong>Casilla 139 / 92</strong> <u>fuera del límite del 40%</u>.
                 </p>
-                <p className="font-mono font-bold text-emerald-900 text-xs pt-0.5">
+                <p className="font-mono font-bold text-forest-deep text-xs pt-0.5">
                   Monto ({list.length} dep.): {formatCOP(deduc72Uvt)}
                 </p>
               </div>
@@ -225,7 +225,7 @@ export function DependientesManagerModal({
                   type="button"
                   size="sm"
                   onClick={handleAdd}
-                  className="bg-forest text-white hover:bg-forest-deep mt-2"
+                  className="bg-forest text-primary-fg hover:bg-forest-deep mt-2"
                 >
                   <Plus className="size-3.5 mr-1" />
                   Agregar Primer Dependiente
@@ -250,7 +250,7 @@ export function DependientesManagerModal({
                       <button
                         type="button"
                         onClick={() => handleRemove(dep.id)}
-                        className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition-colors"
+                        className="text-stamp hover:bg-stamp-mist p-1.5 rounded-lg transition-colors"
                         title="Eliminar dependiente"
                       >
                         <Trash2 className="size-4" />
@@ -386,7 +386,7 @@ export function DependientesManagerModal({
             variant="default"
             size="sm"
             onClick={handleSaveAndClose}
-            className="bg-forest hover:bg-forest-deep text-white font-semibold"
+            className="bg-forest hover:bg-forest-deep text-primary-fg font-semibold"
           >
             <UserCheck className="size-3.5 mr-1.5" />
             Guardar {list.length} Dependiente(s)

@@ -98,14 +98,14 @@ export function ComparacionPatrimonialCard() {
               {/* Resumen Semáforo */}
               <div className={`p-4 rounded-xl border flex items-start gap-3 ${
                 comp.semaforo === "justificado"
-                  ? "bg-emerald-50/70 border-emerald-200 text-emerald-900"
+                  ? "bg-ok-mist border-ok/30 text-ink"
                   : comp.semaforo === "limite"
-                  ? "bg-amber-50/70 border-amber-200 text-amber-900"
-                  : "bg-red-50/70 border-red-200 text-red-900"
+                  ? "bg-warn-mist border-warn/30 text-ink"
+                  : "bg-stamp-mist border-stamp/30 text-ink"
               }`}>
-                {comp.semaforo === "justificado" && <CheckCircle className="size-5 text-emerald-600 shrink-0 mt-0.5" />}
-                {comp.semaforo === "limite" && <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />}
-                {comp.semaforo === "descuadre" && <XCircle className="size-5 text-red-600 shrink-0 mt-0.5" />}
+                {comp.semaforo === "justificado" && <CheckCircle className="size-5 text-ok shrink-0 mt-0.5" />}
+                {comp.semaforo === "limite" && <AlertTriangle className="size-5 text-warn shrink-0 mt-0.5" />}
+                {comp.semaforo === "descuadre" && <XCircle className="size-5 text-stamp shrink-0 mt-0.5" />}
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm">
                     {comp.semaforo === "justificado" && "Patrimonio 100 % Justificado y Cuadrado"}
@@ -174,45 +174,45 @@ export function ComparacionPatrimonialCard() {
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(+) Renta Líquida Gravable (Cédula General)</td>
-                      <td className="p-3 text-right text-emerald-700">{formatCOP(comp.rentaLiquidaGravable)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.rentaLiquidaGravable)}</td>
                       <td className="p-3 text-muted text-[11px]">Casilla 97</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(+) Rentas Exentas Cedulares</td>
-                      <td className="p-3 text-right text-emerald-700">{formatCOP(comp.rentasExentas)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.rentasExentas)}</td>
                       <td className="p-3 text-muted text-[11px]">Arts. 206 y 206-1 E.T.</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(+) Aportes a Salud y Pensión obligatorios (No gravados)</td>
-                      <td className="p-3 text-right text-emerald-700">{formatCOP(comp.incrngo)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.incrngo)}</td>
                       <td className="p-3 text-muted text-[11px]">Arts. 36 a 57-1 E.T.</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(+) Ganancia Ocasional Neta</td>
-                      <td className="p-3 text-right text-emerald-700">{formatCOP(comp.gananciaOcasionalNeta)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.gananciaOcasionalNeta)}</td>
                       <td className="p-3 text-muted text-[11px]">Casilla 114</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(+) Ajustes Justificativos (Valorizaciones / Herencias / Normalización Ley 2646)</td>
-                      <td className="p-3 text-right text-emerald-700">{formatCOP(comp.totalAjustesPatrimoniales)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.totalAjustesPatrimoniales)}</td>
                       <td className="p-3 text-muted text-[11px]">Art. 238 E.T. · Arts. 91–92 Ley 2646</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(−) Impuesto de Renta y Ganancia Ocasional</td>
-                      <td className="p-3 text-right text-red-600 font-medium">− {formatCOP(comp.impuestoRentaPagado + comp.impuestoGananciaOcasional)}</td>
+                      <td className="p-3 text-right text-stamp font-medium">− {formatCOP(comp.impuestoRentaPagado + comp.impuestoGananciaOcasional)}</td>
                       <td className="p-3 text-muted text-[11px]">Casillas 126 y 127</td>
                     </tr>
                     <tr>
                       <td className="p-3 text-ink pl-6">(−) Consumos Estimados del Año</td>
-                      <td className="p-3 text-right text-red-600 font-medium">− {formatCOP(comp.consumosEstimados)}</td>
+                      <td className="p-3 text-right text-stamp font-medium">− {formatCOP(comp.consumosEstimados)}</td>
                       <td className="p-3 text-muted text-[11px]">Sostenimiento</td>
                     </tr>
                     <tr className="bg-bg font-bold">
                       <td className="p-3 text-ink">Total Capacidad de Ahorro / Incremento Justificado</td>
-                      <td className="p-3 text-right text-emerald-800">{formatCOP(comp.totalRentasJustificativas + comp.totalAjustesPatrimoniales)}</td>
+                      <td className="p-3 text-right text-ok">{formatCOP(comp.totalRentasJustificativas + comp.totalAjustesPatrimoniales)}</td>
                       <td className="p-3 text-muted text-[11px]">Suma de Rentas</td>
                     </tr>
-                    <tr className={comp.diferenciaPatrimonial > 0 ? "bg-red-50 font-bold text-red-900" : "bg-emerald-50 font-bold text-emerald-900"}>
+                    <tr className={comp.diferenciaPatrimonial > 0 ? "bg-stamp-mist font-bold text-stamp" : "bg-ok-mist font-bold text-ok"}>
                       <td className="p-3">Diferencia / Renta por Comparación Patrimonial</td>
                       <td className="p-3 text-right">{formatCOP(comp.diferenciaPatrimonial)}</td>
                       <td className="p-3 text-[11px]">{comp.diferenciaPatrimonial > 0 ? "Art. 237 E.T. (Gravable)" : "100 % Amparado"}</td>

@@ -19,7 +19,7 @@ export function Logo({
   const uid = useId().replace(/:/g, "");
 
   const iconSizes = {
-    sm: "size-7",
+    sm: "size-8",
     md: "size-9",
     lg: "size-11",
     xl: "size-14",
@@ -140,7 +140,7 @@ export function Logo({
           </div>
           <span
             className={cn(
-              "mt-0.5 font-semibold uppercase tracking-[0.16em]",
+              "mt-0.5 hidden lg:block font-semibold uppercase tracking-[0.14em]",
               subtextSizes[size],
               variant === "light" ? "text-emerald-200/80" : "text-muted",
             )}

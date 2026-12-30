@@ -148,19 +148,26 @@ export function ClientSwitcher() {
 
   return (
     <>
-      {/* Botón en el Navbar */}
+      {/* Botón en el Navbar (altura uniforme h-9 alineada con toda la barra superior) */}
       <button
+        type="button"
         onClick={() => setModalOpen(true)}
-        className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-line bg-surface/90 px-2 sm:px-3 py-1.5 text-left text-xs transition-all hover:border-forest hover:bg-surface hover:shadow-sm focus:outline-none min-w-0"
+        className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-2.5 sm:px-3 text-left text-xs transition-all hover:border-forest/45 hover:bg-bg-raised/60 focus:outline-none min-w-[130px] max-w-[185px] sm:max-w-[225px] md:max-w-[260px]"
         title="Cambiar, editar o crear clientes y declaraciones (Gestor Multi-Cliente)"
       >
-        <Users className="size-4 text-forest shrink-0" />
-        <div className="min-w-[84px] max-w-[135px] sm:max-w-[175px] truncate">
-          <span className="block font-semibold leading-tight text-ink truncate">{activeProfile.name || currentName}</span>
-          <span className="block text-[10px] text-muted truncate">NIT: {activeProfile.nit || currentNit}</span>
+        <Users className="size-3.5 text-forest shrink-0" />
+        <div className="min-w-0 flex-1 leading-none">
+          <span className="block font-semibold text-[12px] text-ink truncate">
+            {activeProfile.name || currentName}
+          </span>
+          <span className="mt-0.5 block font-mono text-[10px] text-muted truncate">
+            {activeProfile.nit && activeProfile.nit !== "Sin NIT"
+              ? `NIT ${activeProfile.nit}`
+              : "Sin NIT"}
+          </span>
         </div>
-        <StatusPill status={activeProfile.status} className="hidden xl:inline-flex" />
-        <ChevronDown className="size-3 text-muted shrink-0 ml-0.5" />
+        <StatusPill status={activeProfile.status} className="hidden 2xl:inline-flex shrink-0" />
+        <ChevronDown className="size-3.5 text-muted shrink-0" />
       </button>
 
       {/* Modal Principal Teletransportado al Body vía Portal */}

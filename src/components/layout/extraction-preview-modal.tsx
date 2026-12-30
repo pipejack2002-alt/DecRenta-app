@@ -385,7 +385,7 @@ export function ExtractionPreviewModal({
             size="sm"
             onClick={handleConfirm}
             disabled={selectedCount === 0 || appliedSuccess}
-            className="gap-1.5 bg-forest hover:bg-forest-deep text-white"
+            className="gap-1.5 bg-forest hover:bg-forest-deep text-primary-fg"
           >
             {appliedSuccess ? (
               <>

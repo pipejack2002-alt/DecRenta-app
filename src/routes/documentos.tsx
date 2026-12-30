@@ -726,11 +726,11 @@ function PedirPanel({ asks }: { asks: ProviderAsk[] }) {
                             {copied === ask.id ? <Check className="size-3.5 text-forest" /> : <Copy className="size-3.5" />}
                             {copied === ask.id ? "Copiada" : "Copiar"}
                           </Button>
-                          <Button size="sm" variant="outline" onClick={() => enviarWhatsApp(ask)} className="gap-1.5 text-xs text-emerald-700 hover:bg-emerald-50">
+                          <Button size="sm" variant="outline" onClick={() => enviarWhatsApp(ask)} className="gap-1.5 text-xs text-ok hover:bg-ok-mist">
                             <MessageCircle className="size-3.5" />
                             WhatsApp
                           </Button>
-                          <Button size="sm" variant="outline" onClick={() => enviarEmail(ask)} className="gap-1.5 text-xs text-blue-700 hover:bg-blue-50">
+                          <Button size="sm" variant="outline" onClick={() => enviarEmail(ask)} className="gap-1.5 text-xs text-forest hover:bg-forest-mist">
                             <Mail className="size-3.5" />
                             Email
                           </Button>
@@ -1790,7 +1790,7 @@ function NormasPanel() {
           )}
         </div>
 
-        {successMsg && <p className="text-xs text-emerald-700 font-medium bg-emerald-50 p-2.5 rounded-lg">{successMsg}</p>}
+        {successMsg && <p className="text-xs text-ok font-medium bg-ok-mist p-2.5 rounded-lg">{successMsg}</p>}
         {err && <p className="text-xs text-stamp font-medium bg-stamp-mist/40 p-2.5 rounded-lg">{err}</p>}
       </Card>
 

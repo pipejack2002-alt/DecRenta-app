@@ -81,51 +81,51 @@
 }
 
 /* ============================================================================
-   Modo Oscuro Institucional — Esmeralda Obsidiana
+   Modo Oscuro Institucional — Esmeralda Obsidiana (Contraste AA/AAA verificado)
    ============================================================================ */
 :root[data-theme="dark"],
 .dark {
-  --color-bg: #09110f;
-  --color-bg-raised: #101c19;
-  --color-surface: #13221e;
-  --color-ink: #eef5f2;
-  --color-ink-soft: #c5d6d0;
-  --color-muted: #8fa69f;
-  --color-faint: #677e77;
-  --color-line: #1f342e;
-  --color-line-strong: #2d4a41;
+  --color-bg: #08100e;
+  --color-bg-raised: #0f1c19;
+  --color-surface: #13231f;
+  --color-ink: #f0f7f4;
+  --color-ink-soft: #cde0da;
+  --color-muted: #9cb5ad;
+  --color-faint: #7d9990;
+  --color-line: #233b34;
+  --color-line-strong: #34564c;
 
-  --color-forest: #1f8a75;
-  --color-forest-deep: #34b399;
-  --color-forest-bright: #2dd4bf;
-  --color-forest-mist: #13312a;
+  --color-forest: #29b899;
+  --color-forest-deep: #52d9ba;
+  --color-forest-bright: #5eead4;
+  --color-forest-mist: #112e27;
 
-  --color-gold: #eab349;
-  --color-gold-mist: #2c2312;
+  --color-gold: #f5c156;
+  --color-gold-mist: #2e2410;
 
-  --color-paper: #09110f;
-  --color-stamp: #f0756b;
-  --color-warn: #f5b349;
-  --color-ok: #46c88a;
-  --color-ok-mist: #112d21;
-  --color-warn-mist: #2d2312;
-  --color-stamp-mist: #311917;
-  --color-muted-mist: #162622;
+  --color-paper: #08100e;
+  --color-stamp: #f87171;
+  --color-warn: #fbbf24;
+  --color-ok: #4ade80;
+  --color-ok-mist: #0e2c1d;
+  --color-warn-mist: #2e220d;
+  --color-stamp-mist: #331819;
+  --color-muted-mist: #162924;
 
-  --color-primary: #1f8a75;
-  --color-primary-fg: #051612;
-  --color-fg: #eef5f2;
-  --color-border: #1f342e;
-  --color-card: #13221e;
-  --color-background: #09110f;
-  --color-muted-foreground: #8fa69f;
-  --color-accent: #2dd4bf;
-  --color-destructive: #f0756b;
-  --color-ring: #2dd4bf;
+  --color-primary: #29b899;
+  --color-primary-fg: #031511;
+  --color-fg: #f0f7f4;
+  --color-border: #233b34;
+  --color-card: #13231f;
+  --color-background: #08100e;
+  --color-muted-foreground: #9cb5ad;
+  --color-accent: #5eead4;
+  --color-destructive: #f87171;
+  --color-ring: #29b899;
 
   --shadow-page: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
-  --shadow-raise: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 6px 20px -12px rgba(0, 0, 0, 0.5);
-  --shadow-raise-hover: 0 0 0 1px rgba(45, 212, 191, 0.28), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
+  --shadow-raise: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 20px -12px rgba(0, 0, 0, 0.5);
+  --shadow-raise-hover: 0 0 0 1px rgba(41, 184, 153, 0.34), 0 12px 28px -12px rgba(0, 0, 0, 0.6);
 }
 
 /* ============================================================================
@@ -240,6 +240,14 @@
   /* Slider moderno y táctil */
   input[type="range"] {
     accent-color: var(--color-forest);
+  }
+
+  /* Desplegables nativos siempre legibles en modo claro y oscuro */
+  select,
+  select option,
+  select optgroup {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
   }
 
   /* Barras de desplazamiento sutiles y modernas (desktop & sidebar) */

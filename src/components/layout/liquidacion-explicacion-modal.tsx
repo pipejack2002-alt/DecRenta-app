@@ -66,9 +66,9 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
             </header>
 
             {/* Diagnóstico dinámico */}
-            <div className="rounded-xl border border-line bg-emerald-50/50 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+            <div className="rounded-xl border border-ok/25 bg-ok-mist/70 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-ok font-bold text-sm">
+                <CheckCircle2 className="size-4 text-ok shrink-0" />
                 <span>Diagnóstico para {nombreCliente}: {formatCOP(c.rentaLiquidaGravable)} ({formatUvt(uvtGravable)})</span>
               </div>
               {tieneIngresos ? (
@@ -143,9 +143,9 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
             </header>
 
             {/* Diagnóstico en este caso */}
-            <div className="rounded-xl border border-line bg-emerald-50/50 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+            <div className="rounded-xl border border-ok/25 bg-ok-mist/70 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-ok font-bold text-sm">
+                <CheckCircle2 className="size-4 text-ok shrink-0" />
                 <span>Diagnóstico para {nombreCliente}: {formatCOP(c.impuestoNeto)}</span>
               </div>
               {c.impuestoNeto === 0 ? (
@@ -248,9 +248,9 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
             </header>
 
             {/* Diagnóstico dinámico */}
-            <div className="rounded-xl border border-line bg-emerald-50/50 p-4 space-y-2">
-              <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                <CheckCircle2 className="size-4 text-emerald-600 shrink-0" />
+            <div className="rounded-xl border border-ok/25 bg-ok-mist/70 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-ok font-bold text-sm">
+                <CheckCircle2 className="size-4 text-ok shrink-0" />
                 <span>Diagnóstico para {nombreCliente}: {formatCOP(c.casillas[133] ?? 0)}</span>
               </div>
               <p className="text-xs text-ink-soft leading-relaxed">
@@ -316,7 +316,7 @@ export function LiquidacionExplicacionModal({ topic, onClose, computed: c, decla
             </header>
 
             {/* Diagnóstico en este caso */}
-            <div className={`rounded-xl border border-line p-4 space-y-2 ${c.saldoPagar > 0 ? "bg-amber-50/50" : c.saldoFavor > 0 ? "bg-emerald-50/50" : "bg-surface"}`}>
+            <div className={`rounded-xl border border-line p-4 space-y-2 ${c.saldoPagar > 0 ? "bg-warn-mist/70 border-warn/30" : c.saldoFavor > 0 ? "bg-ok-mist/70 border-ok/30" : "bg-surface"}`}>
               <div className="flex items-center gap-2 font-bold text-sm">
                 <CheckCircle2 className="size-4 text-forest shrink-0" />
                 <span>

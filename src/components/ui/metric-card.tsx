@@ -37,7 +37,7 @@ export function MetricCard({
   return (
     <div
       className={cn(
-        "rounded-2xl bg-surface p-5 shadow-(--shadow-raise) hover-lift flex flex-col justify-between gap-3",
+        "rounded-2xl bg-surface p-4 sm:p-5 shadow-(--shadow-raise) hover-lift flex flex-col justify-between gap-3 min-w-0",
         className,
       )}
     >
@@ -46,19 +46,19 @@ export function MetricCard({
           {Icon ? (
             <span
               className={cn(
-                "flex size-8 shrink-0 items-center justify-center rounded-xl",
+                "flex size-7.5 shrink-0 items-center justify-center rounded-xl",
                 toneStyles[tone],
               )}
             >
               <Icon className="size-4" />
             </span>
           ) : null}
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted truncate">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] leading-tight text-muted">
             {label}
           </p>
         </div>
         {casilla ? (
-          <span className="shrink-0 rounded-lg border border-line bg-bg-raised px-2 py-0.5 font-mono text-[10px] font-semibold text-muted">
+          <span className="shrink-0 rounded-lg border border-line bg-bg-raised px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted whitespace-nowrap">
             {casilla}
           </span>
         ) : null}
@@ -67,7 +67,7 @@ export function MetricCard({
       <div>
         <p
           className={cn(
-            "font-mono text-2xl sm:text-[26px] font-bold tabular-nums tracking-tight leading-none",
+            "font-mono text-xl sm:text-2xl font-bold tabular-nums tracking-tight leading-none",
             valueStyles[tone],
           )}
         >

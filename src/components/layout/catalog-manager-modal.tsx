@@ -200,7 +200,7 @@ export function CatalogManagerModal({
               />
             </div>
             <div className="sm:col-span-3 flex items-center gap-1.5">
-              <Button size="sm" onClick={handleSubmit} className="h-8 px-3 text-xs bg-forest text-white flex-1 font-semibold">
+              <Button size="sm" onClick={handleSubmit} className="h-8 px-3 text-xs bg-forest text-primary-fg flex-1 font-semibold">
                 <Check className="mr-1 size-3.5" /> Guardar
               </Button>
               {editingCode && (
@@ -210,7 +210,7 @@ export function CatalogManagerModal({
               )}
             </div>
           </div>
-          {formError && <p className="text-[11px] text-red-600 font-medium mt-1">{formError}</p>}
+          {formError && <p className="text-[11px] text-stamp font-medium mt-1">{formError}</p>}
         </div>
 
         {/* Buscador y Lista de Elementos */}

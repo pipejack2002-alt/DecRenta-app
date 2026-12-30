@@ -203,7 +203,7 @@ export function ExogenaImportModal({
           )}
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800 flex items-start gap-2">
+            <div className="rounded-xl border border-stamp/35 bg-stamp-mist p-4 text-xs text-stamp flex items-start gap-2">
               <AlertCircle className="size-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Error al interpretar el archivo</p>
@@ -295,9 +295,9 @@ export function ExogenaImportModal({
                   Desglose Cedular para la Declaración:
                 </p>
                 {Object.values(fileData.resumen).every((v) => v === 0) ? (
-                  <div className="rounded-xl border border-line bg-amber-50/50 p-4 text-xs text-ink space-y-1">
-                    <p className="font-semibold text-amber-900 flex items-center gap-1.5">
-                      <Sparkles className="size-3.5 text-amber-600" />
+                  <div className="rounded-xl border border-warn/30 bg-warn-mist p-4 text-xs text-ink space-y-1">
+                    <p className="font-semibold text-warn flex items-center gap-1.5">
+                      <Sparkles className="size-3.5 text-warn" />
                       Consulta sin retenciones de empresas reportadas
                     </p>
                     <p className="text-muted leading-relaxed">
@@ -363,7 +363,7 @@ export function ExogenaImportModal({
                     {fileData.resumen.retencionesFuente > 0 && (
                       <div className="rounded-xl border border-line bg-surface p-3 shadow-sm">
                         <span className="text-[11px] text-muted block">Retenciones en la Fuente:</span>
-                        <span className="text-sm font-bold text-emerald-700 font-mono">{formatCOP(fileData.resumen.retencionesFuente)}</span>
+                        <span className="text-sm font-bold text-ok font-mono">{formatCOP(fileData.resumen.retencionesFuente)}</span>
                       </div>
                     )}
                     {fileData.resumen.patrimonioBruto > 0 && (
@@ -375,7 +375,7 @@ export function ExogenaImportModal({
                     {fileData.resumen.deudas > 0 && (
                       <div className="rounded-xl border border-line bg-surface p-3 shadow-sm">
                         <span className="text-[11px] text-muted block">Deudas y Créditos a 31 dic:</span>
-                        <span className="text-sm font-bold text-red-700">{formatCOP(fileData.resumen.deudas)}</span>
+                        <span className="text-sm font-bold text-stamp">{formatCOP(fileData.resumen.deudas)}</span>
                       </div>
                     )}
                     {fileData.resumen.interesesVivienda > 0 && (

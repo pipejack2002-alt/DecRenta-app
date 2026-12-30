@@ -240,8 +240,8 @@ export function SimuladorSimpleModal({ isOpen, onClose, computed: c, declaration
         </div>
 
         {(simpleCalculation.superaTope || simpleCalculation.excluidoPorPasivas20Pct) && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
-            <AlertTriangle className="size-4 text-amber-700 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-warn/35 bg-warn-mist p-3.5 text-xs text-ink">
+            <AlertTriangle className="size-4 text-warn shrink-0 mt-0.5" />
             <div className="space-y-1">
               {simpleCalculation.superaTope && (
                 <p>
@@ -362,15 +362,15 @@ export function SimuladorSimpleModal({ isOpen, onClose, computed: c, declaration
         <div
           className={`rounded-2xl border p-5 space-y-2 ${
             convieneSimple
-              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
-              : "border-amber-200 bg-amber-50 text-amber-950"
+              ? "border-ok/30 bg-ok-mist text-ink"
+              : "border-warn/30 bg-warn-mist text-ink"
           }`}
         >
           <div className="flex items-center gap-2">
             {convieneSimple ? (
-              <TrendingDown className="size-5 text-emerald-700" />
+              <TrendingDown className="size-5 text-ok" />
             ) : (
-              <TrendingUp className="size-5 text-amber-700" />
+              <TrendingUp className="size-5 text-warn" />
             )}
             <h4 className="font-display text-base font-bold">
               {convieneSimple

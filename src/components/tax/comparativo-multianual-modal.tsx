@@ -149,7 +149,7 @@ export function ComparativoMultianualModal({ isOpen, onClose }: Props) {
                         const last = clientProfiles[clientProfiles.length - 1].computed.casillas[29] || 0;
                         const diff = last - first;
                         return (
-                          <span className={diff >= 0 ? "text-emerald-700" : "text-red-700"}>
+                          <span className={diff >= 0 ? "text-ok" : "text-stamp"}>
                             {diff >= 0 ? "+" : ""}{formatCOP(diff)}
                           </span>
                         );
@@ -248,7 +248,7 @@ export function ComparativoMultianualModal({ isOpen, onClose }: Props) {
                       <td
                         key={p.id}
                         className={`p-3 text-right font-mono ${
-                          c.saldoPagar > 0 ? "text-red-700" : c.saldoFavor > 0 ? "text-emerald-700" : "text-ink"
+                          c.saldoPagar > 0 ? "text-stamp" : c.saldoFavor > 0 ? "text-ok" : "text-ink"
                         }`}
                       >
                         {formatCOP(val)}

@@ -3049,7 +3049,7 @@ function DeclaracionPage() {
                     <span className="font-medium tabular-nums text-ink">{formatCOP(c.casillas[29] ?? 0)}</span>
                   </div>
                   {Boolean(c.casillas[30]) && (
-                    <div className="flex justify-between py-0.5 text-red-700">
+                    <div className="flex justify-between py-0.5 text-stamp">
                       <span>
                         <span className="font-mono text-[10px] opacity-70">30</span> Deudas
                       </span>
@@ -3176,7 +3176,7 @@ function DeclaracionPage() {
                     </div>
                   )}
                   {Boolean(c.casillas[132]) && (
-                    <div className="flex justify-between py-0.5 text-emerald-700">
+                    <div className="flex justify-between py-0.5 text-ok">
                       <span>
                         <span className="font-mono text-[10px] opacity-70">132</span> Retenciones a favor
                       </span>
@@ -3184,7 +3184,7 @@ function DeclaracionPage() {
                     </div>
                   )}
                   {Boolean(c.casillas[130]) && (
-                    <div className="flex justify-between py-0.5 text-emerald-700">
+                    <div className="flex justify-between py-0.5 text-ok">
                       <span>
                         <span className="font-mono text-[10px] opacity-70">130</span> Anticipo año anterior
                       </span>
@@ -3192,7 +3192,7 @@ function DeclaracionPage() {
                     </div>
                   )}
                   {Boolean(c.casillas[131]) && (
-                    <div className="flex justify-between py-0.5 text-emerald-700">
+                    <div className="flex justify-between py-0.5 text-ok">
                       <span>
                         <span className="font-mono text-[10px] opacity-70">131</span> Saldo a favor anterior
                       </span>

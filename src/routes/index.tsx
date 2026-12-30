@@ -119,64 +119,64 @@ function Home() {
       </Suspense>
 
       {/* =========================================================================
-          1. HERO EDITORIAL FINTECH
+          1. HERO EDITORIAL FINTECH (Compacto, equilibrado y 100 % responsivo)
          ========================================================================= */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-hero text-white shadow-(--shadow-emerald) border border-white/10">
-        <div className="bg-grid-subtle p-6 sm:p-8 lg:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1.18fr_0.82fr] lg:items-center">
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-hero text-white shadow-(--shadow-emerald) border border-white/10">
+        <div className="bg-grid-subtle p-4 sm:p-5 lg:p-6">
+          <div className="grid gap-5 lg:grid-cols-[1.22fr_0.78fr] lg:items-center">
             {/* Columna Izquierda */}
-            <div className="space-y-5">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-semibold text-emerald-100 backdrop-blur-md">
-                <span className="size-2 rounded-full bg-emerald-400" />
-                <span className="font-mono">
+            <div className="space-y-3.5 min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl sm:rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-emerald-100 backdrop-blur-md">
+                <span className="inline-flex items-center gap-1.5 font-mono">
+                  <span className="size-1.5 rounded-full bg-emerald-400" />
                   AG {d.year} · UVT {formatCOP(computed.uvt)}
                 </span>
-                <span className="text-white/30">|</span>
+                <span className="hidden sm:inline text-white/30">|</span>
                 <span className="text-amber-300">{computed.regime.shortLabel} · Bot DIAN</span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold leading-[1.08] tracking-tight text-white">
-                Tu Declaración de Renta 210,{" "}
+              <h1 className="font-display text-2xl sm:text-[28px] lg:text-[32px] font-extrabold leading-[1.12] tracking-tight text-white">
+                Declaración de Renta 210,{" "}
                 <span className="text-gradient-gold">clara, guiada y blindada</span> ante la DIAN.
               </h1>
 
-              <p className="max-w-xl text-sm sm:text-base leading-relaxed text-emerald-50/85">
-                Importa la <strong className="text-white">Exógena en Excel</strong> en segundos, depura tus cédulas automáticamente con el motor multirrégimen (<strong className="text-white">{computed.regime.shortLabel}</strong>) y genera el{" "}
-                <strong className="text-white">Formulario 210 oficial en PDF, Excel y XML Muisca</strong> para cualquier año gravable.
+              <p className="max-w-xl text-xs sm:text-[13.5px] leading-relaxed text-emerald-50/85">
+                Importa la <strong className="text-white">Exógena en Excel</strong>, depura tus cédulas con el motor multirrégimen (<strong className="text-white">{computed.regime.shortLabel}</strong>) y genera el{" "}
+                <strong className="text-white">Formulario 210 oficial en PDF, Excel y XML Muisca</strong>.
               </p>
 
               {/* Acciones Principales */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <Button
                   asChild
-                  size="lg"
-                  className="bg-white text-[#07332b] hover:bg-emerald-50 font-bold shadow-lg gap-2 px-5"
+                  size="sm"
+                  className="h-10 bg-white text-[#07332b] hover:bg-emerald-50 font-bold shadow-md gap-1.5 px-4 text-xs sm:text-sm"
                 >
                   <Link to="/declaracion">
                     <Zap className="size-4 text-[#0c4a3e]" />
                     <span>Iniciar Declaración</span>
-                    <ArrowRight className="size-4" />
+                    <ArrowRight className="size-3.5" />
                   </Link>
                 </Button>
 
                 <Button
                   onClick={() => setExogenaOpen(true)}
-                  size="lg"
+                  size="sm"
                   variant="outline"
-                  className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white backdrop-blur-sm gap-2"
+                  className="h-10 border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white backdrop-blur-sm gap-1.5 px-4 text-xs sm:text-sm"
                 >
                   <FileSpreadsheet className="size-4 text-emerald-300" />
                   <span>Importar Exógena</span>
                 </Button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-white/12 text-xs text-emerald-100/80">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-white/12 text-[11.5px] text-emerald-100/80">
                 <button
                   type="button"
                   onClick={loadExample}
                   className="inline-flex items-center gap-1.5 font-semibold text-amber-200 hover:text-amber-100 transition-colors"
                 >
-                  <Play className="size-3.5 fill-current" />
+                  <Play className="size-3 fill-current" />
                   Cargar caso de ejemplo
                 </button>
                 <button
@@ -194,55 +194,31 @@ function Home() {
               </div>
             </div>
 
-            {/* Columna Derecha: Vencimiento + Resumen del Expediente */}
-            <div className="space-y-3.5">
-              <div className="rounded-2xl border border-white/15 bg-black/25 p-4 sm:p-5 backdrop-blur-md">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-white/12 text-emerald-200">
-                      <CalendarDays className="size-4" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">
-                        Calendario DIAN {computed.filingYear}
-                      </p>
-                      <p className="text-[11px] text-emerald-100/70">
-                        Presentación AG {d.year} · Personas Naturales
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    to="/calendario"
-                    className="text-xs font-semibold text-amber-300 hover:text-amber-200 hover:underline shrink-0"
-                  >
-                    Ver tabla →
-                  </Link>
-                </div>
-
-                <div className="pt-3 text-ink">
-                  <DeadlineLookup compact />
-                </div>
+            {/* Columna Derecha: Vencimiento Integrado + Resumen del Expediente */}
+            <div className="space-y-2.5 min-w-0">
+              <div className="rounded-xl border border-white/15 bg-black/25 p-3.5 sm:p-4 backdrop-blur-md">
+                <DeadlineLookup variant="hero" />
               </div>
 
-              <div className="rounded-2xl border border-white/15 bg-white/8 px-4 py-3.5 backdrop-blur-sm flex items-center justify-between gap-3">
+              <div className="rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 backdrop-blur-sm flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[10px] uppercase font-bold tracking-[0.16em] text-emerald-200/80">
+                  <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-emerald-200/80 block">
                     Expediente Activo
                   </span>
                   <p className="font-display text-sm font-bold text-white truncate">{name}</p>
-                  <p className="font-mono text-[11px] text-emerald-100/70">
+                  <p className="font-mono text-[11px] text-emerald-100/75 truncate">
                     NIT: {d.identity.nit || "Sin registrar"}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-amber-300">
+                  <span className="text-[10px] uppercase font-bold tracking-[0.12em] text-amber-300 block">
                     {computed.saldoPagar > 0
                       ? "Saldo a Pagar"
                       : computed.saldoFavor > 0
                         ? "Saldo a Favor"
                         : "Impuesto a Cargo"}
                   </span>
-                  <p className="font-mono text-base font-bold tabular-nums text-white">
+                  <p className="font-mono text-sm sm:text-base font-bold tabular-nums text-white">
                     {formatCOP(computed.saldoPagar || computed.saldoFavor || computed.impuestoCargo)}
                   </p>
                   <Link
@@ -628,7 +604,7 @@ function Home() {
             </span>
             <Button onClick={() => setGeminiOpen(true)} size="sm" className="gap-1.5">
               <Sparkles className="size-3.5" />
-              <span>Consultar Especialista (⌘K)</span>
+              <span>Consultar Especialista</span>
             </Button>
           </div>
         </Card>
